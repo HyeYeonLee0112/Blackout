@@ -18,7 +18,7 @@ namespace Blackout.EditorTools
         public const string Materials = "Assets/BLACKOUT/Art/Materials/CargoStation";
         public const string Textures = "Assets/BLACKOUT/Art/Textures/CargoStation";
         public const string Meshes = "Assets/BLACKOUT/Art/CargoStation/Meshes/MetricUV";
-        public static string Output => Path.GetFullPath("../docs/images/production/cargo-materials");
+        public static string Output => Path.GetFullPath("docs/images/production/cargo-materials");
         private const int Size = 1024;
         private static readonly Dictionary<string, Material> Library = new Dictionary<string, Material>();
         private static readonly List<string> TextureChecks = new List<string>();
@@ -211,7 +211,7 @@ namespace Blackout.EditorTools
         private static void BuildFamily(string family, string sourceName, bool damp)
         {
             var source = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
-            source.LoadImage(File.ReadAllBytes(Path.GetFullPath("../Tools/ArtSources/CargoStation/" + sourceName)));
+            source.LoadImage(File.ReadAllBytes(Path.GetFullPath("Tools/ArtSources/CargoStation/" + sourceName)));
             var pixels = new Color[Size * Size];
             for (int y = 0; y < Size; y++) for (int x = 0; x < Size; x++)
                 pixels[y * Size + x] = source.GetPixelBilinear((x + .5f) / Size, (y + .5f) / Size);

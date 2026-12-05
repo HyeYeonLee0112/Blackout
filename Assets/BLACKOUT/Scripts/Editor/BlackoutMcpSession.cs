@@ -17,7 +17,7 @@ namespace Blackout.EditorTools
         private static async void Connect()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || Application.isBatchMode) return;
-            if (!Application.dataPath.Replace('\\', '/').EndsWith("3DContentsProgramming/BlackOut/Assets", StringComparison.OrdinalIgnoreCase)) return;
+            if (!Application.dataPath.Replace('\\', '/').EndsWith("/Blackout/Assets", StringComparison.OrdinalIgnoreCase)) return;
             try
             {
                 var assemblies = AppDomain.CurrentDomain.GetAssemblies();

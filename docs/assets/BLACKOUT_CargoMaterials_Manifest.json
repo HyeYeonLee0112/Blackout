@@ -15,11 +15,11 @@
   },
   "visual_decision": "Agent-selected neutral, restrained microdetail for worn public cargo terminal. Matte painted containers, concrete floor, localized damp edge tiles, polished metal rails, rubber and opaque smoked glazing. No decorative emission or new lights.",
   "paths": {
-    "materials": "BlackOut/Assets/BLACKOUT/Art/Materials/CargoStation",
-    "textures": "BlackOut/Assets/BLACKOUT/Art/Textures/CargoStation",
+    "materials": "Assets/BLACKOUT/Art/Materials/CargoStation",
+    "textures": "Assets/BLACKOUT/Art/Textures/CargoStation",
     "source": "Tools/ArtSources/CargoStation",
-    "authoring": "BlackOut/Assets/BLACKOUT/Scripts/Editor/BlackoutCargoMaterials.cs",
-    "scene": "BlackOut/Assets/BLACKOUT/Scenes/Levels/CargoStation.unity",
+    "authoring": "Assets/BLACKOUT/Scripts/Editor/BlackoutCargoMaterials.cs",
+    "scene": "Assets/BLACKOUT/Scenes/Levels/CargoStation.unity",
     "report": "docs/images/production/cargo-materials/validation.json"
   },
   "assets": [

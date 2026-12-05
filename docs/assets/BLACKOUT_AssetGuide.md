@@ -5,7 +5,7 @@
 
 ## 먼저 알아둘 점
 
-현재 `Modern Industrial Pack`과 `Striker14` 원본은 `BlackOut/Assets/ThirdParty`에 들어와 있다. 새 주환경 `Sci-Fi Construction Kit (Modular)`와 나머지 후보는 아직 설치되지 않았다. 이 문서는 “다 받아라” 목록이 아니라, 통일성이 가장 좋은 1차 조합과 탈락 조건을 기록한 도입 계획이다.
+현재 `Modern Industrial Pack`과 `Striker14` 원본은 `Assets/ThirdParty`에 들어와 있다. 새 주환경 `Sci-Fi Construction Kit (Modular)`와 나머지 후보는 아직 설치되지 않았다. 이 문서는 “다 받아라” 목록이 아니라, 통일성이 가장 좋은 1차 조합과 탈락 조건을 기록한 도입 계획이다.
 
 에셋 스토어의 `FREE`는 조사일 기준이다. 설치 직전에 가격과 라이선스를 다시 확인하고, Sketchfab 자료는 다운로드 화면의 라이선스 문구를 캡처해 `docs/assets/licenses/`에 보관한다.
 
@@ -92,7 +92,7 @@
 ## 4. 프로젝트 폴더 규칙
 
 ```text
-BlackOut/Assets/
+Assets/
 ├─ BLACKOUT/
 │  ├─ Art/Materials
 │  ├─ Art/Prefabs

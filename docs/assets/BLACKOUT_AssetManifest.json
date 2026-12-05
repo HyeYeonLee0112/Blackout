@@ -56,7 +56,7 @@
       "priceVerified": "free; version 1.3.9 verified on 2026-09-10",
       "status": "selected",
       "plannedUse": "Korean UI, subtitles, buttons, objectives and mixed Korean-English text",
-      "localPath": "BlackOut/Assets/BLACKOUT/UI/Fonts/Pretendard",
+      "localPath": "Assets/BLACKOUT/UI/Fonts/Pretendard",
       "qa": ["Static Medium, SemiBold and Bold TTF files acquired on 2026-09-10", "LICENSE-OFL-1.1.txt stored beside source fonts", "Create dynamic TMP font asset with multi-atlas", "Verify Korean glyph coverage and build memory"]
     },
     {
@@ -70,7 +70,7 @@
       "priceVerified": "free; official repository verified on 2026-09-10",
       "status": "selected",
       "plannedUse": "English-only equipment labels, zone names, warnings and HUD numbers",
-      "localPath": "BlackOut/Assets/BLACKOUT/UI/Fonts/BarlowCondensed",
+      "localPath": "Assets/BLACKOUT/UI/Fonts/BarlowCondensed",
       "qa": ["Static Medium, SemiBold and Bold TTF files acquired on 2026-09-10", "OFL.txt stored beside source fonts", "Build compact Latin and numeric TMP atlas", "Do not use as Korean fallback"]
     },
     {
@@ -98,7 +98,7 @@
       "priceVerified": "free 2K FBX downloaded before 2026-09-09",
       "status": "testing",
       "plannedUse": "support-only catwalks, railings, pipes, cables and lights; not the primary environment",
-      "localPath": "BlackOut/Assets/ThirdParty/ProductionCrate/ModernIndustrialPack",
+      "localPath": "Assets/ThirdParty/ProductionCrate/ModernIndustrialPack",
       "qa": ["main-environment rejection recorded: insufficient walls, ceilings, doors and dense warehouse props", "select only parts that match ENV-01 scale and material language", "URP material conversion", "collider and performance test", "do not redistribute raw source files"]
     },
     {

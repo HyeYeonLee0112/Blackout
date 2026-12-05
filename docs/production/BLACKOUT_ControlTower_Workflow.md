@@ -8,16 +8,16 @@
 
 ## 위치
 
-- 장면: `BlackOut/Assets/BLACKOUT/Scenes/Levels/CargoStation.unity`
+- 장면: `Assets/BLACKOUT/Scenes/Levels/CargoStation.unity`
 - 관제탑: `BLACKOUT_CargoStation/Environment/05_ControlTower`
 - 연결 구역: `BLACKOUT_CargoStation/Environment/04_FreightLiftArrival`
-- 재사용 장치: `BlackOut/Assets/BLACKOUT/Prefabs/Environment/ControlTower/`
-- 추가 메시·반사·관제탑 화면 설정: `BlackOut/Assets/BLACKOUT/Art/ControlTower/`
-- 관제탑 전용 재질: `BlackOut/Assets/BLACKOUT/Art/Materials/ControlTower/`
-- 기존 공용 재질: `BlackOut/Assets/BLACKOUT/Art/Materials/CargoStation/`
-- 제작 코드: `BlackOut/Assets/BLACKOUT/Scripts/Editor/BlackoutControlTowerBuilder.cs`
-- 검사 코드: `BlackOut/Assets/BLACKOUT/Scripts/Editor/BlackoutControlTowerVerification.cs`
-- 미리보기: `BlackOut/Assets/BLACKOUT/Scripts/Runtime/Environment/BlackoutControlTowerPreview.cs`
+- 재사용 장치: `Assets/BLACKOUT/Prefabs/Environment/ControlTower/`
+- 추가 메시·반사·관제탑 화면 설정: `Assets/BLACKOUT/Art/ControlTower/`
+- 관제탑 전용 재질: `Assets/BLACKOUT/Art/Materials/ControlTower/`
+- 기존 공용 재질: `Assets/BLACKOUT/Art/Materials/CargoStation/`
+- 제작 코드: `Assets/BLACKOUT/Scripts/Editor/BlackoutControlTowerBuilder.cs`
+- 검사 코드: `Assets/BLACKOUT/Scripts/Editor/BlackoutControlTowerVerification.cs`
+- 미리보기: `Assets/BLACKOUT/Scripts/Runtime/Environment/BlackoutControlTowerPreview.cs`
 
 ## 배치 기준
 

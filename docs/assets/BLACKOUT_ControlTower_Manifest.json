@@ -17,10 +17,10 @@
   "visual_target": "Existing cargo material pass; elevated industrial control hall, framed night-city vista, central cooling machinery, generous combat lanes. Not a neon spaceship.",
   "delivered_assets": ["04_FreightLiftArrival", "05_ControlTower", "CoolingUnit_TwoCell prefab", "Worklight circuits and linked turret scene groups", "GridRestorationConsole prefab", "19 Korean labels", "Boss and interaction anchors", "blackout/powered/cooling/restored preview states"],
   "paths": {
-    "scene": "BlackOut/Assets/BLACKOUT/Scenes/Levels/CargoStation.unity",
-    "prefabs": "BlackOut/Assets/BLACKOUT/Prefabs/Environment/ControlTower",
-    "materials": "BlackOut/Assets/BLACKOUT/Art/Materials/ControlTower",
-    "meshes_reflection_volume": "BlackOut/Assets/BLACKOUT/Art/ControlTower",
+    "scene": "Assets/BLACKOUT/Scenes/Levels/CargoStation.unity",
+    "prefabs": "Assets/BLACKOUT/Prefabs/Environment/ControlTower",
+    "materials": "Assets/BLACKOUT/Art/Materials/ControlTower",
+    "meshes_reflection_volume": "Assets/BLACKOUT/Art/ControlTower",
     "workflow": "docs/production/BLACKOUT_ControlTower_Workflow.md",
     "screenshots": "docs/images/production/control-tower"
   },
@@ -36,9 +36,9 @@
     "approval": "Agent environment review only. Gameplay integration, target hardware profiling and final human approval pending."
   },
   "provenance": [
-    {"source": "Existing SciFi Warehouse Kit", "path": "BlackOut/Assets/ThirdParty/SciFi Warehouse Kit", "use": "floors, walls and structure modules", "license": "Retains original project asset terms; raw redistribution not newly authorized", "license_reverified_this_task": false},
+    {"source": "Existing SciFi Warehouse Kit", "path": "Assets/ThirdParty/SciFi Warehouse Kit", "use": "floors, walls and structure modules", "license": "Retains original project asset terms; raw redistribution not newly authorized", "license_reverified_this_task": false},
     {"source": "Project-authored CargoStation material family", "record": "docs/assets/BLACKOUT_CargoMaterials_Manifest.json", "use": "shared 1K PBR textures, steel, concrete, worn paint"},
-    {"source": "Pretendard SemiBold", "path": "BlackOut/Assets/BLACKOUT/UI/Fonts/Pretendard", "license": "SIL OFL 1.1; existing bundled license retained"},
+    {"source": "Pretendard SemiBold", "path": "Assets/BLACKOUT/UI/Fonts/Pretendard", "license": "SIL OFL 1.1; existing bundled license retained"},
     {"source": "New Unity C# geometry and composition", "creator": "Authored for BLACKOUT in this task", "use": "cooling device, control console, socket cabinets, stairs, industrial trim, skyline", "tool": "Unity Editor APIs through Unity CLI", "license": "Project-authored geometry/code"}
   ],
   "not_in_scope": ["Boss AI and damage", "Energy inventory and spending", "Timed weakpoint gameplay", "Functional freight lift", "Checkpoint persistence", "Shipping performance approval"]

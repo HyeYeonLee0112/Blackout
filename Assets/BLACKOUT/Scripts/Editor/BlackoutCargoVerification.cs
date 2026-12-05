@@ -15,7 +15,7 @@ namespace Blackout.EditorTools
 {
     internal static class BlackoutCargoVerification
     {
-        internal static string Output => Path.GetFullPath("../docs/images/production/cargo-station");
+        internal static string Output => Path.GetFullPath("docs/images/production/cargo-station");
         [Serializable] private sealed class Report
         {
             public string scene, checkedUtc;

@@ -9,7 +9,7 @@
 - 구역 선택·확대·이동, 적 배치·순찰·동선·전력·위험 표시 전환, PNG 저장 지원
 - 로봇 7기와 포탑 1기의 배치 및 순찰 후보 포함
 
-축척·실제 거리·층고와 전투 수치는 미정이다. 이 도면은 검토안이며, [Unity 장면](../BlackOut/Assets/BLACKOUT/Scenes/Levels/CargoStation.unity)의 현재 구현 상태와 별도로 확인해야 한다.
+축척·실제 거리·층고와 전투 수치는 미정이다. 이 도면은 검토안이며, [Unity 장면](../Assets/BLACKOUT/Scenes/Levels/CargoStation.unity)의 현재 구현 상태와 별도로 확인해야 한다.
 
 ## 1층 미리보기
 

@@ -32,7 +32,7 @@ sysinfo.txt
 /[Aa]ssets/AssetStoreTools*
 
 # Locally stored source archives for imported third-party assets
-/BlackOut/ThirdParty/
+/ThirdParty/
 
 # Local Unity exercise project
 /Exercise/

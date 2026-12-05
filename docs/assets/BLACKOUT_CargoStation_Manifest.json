@@ -19,9 +19,9 @@
       "id": "CARGO-CONTAINER-FAMILY",
       "role": "corridor screening, cover, stacked cargo",
       "paths": [
-        "BlackOut/Assets/BLACKOUT/Prefabs/Environment/CargoStation/Container40ft_Ochre.prefab",
-        "BlackOut/Assets/BLACKOUT/Prefabs/Environment/CargoStation/Container40ft_Blue.prefab",
-        "BlackOut/Assets/BLACKOUT/Prefabs/Environment/CargoStation/Container40ft_Oxide.prefab"
+        "Assets/BLACKOUT/Prefabs/Environment/CargoStation/Container40ft_Ochre.prefab",
+        "Assets/BLACKOUT/Prefabs/Environment/CargoStation/Container40ft_Blue.prefab",
+        "Assets/BLACKOUT/Prefabs/Environment/CargoStation/Container40ft_Oxide.prefab"
       ],
       "status": "environment_reviewed",
       "technical": {"hull_m": [12.19, 2.6, 2.44], "pivot": "bottom-centre", "scale": [1, 1, 1], "collision": "one box per container hull; ribs and labels non-colliding", "alpha": false, "lod": "not authored"},
@@ -32,7 +32,7 @@
     {
       "id": "CARGO-SECURITY-GATE",
       "role": "security checkpoint, linked door and turret visual states",
-      "path": "BlackOut/Assets/BLACKOUT/Prefabs/Environment/CargoStation/SecurityGate_PowerLinked.prefab",
+      "path": "Assets/BLACKOUT/Prefabs/Environment/CargoStation/SecurityGate_PowerLinked.prefab",
       "status": "environment_reviewed",
       "technical": {"clear_opening_m": [6, 4.35], "pivot": "gate threshold centre at floor", "collision": "box colliders on leaves, frame, cabinet and pockets", "states": ["blackout: closed, turret indicators off", "powered: leaves moved 3.05 m each, turret warning on"], "animation": "instant preview only", "combat": false, "lod": "not authored"},
       "visual_locks": ["mechanical sliding door", "shared conduit to socket and turret", "ochre safety edges", "cyan power and red danger"],
@@ -42,7 +42,7 @@
     {
       "id": "CARGO-WEATHERED-COATING",
       "role": "shared coating variation, grime and chips",
-      "path": "BlackOut/Assets/BLACKOUT/Art/CargoStation/Textures/WeatheredCoating.png",
+      "path": "Assets/BLACKOUT/Art/CargoStation/Textures/WeatheredCoating.png",
       "status": "superseded_for_cargo_scene_by_CargoMaterials_pass; retained_for_history",
       "technical": {"dimensions": "512x512", "alpha": false, "color_space": "sRGB", "filtering": "bilinear, mipmaps", "wrapping": "repeat", "source": "deterministic multiscale noise; not a photographed material scan"},
       "source": {"kind": "authored-procedural", "url_or_tool": "BlackoutCargoRefinement.WeatherPaint", "creator": "Authored for BLACKOUT", "license": "Project-authored"},
@@ -51,7 +51,7 @@
     {
       "id": "CARGO-SIGN-SHADER",
       "role": "readable world-space labels without seeing text through walls",
-      "path": "BlackOut/Assets/BLACKOUT/Art/CargoStation/DepthTestedSign.shader",
+      "path": "Assets/BLACKOUT/Art/CargoStation/DepthTestedSign.shader",
       "status": "environment_reviewed",
       "technical": {"pipeline": "URP", "alpha": true, "depth_test": "LEqual", "depth_write": false, "font_dependency": "existing Pretendard SemiBold TTF for Korean, Barlow Condensed SemiBold for equipment IDs; source licenses beside fonts"},
       "source": {"kind": "authored", "url_or_tool": "Project-authored HLSL", "creator": "Authored for BLACKOUT", "license": "Project-authored shader; font SIL OFL 1.1"},
@@ -60,7 +60,7 @@
     {
       "id": "CARGO-EXISTING-KIT",
       "role": "warehouse walls, floor, ceiling, lamps, props and service gallery",
-      "path": "BlackOut/Assets/ThirdParty/SciFi Warehouse Kit",
+      "path": "Assets/ThirdParty/SciFi Warehouse Kit",
       "status": "reused_existing",
       "technical": {"modules": "6 m floor grid, 9 m wall height", "collision": "source colliders; gate overhead crossing replaced with deck-only collision", "material_edits": "project copies only under Art/CargoStation/Materials"},
       "source": {"kind": "existing-project-assets", "url_or_tool": "Existing SciFi Warehouse Kit and Intro.prefab", "creator": "See existing BLACKOUT_AssetManifest.json ENV-01 and original package", "license": "Retains original third-party terms; do not redistribute raw package files", "license_reverified_this_task": false},
@@ -69,7 +69,7 @@
     {
       "id": "CARGO-CONNECTED-SCENE",
       "role": "connected loading bay, container corridor and checkpoint",
-      "path": "BlackOut/Assets/BLACKOUT/Scenes/Levels/CargoStation.unity",
+      "path": "Assets/BLACKOUT/Scenes/Levels/CargoStation.unity",
       "status": "environment_reviewed",
       "technical": {"new_zone_m": [60, 9.2, 24], "collision_probe_radius_m": 0.4, "collision_probe_height_m": 1.9, "floor_sample_interval_m": 0.35, "validation": "docs/images/production/cargo-station/validation.json", "runtime_player_controller": false},
       "source": {"kind": "authored-scene", "url_or_tool": "Unity Editor via Unity CLI; BlackoutCargoBuilder and BlackoutCargoRefinement", "creator": "Assembled for BLACKOUT", "license": "Project scene with existing third-party dependencies; see entries above"},

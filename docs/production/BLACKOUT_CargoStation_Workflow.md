@@ -4,9 +4,9 @@
 
 ## 결과 위치
 
-- 완성 장면: [CargoStation.unity](../../BlackOut/Assets/BLACKOUT/Scenes/Levels/CargoStation.unity)
-- 재사용 프리팹: [CargoStation](../../BlackOut/Assets/BLACKOUT/Prefabs/Environment/CargoStation) — 컨테이너 3색, 보안 게이트 1종
-- 재질·결합 메시·표면 텍스처: [Art/CargoStation](../../BlackOut/Assets/BLACKOUT/Art/CargoStation)
+- 완성 장면: [CargoStation.unity](../../Assets/BLACKOUT/Scenes/Levels/CargoStation.unity)
+- 재사용 프리팹: [CargoStation](../../Assets/BLACKOUT/Prefabs/Environment/CargoStation) — 컨테이너 3색, 보안 게이트 1종
+- 재질·결합 메시·표면 텍스처: [Art/CargoStation](../../Assets/BLACKOUT/Art/CargoStation)
 - [에셋 출처와 기술 정보](../assets/BLACKOUT_CargoStation_Manifest.json)
 - [자동 검사 결과](../images/production/cargo-station/validation.json), [실제 Hierarchy 목록](../images/production/cargo-station/hierarchy.txt)
 

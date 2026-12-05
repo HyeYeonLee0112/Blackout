@@ -103,7 +103,7 @@
 | IBM Plex Sans KR | [IBM 공식 GitHub](https://github.com/IBM/plex) | SIL Open Font License 1.1 | 대안 후보. 현재 빌드에는 포함하지 않음 |
 | Oxanium | [Google Fonts 저장소](https://github.com/google/fonts/tree/main/ofl/oxanium) | [SIL Open Font License 1.1](https://github.com/google/fonts/blob/main/ofl/oxanium/OFL.txt) | 제한적 강조 후보. 현재 빌드에는 포함하지 않음 |
 
-원본 TTF와 라이선스 파일은 `BlackOut/Assets/BLACKOUT/UI/Fonts/` 아래에 배치했다. TextMeshPro Font Asset을 만든 뒤, [에셋 원장](../assets/BLACKOUT_AssetManifest.json)의 Unity 검증 상태를 갱신한다.
+원본 TTF와 라이선스 파일은 `Assets/BLACKOUT/UI/Fonts/` 아래에 배치했다. TextMeshPro Font Asset을 만든 뒤, [에셋 원장](../assets/BLACKOUT_AssetManifest.json)의 Unity 검증 상태를 갱신한다.
 
 ## 9. 시안 출처 기록
 

@@ -4,11 +4,11 @@
 
 ## 파일 위치
 
-- 적용 장면: `BlackOut/Assets/BLACKOUT/Scenes/Levels/CargoStation.unity`
-- 재질: `BlackOut/Assets/BLACKOUT/Art/Materials/CargoStation/`
-- 표면 이미지: `BlackOut/Assets/BLACKOUT/Art/Textures/CargoStation/`
-- 반사 이미지: `BlackOut/Assets/BLACKOUT/Art/CargoStation/Reflections/`
-- 제작 코드: `BlackOut/Assets/BLACKOUT/Scripts/Editor/BlackoutCargoMaterials.cs`
+- 적용 장면: `Assets/BLACKOUT/Scenes/Levels/CargoStation.unity`
+- 재질: `Assets/BLACKOUT/Art/Materials/CargoStation/`
+- 표면 이미지: `Assets/BLACKOUT/Art/Textures/CargoStation/`
+- 반사 이미지: `Assets/BLACKOUT/Art/CargoStation/Reflections/`
+- 제작 코드: `Assets/BLACKOUT/Scripts/Editor/BlackoutCargoMaterials.cs`
 - 생성 원본·변경 전 백업: `Tools/ArtSources/CargoStation/`
 - 출처와 전체 생성 프롬프트: [재질 에셋 원장](../assets/BLACKOUT_CargoMaterials_Manifest.json)
 
