@@ -101,7 +101,7 @@ flowchart TD
 | Unity 연결 | Motor, CameraRig, Projectile, NavMesh 연결 | 위치·충돌·시간·장면 개체 연결 | 저장 기록과 현재 상태의 혼용 |
 | 표현·환경 연동 | HUD, Animator 연결, FacilityView, SFX/VFX | 현재 결과 조회·표시, 표현 시작/중단 | HP·전력·약점 판정의 임의 변경 |
 
-이 역할을 다섯 개의 거대한 폴더나 기반 클래스로 강제하지 않는다. 기존 Gameplay/Presentation/Infrastructure/Editor 구조에 기능별로 배치한다. 기능 하나가 작으면 책임이 함께 바뀌는 코드는 같은 파일에 둬도 된다.
+`Scripts` 바로 아래에 `Bootstrap`, `Player`처럼 기능 이름으로 폴더를 둔다. Unity 편집기 도구는 `Scripts/99_ETC/Editor`에, 환경 미리보기는 `Scripts/99_ETC/Preview`에 둔다. 기능 하나가 작으면 책임이 함께 바뀌는 코드는 같은 파일에 둬도 된다.
 
 <a id="responsibilities"></a>
 ## 3. 각 시스템의 책임

@@ -96,7 +96,7 @@ flowchart LR
 
 ### 남겨 둔 편집기 도구
 
-위치는 `Assets/BLACKOUT/Scripts/Editor/`다. 게임 실행 파일에는 들어가지 않는 제작 보조 코드다.
+위치는 `Assets/BLACKOUT/Scripts/99_ETC/Editor/`다. 게임 실행 파일에는 들어가지 않는 제작 보조 코드다.
 
 | 파일 | 책임 | 입력·출력과 실패 처리 |
 |---|---|---|

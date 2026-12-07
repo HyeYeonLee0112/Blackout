@@ -8,7 +8,7 @@
 - 재질: `Assets/BLACKOUT/Art/Materials/CargoStation/`
 - 표면 이미지: `Assets/BLACKOUT/Art/Textures/CargoStation/`
 - 반사 이미지: `Assets/BLACKOUT/Art/CargoStation/Reflections/`
-- 제작 코드: `Assets/BLACKOUT/Scripts/Editor/BlackoutCargoMaterials.cs`
+- 제작 코드: `Assets/BLACKOUT/Scripts/99_ETC/Editor/BlackoutCargoMaterials.cs`
 - 생성 원본·변경 전 백업: `Tools/ArtSources/CargoStation/`
 - 출처와 전체 생성 프롬프트: [재질 에셋 원장](../assets/BLACKOUT_CargoMaterials_Manifest.json)
 

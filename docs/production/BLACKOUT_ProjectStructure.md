@@ -1,6 +1,7 @@
 # BLACKOUT — Unity 프로젝트 폴더 구조
 
-> 대상 프로젝트: `BlackOut`  
+> 대상 프로젝트는 저장소 최상위의 Unity 프로젝트다.
+>
 > 기준: Unity 6 · URP · 소규모 TPS 학습 프로젝트  
 > 원칙: `Resources` 폴더를 사용하지 않고, 프로젝트 코드와 프리팹의 책임을 명확하게 나눈다.
 
@@ -12,6 +13,7 @@
 - 게임에서 사용할 결과물은 `Assets/BLACKOUT/Prefabs`에 Prefab 또는 Prefab Variant로 만든다.
 - 실행 중 파일 로딩은 `Resources.Load`에 의존하지 않고 Inspector 참조를 우선 사용한다.
 - 아직 사용하지 않는 기능의 빈 폴더는 미리 만들지 않는다.
+- `Scripts/` 바로 아래에 기능별 폴더를 둔다. 제작·검수 도구는 `Scripts/99_ETC/Editor/`에, 씬과 프리팹에 연결하는 환경 미리보기는 `Scripts/99_ETC/Preview/`에 둔다.
 
 ## 2. 최종 확장 구조
 
@@ -51,30 +53,24 @@ Assets/
 │  │  ├─ Levels/
 │  │  └─ Sandbox/
 │  ├─ Scripts/
-│  │  ├─ Editor/
-│  │  └─ Runtime/
-│  │     ├─ Foundation/
-│  │     │  ├─ Events/
-│  │     │  ├─ Interfaces/
-│  │     │  └─ StateMachine/
-│  │     ├─ Gameplay/
-│  │     │  ├─ AI/
-│  │     │  ├─ Checkpoints/
-│  │     │  ├─ Combat/
-│  │     │  ├─ Facilities/
-│  │     │  ├─ Interaction/
-│  │     │  ├─ Player/
-│  │     │  └─ Power/
-│  │     ├─ Infrastructure/
-│  │     │  ├─ Bootstrap/
-│  │     │  ├─ SaveSystem/
-│  │     │  ├─ SceneManagement/
-│  │     │  └─ Settings/
-│  │     └─ Presentation/
-│  │        ├─ Audio/
-│  │        ├─ Camera/
-│  │        ├─ UI/
-│  │        └─ VFX/
+│  │  ├─ AI/
+│  │  ├─ Audio/
+│  │  ├─ Bootstrap/
+│  │  ├─ Camera/
+│  │  ├─ Checkpoints/
+│  │  ├─ Combat/
+│  │  ├─ Environment/
+│  │  ├─ Facilities/
+│  │  ├─ GameFlow/
+│  │  ├─ Interaction/
+│  │  ├─ Player/
+│  │  ├─ Power/
+│  │  ├─ Settings/
+│  │  ├─ UI/
+│  │  ├─ VFX/
+│  │  └─ 99_ETC/
+│  │     ├─ Editor/
+│  │     └─ Preview/
 │  ├─ Settings/
 │  ├─ Tests/
 │  │  ├─ EditMode/
@@ -92,25 +88,17 @@ Assets/
 
 위 구조는 완성 시점의 예상 구조다. 폴더가 필요해지는 주차에만 해당 부분을 추가한다.
 
-## 3. 현재 생성할 최소 구조
+## 3. 현재 스크립트 구조
 
-W02의 플레이어 이동, TPS 카메라, 임시 HUD와 테스트 장면에 필요한 폴더만 먼저 만든다.
+현재 `Assets/BLACKOUT/Scripts/`에는 아래 폴더가 있다. 카메라와 HUD의 스크립트 폴더는 해당 기능을 만들 때 추가한다.
 
 ```text
-Assets/BLACKOUT/
-├─ Prefabs/
-│  ├─ Characters/
-│  └─ UI/
-├─ Scenes/
-│  └─ Sandbox/
-├─ Scripts/
-│  └─ Runtime/
-│     ├─ Gameplay/
-│     │  └─ Player/
-│     └─ Presentation/
-│        ├─ Camera/
-│        └─ UI/
-└─ Settings/
+Scripts/
+├─ Bootstrap/     AppScope, AppBootstrap, GameScope, SceneLoader
+├─ Player/        Player, PlayerInputReader
+└─ 99_ETC/
+   ├─ Editor/     씬 제작·검수 도구
+   └─ Preview/    보안 게이트·관제탑 상태 미리보기
 ```
 
 ### 현재 폴더의 책임
@@ -120,9 +108,10 @@ Assets/BLACKOUT/
 | `Prefabs/Characters` | 플레이어 루트와 게임용 Striker14 Prefab Variant |
 | `Prefabs/UI` | 임시 HUD와 조준점 Prefab |
 | `Scenes/Sandbox` | 이동·카메라·HUD를 독립 검증하는 장면 |
-| `Scripts/Runtime/Gameplay/Player` | 이동, 회전, 점프 등 플레이 규칙 |
-| `Scripts/Runtime/Presentation/Camera` | TPS 카메라 추적과 충돌 표현 |
-| `Scripts/Runtime/Presentation/UI` | 체력·전력·조준점 화면 표시 |
+| `Scripts/Bootstrap` | VContainer 연결 준비와 CargoStation 로드 |
+| `Scripts/99_ETC/Editor` | Unity 편집기에서 사용하는 씬 제작·검수 도구 |
+| `Scripts/Player` | 플레이어와 입력 수집 |
+| `Scripts/99_ETC/Preview` | 씬·프리팹에 연결된 보안 게이트와 관제탑의 아트 상태 미리보기 |
 | `Settings` | 프로젝트가 직접 관리하는 입력·렌더링 설정 에셋 |
 
 ## 4. 프리팹과 외부 원본의 관계
@@ -139,10 +128,10 @@ Collider + Animator + Player 코드 + 전력 장치
 
 ## 5. 새 폴더를 추가하는 시점
 
-- 첫 발사체를 구현할 때 `Gameplay/Combat`, `Prefabs/Weapons`, `Prefabs/Projectiles`를 추가한다.
-- 첫 적을 구현할 때 `Gameplay/AI`, `Prefabs/Enemies`를 추가한다.
-- 전력 주입을 구현할 때 `Gameplay/Power`, `Prefabs/Facilities`, `Data/Power`를 추가한다.
-- 체크포인트를 구현할 때 `Gameplay/Checkpoints`와 필요한 저장 계층을 추가한다.
+- 첫 발사체를 구현할 때 `Scripts/Combat`, `Prefabs/Weapons`, `Prefabs/Projectiles`를 추가한다.
+- 첫 적을 구현할 때 `Scripts/AI`, `Prefabs/Enemies`를 추가한다.
+- 전력 주입을 구현할 때 `Scripts/Power`, `Prefabs/Facilities`, `Data/Power`를 추가한다.
+- 체크포인트를 구현할 때 `Scripts/Checkpoints`와 필요한 저장 계층을 추가한다.
 - 실제 자동 테스트를 작성할 때만 `Tests/EditMode` 또는 `Tests/PlayMode`를 추가한다.
 
 `Managers`, `Misc`, `Others`, `Temp`처럼 책임이 불분명한 공용 폴더는 만들지 않는다.

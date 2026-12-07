@@ -15,9 +15,9 @@
 - 추가 메시·반사·관제탑 화면 설정: `Assets/BLACKOUT/Art/ControlTower/`
 - 관제탑 전용 재질: `Assets/BLACKOUT/Art/Materials/ControlTower/`
 - 기존 공용 재질: `Assets/BLACKOUT/Art/Materials/CargoStation/`
-- 제작 코드: `Assets/BLACKOUT/Scripts/Editor/BlackoutControlTowerBuilder.cs`
-- 검사 코드: `Assets/BLACKOUT/Scripts/Editor/BlackoutControlTowerVerification.cs`
-- 미리보기: `Assets/BLACKOUT/Scripts/Runtime/Environment/BlackoutControlTowerPreview.cs`
+- 제작 코드: `Assets/BLACKOUT/Scripts/99_ETC/Editor/BlackoutControlTowerBuilder.cs`
+- 검사 코드: `Assets/BLACKOUT/Scripts/99_ETC/Editor/BlackoutControlTowerVerification.cs`
+- 미리보기: `Assets/BLACKOUT/Scripts/99_ETC/Preview/BlackoutControlTowerPreview.cs`
 
 ## 배치 기준
 

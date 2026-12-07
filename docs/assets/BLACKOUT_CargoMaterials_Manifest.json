@@ -18,7 +18,7 @@
     "materials": "Assets/BLACKOUT/Art/Materials/CargoStation",
     "textures": "Assets/BLACKOUT/Art/Textures/CargoStation",
     "source": "Tools/ArtSources/CargoStation",
-    "authoring": "Assets/BLACKOUT/Scripts/Editor/BlackoutCargoMaterials.cs",
+    "authoring": "Assets/BLACKOUT/Scripts/99_ETC/Editor/BlackoutCargoMaterials.cs",
     "scene": "Assets/BLACKOUT/Scenes/Levels/CargoStation.unity",
     "report": "docs/images/production/cargo-materials/validation.json"
   },
