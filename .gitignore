@@ -43,6 +43,9 @@ sysinfo.txt
 /Tools/uv/
 /Tools/*.zip
 
+# Local review and draft files
+/LocalOnly/
+
 # OS files
 .DS_Store
 Thumbs.db
