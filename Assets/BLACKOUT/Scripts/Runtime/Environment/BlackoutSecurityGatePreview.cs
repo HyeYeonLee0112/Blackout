@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Blackout.Environment
 {
-    /// <summary>Environment art preview only. Does not consume power cells or implement combat.</summary>
+    // Environment art preview only. Does not consume power cells or implement combat.
     [DisallowMultipleComponent]
     public sealed class BlackoutSecurityGatePreview : MonoBehaviour
     {

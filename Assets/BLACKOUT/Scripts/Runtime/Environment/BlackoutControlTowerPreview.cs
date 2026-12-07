@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Blackout.Environment
 {
-    /// <summary>Environment art states only. Does not spend charge, damage actors or run boss timers.</summary>
+    // Environment art states only. Does not spend charge, damage actors or run boss timers.
     [DisallowMultipleComponent]
     public sealed class BlackoutControlTowerPreview : MonoBehaviour
     {
