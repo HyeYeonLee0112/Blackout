@@ -41,6 +41,7 @@ sysinfo.txt
 # Downloaded local utilities (source art under Tools/ArtSources remains tracked)
 /Tools/ffmpeg/
 /Tools/uv/
+/Tools/Blender/
 /Tools/*.zip
 
 # Local review and draft files
