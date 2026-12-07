@@ -385,7 +385,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6087988966a57334297021ee830d4f88, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Infrastructure.Bootstrap.AppBootstrap
-  _cargoStationScenePath: Assets/BLACKOUT/Scenes/Levels/CargoStation.unity
+  _cargoStationScenePath: Assets/BLACKOUT/Scenes/CargoStation.unity
 --- !u!4 &2107733451
 Transform:
   m_ObjectHideFlags: 0

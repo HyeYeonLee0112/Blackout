@@ -16,7 +16,7 @@ namespace Blackout.EditorTools
     // Builds only its own new scene. Never overwrites the user's Intro prefab or testScene.
     internal static class BlackoutCargoBuilder
     {
-        internal const string ScenePath = "Assets/BLACKOUT/Scenes/Levels/CargoStation.unity";
+        internal const string ScenePath = "Assets/BLACKOUT/Scenes/CargoStation.unity";
         internal const string Art = "Assets/BLACKOUT/Art/CargoStation";
         internal const string Prefabs = "Assets/BLACKOUT/Prefabs/Environment/CargoStation";
         private static Scene scene;
@@ -33,7 +33,7 @@ namespace Blackout.EditorTools
             if (File.Exists(ScenePath)) throw new InvalidOperationException("CargoStation already exists. Edit the scene; do not rebuild over it.");
             for (int i = 0; i < SceneManager.sceneCount; i++)
                 if (SceneManager.GetSceneAt(i).isDirty) throw new InvalidOperationException("Save open scenes before building.");
-            Folder(Art + "/Materials"); Folder(Art + "/Meshes"); Folder(Prefabs); Folder("Assets/BLACKOUT/Scenes/Levels");
+            Folder(Art + "/Materials"); Folder(Art + "/Meshes"); Folder(Prefabs); Folder("Assets/BLACKOUT/Scenes");
             kitMaterials.Clear();
             steel = Mat("ExposedSteel", new Color(.25f,.29f,.30f), .55f);
             dark = Mat("Charcoal", new Color(.055f,.068f,.075f), .25f);

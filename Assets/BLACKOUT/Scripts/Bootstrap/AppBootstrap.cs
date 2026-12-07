@@ -10,7 +10,7 @@ namespace Blackout.Infrastructure.Bootstrap
     public sealed class AppBootstrap : MonoBehaviour
     {
         [SerializeField, Tooltip("Build Profiles의 장면 목록에 활성화된 전체 에셋 경로")]
-        private string _cargoStationScenePath = "Assets/BLACKOUT/Scenes/Levels/CargoStation.unity";
+        private string _cargoStationScenePath = "Assets/BLACKOUT/Scenes/CargoStation.unity";
 
         private SceneLoader _sceneLoader;
 

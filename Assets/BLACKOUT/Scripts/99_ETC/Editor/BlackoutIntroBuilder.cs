@@ -15,7 +15,7 @@ namespace Blackout.EditorTools
     // Scene authoring only. The generated scene needs no generator at runtime.
     internal static class BlackoutIntroBuilder
     {
-        internal const string ScenePath = "Assets/BLACKOUT/Scenes/Sandbox/testScene.unity";
+        internal const string ScenePath = "Assets/BLACKOUT/Scenes/TestScene/testScene.unity";
         private const string MaterialFolder = "Assets/BLACKOUT/Art/Materials/Intro";
         private static Scene scene;
         private static Transform root, structure, cargo, facilities, lights, details;
@@ -35,7 +35,7 @@ namespace Blackout.EditorTools
             foreach (var candidate in BlackoutIntroAudit.Candidates)
                 if (!AssetDatabase.LoadAssetAtPath<GameObject>(BlackoutIntroAudit.Kit + candidate)) throw new InvalidOperationException("Missing prefab " + candidate);
 
-            Folder(MaterialFolder); Folder("Assets/BLACKOUT/Scenes/Sandbox");
+            Folder(MaterialFolder); Folder("Assets/BLACKOUT/Scenes/TestScene");
             materials.Clear();
             yellow = Solid("SafetyYellow", Yellow, 0.0f);
             charcoal = Solid("SignBacking", new Color(0.045f, 0.055f, 0.065f), 0);
