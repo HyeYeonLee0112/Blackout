@@ -14,11 +14,9 @@ namespace Blackout.Infrastructure.Bootstrap
             // 장면 사이의 부모는 Hierarchy의 Transform 부모와 다르다.
             // SceneLoader의 EnqueueParent가 이 장면이 열릴 때 AppScope를 연결한다.
             bool hasAppScopeParent = Parent is AppScope;
+            // 화물역은 부트스트랩에서 준비한 공통 객체를 AppScope에서 받아야 한다.
             if (!hasAppScopeParent)
-            {
-                throw new InvalidOperationException(
-                    "GameScope에는 준비된 AppScope가 필요합니다. 현재 1단계에서는 BootstrapScene에서 Play하세요.");
-            }
+                throw new InvalidOperationException("GameScope에는 준비된 AppScope가 필요합니다. 현재 1단계에서는 BootstrapScene에서 Play하세요.");
 
             // 1단계에서는 부모의 공통 등록만 사용한다.
             // 플레이 준비를 구현할 때 이곳에 장면 전용 객체를 등록한다.

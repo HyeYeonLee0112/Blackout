@@ -16,17 +16,12 @@ namespace Blackout.Infrastructure.Bootstrap
         // Unity의 Awake에서 LifetimeScope가 호출한다. 직접 호출할 필요는 없다.
         protected override void Configure(IContainerBuilder builder)
         {
-            if (_bootstrap == null)
-            {
-                throw new InvalidOperationException(
-                    "AppScope의 Bootstrap에 같은 장면의 AppBootstrap을 연결해야 합니다.");
-            }
+            bool hasInvalidBootstrapReference =
+                _bootstrap == null || _bootstrap.gameObject.scene != gameObject.scene;
 
-            if (_bootstrap.gameObject.scene != gameObject.scene)
-            {
-                throw new InvalidOperationException(
-                    "AppScope의 Bootstrap에 같은 장면의 AppBootstrap을 연결해야 합니다.");
-            }
+            // 시작 담당 컴포넌트가 같은 씬에 연결되어 있어야 이 범위에 등록할 수 있다.
+            if (hasInvalidBootstrapReference)
+                throw new InvalidOperationException("AppScope의 Bootstrap에 같은 장면의 AppBootstrap을 연결해야 합니다.");
 
             // 이 범위 안에서 로더 하나를 공유한다. 전역 static Instance를 만들지는 않는다.
             // 자식 GameScope도 부모의 등록을 사용하므로 같은 로더를 전달받을 수 있다.
