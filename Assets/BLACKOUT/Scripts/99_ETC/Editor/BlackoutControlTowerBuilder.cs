@@ -18,7 +18,7 @@ namespace Blackout.EditorTools
         public const string Prefabs="Assets/BLACKOUT/Prefabs/Environment/ControlTower";
         public const string Materials="Assets/BLACKOUT/Art/Materials/CargoStation";
         public const string TowerMaterials="Assets/BLACKOUT/Art/Materials/ControlTower";
-        public static string Output=>Path.GetFullPath("docs/images/production/control-tower");
+        public static string Output=>Path.GetFullPath("LocalOnly/ProjectReference/docs/images/production/control-tower");
         private static Material steel,dark,paint,ochre,concrete,rubber,ivory,cyan,red,lamp,screen,city;
         private static Font font;
         private static Material lettering;

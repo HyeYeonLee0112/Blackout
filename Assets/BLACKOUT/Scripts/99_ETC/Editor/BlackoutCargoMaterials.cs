@@ -18,7 +18,7 @@ namespace Blackout.EditorTools
         public const string Materials = "Assets/BLACKOUT/Art/Materials/CargoStation";
         public const string Textures = "Assets/BLACKOUT/Art/Textures/CargoStation";
         public const string Meshes = "Assets/BLACKOUT/Art/CargoStation/Meshes/MetricUV";
-        public static string Output => Path.GetFullPath("docs/images/production/cargo-materials");
+        public static string Output => Path.GetFullPath("LocalOnly/ProjectReference/docs/images/production/cargo-materials");
         private const int Size = 1024;
         private static readonly Dictionary<string, Material> Library = new Dictionary<string, Material>();
         private static readonly List<string> TextureChecks = new List<string>();

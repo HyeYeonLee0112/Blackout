@@ -46,6 +46,7 @@ sysinfo.txt
 
 # Local review and draft files
 /LocalOnly/
+/AGENTS.md
 
 # OS files
 .DS_Store
