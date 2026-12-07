@@ -8,7 +8,7 @@
 
 현재 구현 전 구조 기준은 [BLACKOUT 기술 설계 v0.1](production/BLACKOUT_TechnicalDesign.md)이다. 전체 구조·시스템 책임·상태 소유권·의존 방향·초기화/취소/복원·선택 이유와 대안을 정리했다.
 
-직접 구현을 시작하려면 [구현 태스크와 단계별 따라하기](production/implementation/README.md)를 연다. 핵심 작업 28개와 확장 실험 14개에 대표 MD가 하나씩 연결되어 있다. [문서 준비 현황](production/implementation/README.md#document-status)에서 파일 유무·내용 점검·구현 검증을 구분한다. T00~T08은 공식 근거·단계별 연결·문제 해결을 상세 보완한 범위다. 첫 실습은 [T00 검증 장면](production/implementation/00-baseline.md), 현재 입력 코드 검증은 [T01](production/implementation/01-input.md)이다.
+구현 태스크별 따라하기, 입력 설정 가이드와 참고 답안은 로컬 작업 폴더 `LocalOnly/ImplementationGuides/`에서 관리한다.
 
 | 폴더 | 성격 | 주요 문서 |
 |---|---|---|
@@ -17,7 +17,7 @@
 | `planning/concepts/` | 현재 채택한 초기 콘셉트 | [OVERCLOCK 콘셉트](planning/concepts/concept-01-OVERCLOCK.md) |
 | `art-direction/` | 시각 언어와 제작 기준 | [아트 바이블](art-direction/BLACKOUT_ArtBible.md), [폰트·타이포그래피 가이드](art-direction/BLACKOUT_Typography.md) |
 | `assets/` | 외부 에셋 선정, 라이선스, 상태 | [에셋 가이드](assets/BLACKOUT_AssetGuide.md), [에셋 원장](assets/BLACKOUT_AssetManifest.json) |
-| `production/` | Unity 제작 절차와 구현 기록 | [개발 역량 로드맵](production/blackout-개발-역량-실전-경험-로드맵.md), [TPS 이동·펄스 발사 구현](production/BLACKOUT_TPSPlayerMovementAndPulseFire.md), [프로젝트 구조](production/BLACKOUT_ProjectStructure.md), [3D 공간 제작](production/BLACKOUT_3DSpaceBuilding.md), [인트로 씬 워크플로](production/BLACKOUT_IntroScene_Workflow.md) |
+| `production/` | Unity 제작 절차와 구현 기록 | [개발 역량 로드맵](production/blackout-개발-역량-실전-경험-로드맵.md), [프로젝트 구조](production/BLACKOUT_ProjectStructure.md), [3D 공간 제작](production/BLACKOUT_3DSpaceBuilding.md), [인트로 씬 워크플로](production/BLACKOUT_IntroScene_Workflow.md) |
 | `images/` | 문서에서 사용하는 이미지와 기계 검증 결과 | `art-direction/`, `typography/`, `production/` |
 | `archive/` | 현재 방향에서 제외된 과거 문서 | `archive/concepts/` |
 

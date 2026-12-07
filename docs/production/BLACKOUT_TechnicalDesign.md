@@ -12,7 +12,7 @@
 
 - 요구와 게임 규칙: [PRD](../planning/BLACKOUT_PRD.md)
 - 왜 이 역량을 준비하는가: [채용·포트폴리오 조사](BLACKOUT_PortfolioEngineeringResearch.md)
-- 구현 연습: [태스크와 따라하기](implementation/README.md)
+- 구현 연습: 태스크와 따라하기
 - 경로·프리팹 원칙: [프로젝트 구조](BLACKOUT_ProjectStructure.md)
 
 찾아보기: [설계 목표](#goals) · [전체 구조](#architecture) · [시스템 책임](#responsibilities) · [상태 소유권](#ownership) · [의존 관계](#dependencies) · [시간·수명](#lifecycle) · [전력·복원](#critical-paths) · [선택과 대안](#decisions) · [검증·증거](#verification) · [기존 문서와 연결](#migration)
@@ -423,7 +423,7 @@ D08의 Driver는 순서만 연결한다. 조건문으로 모든 적·시설 행�
 | 별도 학습 후 통합 판단 | Addressables·Additive·Jobs/Burst·ECS·GPU 심층 캡처·디스크 진행 저장 |
 | 현재 필수 범위에서 분리 | 서버 권위·온라인 동기화·상용 라이브 운영 전체 |
 
-실험을 보류해도 학습 목표를 삭제하지 않는다. [기존 확장 실험](implementation/README.md)에서 비교·도입 조건을 유지한다.
+실험을 보류해도 학습 목표를 삭제하지 않는다. 기존 확장 실험에서 비교·도입 조건을 유지한다.
 
 <a id="verification"></a>
 ## 10. 설계를 검증하고 포트폴리오 증거로 연결하기
@@ -500,7 +500,7 @@ ProfilerMarker 후보는 Player Tick, Shot Resolve, Power Transfer, AI Sense, Ch
 
 ## 근거와 변경 기록
 
-프로젝트 근거는 [PRD](../planning/BLACKOUT_PRD.md), [기존 TPS 설계](BLACKOUT_TPSPlayerMovementAndPulseFire.md), [입력 문서](BLACKOUT_PlayerInputReader_Implementation.md), [태스크의 공통 계약](implementation/CONTRACTS.md), [포트폴리오 조사](BLACKOUT_PortfolioEngineeringResearch.md)와 현재 로컬 코드를 사용했다. 실제 API·패키지의 세부 구현은 각 단계에서 설치 버전으로 다시 확인한다.
+프로젝트 근거는 [PRD](../planning/BLACKOUT_PRD.md), 기존 TPS 설계, 입력 문서, 태스크의 공통 계약, [포트폴리오 조사](BLACKOUT_PortfolioEngineeringResearch.md)와 현재 로컬 코드를 사용했다. 실제 API·패키지의 세부 구현은 각 단계에서 설치 버전으로 다시 확인한다.
 
 외부 기술 근거는 [Unity 실행 순서](https://docs.unity3d.com/6000.3/Documentation/Manual/execution-order.html), [설계 패턴 자료](https://unity.com/resources/design-patterns-solid-ebook), [성능 조사 안내](https://unity.com/how-to/best-practices-for-profiling-game-performance)다. 이 문서의 클래스 경계·상태 주인·취소/복원 정책은 BLACKOUT 요구에 맞춰 선택한 설계이며, 해당 자료가 지정한 유일한 구조라는 뜻은 아니다.
 
