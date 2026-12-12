@@ -267,7 +267,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bea88d4f5e86c38418ca02517bb27ce7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FirstPersonLook
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Players.FirstPersonLook
   viewPivot: {fileID: 536775364808857547}
   mouseSensitivity: 0.12
   maxPitch: 80
@@ -307,7 +307,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 323d5515e02a1734084b3d51eb5b368d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Gameplay.PlayerMovement
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Players.PlayerMovement
   moveSpeed: 4
 --- !u!1001 &320746090789764319
 PrefabInstance:

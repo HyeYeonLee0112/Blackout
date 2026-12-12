@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Blackout.Gameplay
+namespace Blackout.Players
 {
     // 플레이어가 보는 수평 방향으로 이동시키고, 중력과 접지를 처리한다
     [DisallowMultipleComponent]

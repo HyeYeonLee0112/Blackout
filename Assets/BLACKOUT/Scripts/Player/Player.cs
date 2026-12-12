@@ -1,18 +1,19 @@
 using UnityEngine;
 
-public class Player : MonoBehaviour
+namespace Blackout.Players
 {
-    GameObject playerGo;
-    void Start()
+    public class Player : MonoBehaviour
     {
-        //playerGo = 
-        //Player p = ;
-    }
+        GameObject playerGo;
+        void Start()
+        {
+            //playerGo =
+            //Player p = ;
+        }
 
-    void Update()
-    {
-        
+        void Update()
+        {
+
+        }
     }
 }
-
-
