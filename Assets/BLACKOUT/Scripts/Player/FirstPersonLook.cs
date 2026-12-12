@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Blackout.Players
 {
-    // 마우스 이동량으로 플레이어 몸과 카메라 기준점을 돌리고 커서 잠금을 관리한다
+    // 몸의 좌우 방향과 카메라의 상하 각도를 따로 관리한다
     [DisallowMultipleComponent]
     public class FirstPersonLook : MonoBehaviour
     {
@@ -12,14 +12,17 @@ namespace Blackout.Players
 
         private float _pitch;
 
-        // 카메라 기준점이 연결되지 않았으면 시점 제어를 끈다
+        // 프리팹에 지정한 카메라 기준점을 확인하고 시작 각도를 읽는다
         private void Awake()
         {
             if (viewPivot == null)
             {
                 Debug.LogError("FirstPersonLook의 View Pivot에 플레이어의 ViewPivot을 연결하세요.", this);
                 enabled = false;
+                return;
             }
+
+            _pitch = Mathf.DeltaAngle(0f, viewPivot.localEulerAngles.x);
         }
 
         // 클릭과 Esc로 커서 잠금을 전환한다. 커서가 잠긴 동안 몸은 좌우로, 카메라 기준점은 위아래로 돌린다.
