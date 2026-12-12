@@ -17,10 +17,11 @@ namespace Blackout.Players
             _movement = GetComponent<PlayerMovement>();
         }
 
-        // 커서를 풀어도 중력과 접지는 매 프레임 처리한다
+        // 커서를 풀어도 낙하와 착지는 매 프레임 처리한다
         private void Update()
         {
             Vector2 moveInput = Vector2.zero;
+            bool jumpPressed = false;
 
             if (UpdateCursorAndCheckInput())
             {
@@ -31,11 +32,12 @@ namespace Blackout.Players
                 }
 
                 moveInput = ReadMoveInput();
+                jumpPressed = Input.GetKeyDown(KeyCode.Space);
             }
 
             if (_movement.isActiveAndEnabled)
             {
-                _movement.Move(moveInput, Time.deltaTime);
+                _movement.Move(moveInput, jumpPressed, Time.deltaTime);
             }
         }
 

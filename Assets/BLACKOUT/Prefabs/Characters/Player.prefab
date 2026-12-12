@@ -310,6 +310,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Players.PlayerMovement
   moveSpeed: 4
+  jumpHeight: 0.8
+  fallGravityMultiplier: 2
 --- !u!114 &5585359580355887946
 MonoBehaviour:
   m_ObjectHideFlags: 0
