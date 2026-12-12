@@ -13,4 +13,14 @@ BLACKOUT은 정전된 자동화 화물역을 배경으로 개발 중인 1인칭 
 
 Unity Hub에서 이 저장소의 최상위 폴더를 Unity `6000.3.22f1`로 열고, [CargoStation](Assets/BLACKOUT/Scenes/CargoStation.unity)을 열어 Play를 누르면 됩니다.
 
+## 스크립트 찾기
+
+[플레이어 코드](Assets/BLACKOUT/Scripts/Players)에서 `Player`가 입력을 읽고 `FirstPersonLook`에 시점 회전을, `PlayerMovement`에 이동과 점프를 요청합니다.
+
+- 새 기능의 첫 스크립트를 작성할 때 `Assets/BLACKOUT/Scripts` 아래에 기능 폴더를 만듭니다. 네임스페이스는 `Blackout.<기능명>`으로 맞춥니다. 예를 들어 `Players/Player.cs`의 전체 클래스 이름은 `Blackout.Players.Player`입니다.
+- 파일 정리용 하위 폴더는 같은 기능의 네임스페이스를 유지합니다. 시설 미리보기 코드는 `Blackout.Environment`를 사용합니다.
+- 에디터 전용 코드는 `Editor` 폴더 아래에 두고 `Blackout.EditorTools`를 사용합니다. 외부 에셋은 기존 구조를 유지합니다.
+
+## 에셋 출처
+
 저장소에는 DanlyVostok의 캐릭터 모델 Striker14가 포함되어 있습니다. 라이선스는 CC BY 4.0입니다. [모델 원본](https://sketchfab.com/3d-models/jumpsuit-low-poly-game-ready-striker14-da288adbddf949aa85962968732f0999)
