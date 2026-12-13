@@ -1,6 +1,7 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Blackout.UI
 {
@@ -13,6 +14,7 @@ namespace Blackout.UI
         [SerializeField] private TMP_Text unitLabel;
         [SerializeField] private GameObject[] fullCells;
         [SerializeField] private GameObject[] emptyCells;
+        [SerializeField] private Image chargeFill;
 
         private const float HighlightSeconds = 0.16f;
         private Color _defaultColor;
@@ -39,6 +41,23 @@ namespace Blackout.UI
                 fullCells[i].SetActive(filled);
                 emptyCells[i].SetActive(!filled);
             }
+        }
+
+        // 장비 아래 표시선을 왼쪽부터 채우고 전력 부족 시 붉은색으로 표시한다
+        public void ShowCharge(float progress, bool hasPower)
+        {
+            bool visible = progress > 0f;
+            if (chargeFill.enabled != visible)
+                chargeFill.enabled = visible;
+
+            if (!visible)
+                return;
+
+            chargeFill.rectTransform.anchorMax = new Vector2(progress, 1f);
+            Color charging = new Color(0.12f, 0.52f, 1f);
+            Color ready = new Color(0.4f, 1f, 1f);
+            Color fillColor = progress >= 1f ? ready : charging;
+            chargeFill.color = hasPower ? fillColor : new Color(1f, 0.23f, 0.12f);
         }
 
         // 펄스는 하늘색, 일반 모드는 노란색으로 잔량 변화를 잠시 강조한다

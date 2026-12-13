@@ -17,7 +17,7 @@ namespace Blackout.UI
                 return;
 
             player.Equipment.Changed += Refresh;
-            player.Equipment.BasicAttackPerformed += ShowAttack;
+            player.Equipment.AttackPerformed += ShowAttack;
             Refresh();
         }
 
@@ -28,13 +28,24 @@ namespace Blackout.UI
                 return;
 
             player.Equipment.Changed -= Refresh;
-            player.Equipment.BasicAttackPerformed -= ShowAttack;
+            player.Equipment.AttackPerformed -= ShowAttack;
         }
 
-        // 기본 공격에 성공한 경우에만 해당 모드의 잔량을 강조한다
-        private void ShowAttack(WeaponMode mode)
+        // 입력 처리 후 현재 충전률과 전력 부족 여부를 화면에 반영한다
+        private void LateUpdate()
         {
-            view.HighlightAmount(mode == WeaponMode.Pulse);
+            if (player == null)
+                return;
+
+            EquipmentState state = player.Equipment;
+            float progress = state.GetChargeProgress(Time.timeAsDouble);
+            view.ShowCharge(progress, state.Power >= EquipmentState.ChargedPulseCost);
+        }
+
+        // 비용을 사용한 공격의 잔량을 강조한다
+        private void ShowAttack(AttackKind kind)
+        {
+            view.HighlightAmount(kind != AttackKind.Normal);
         }
 
         // 선택 모드의 잔량을 표시하고 시설과 공유하는 전력 칸은 항상 갱신한다

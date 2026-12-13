@@ -12,15 +12,10 @@ namespace Blackout.Players
         private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
         private MaterialPropertyBlock _properties;
 
-        // 재질을 복제하지 않고 표시값만 덮어쓸 공간을 준비한다
-        private void Awake()
-        {
-            _properties = new MaterialPropertyBlock();
-        }
-
-        // 다시 나타날 때도 현재 모드를 즉시 반영한다
+        // 스크립트 재로드 후에도 재질을 복제하지 않고 현재 모드의 발광을 복원한다
         private void OnEnable()
         {
+            _properties ??= new MaterialPropertyBlock();
             player.Equipment.ModeChanged += ShowMode;
             ShowMode(player.Equipment.Mode);
         }

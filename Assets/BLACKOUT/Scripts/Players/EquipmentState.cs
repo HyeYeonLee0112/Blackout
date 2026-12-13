@@ -2,14 +2,24 @@ using System;
 
 namespace Blackout.Players
 {
+    // 같은 펄스 모드에서도 실행된 공격에 따라 비용과 연출을 구분한다
+    public enum AttackKind
+    {
+        Normal,
+        Pulse,
+        ChargedPulse
+    }
+
     // 한 장비의 선택 모드와 두 자원의 보유량을 관리한다
     public sealed class EquipmentState
     {
         public const int MaxAmmo = 20;
         public const int MaxPower = 3;
         public const int BasicPulseCost = 1;
+        public const int ChargedPulseCost = 2;
+        public const double ChargeSeconds = 1.0;
 
-        private bool _pulsePending;
+        private double? _pulseStartTime;
 
         public WeaponMode Mode { get; private set; } = WeaponMode.Normal;
         public int Ammo { get; private set; } = 10;
@@ -17,7 +27,7 @@ namespace Blackout.Players
 
         public event Action Changed;
         public event Action<WeaponMode> ModeChanged;
-        public event Action<WeaponMode> BasicAttackPerformed;
+        public event Action<AttackKind> AttackPerformed;
 
         // 자원은 그대로 두고 선택한 모드만 바꾼다
         public void ToggleMode()
@@ -52,54 +62,57 @@ namespace Blackout.Players
             return added;
         }
 
-        // 일반 모드는 누른 순간, 펄스는 같은 모드에서 눌렀다가 놓은 순간 한 번만 실행한다
-        public void HandleAttackInput(bool pressed, bool released)
+        // 게임 시간(초)을 기준으로 펄스 충전 진행률을 0부터 1까지 반환한다
+        public float GetChargeProgress(double now)
+        {
+            if (!_pulseStartTime.HasValue)
+                return 0f;
+
+            double elapsed = now - _pulseStartTime.Value;
+            return (float)Math.Clamp(elapsed / ChargeSeconds, 0d, 1d);
+        }
+
+        // 누름과 해제 입력을 게임 시간(초)으로 처리하고 펄스는 해제 시 한 번만 확정한다
+        public void HandleAttackInput(bool pressed, bool released, double now)
         {
             if (Mode == WeaponMode.Normal)
             {
-                if (pressed)
-                    PerformBasicAttack();
+                if (pressed && Ammo > 0)
+                {
+                    Ammo--;
+                    NotifyAttack(AttackKind.Normal);
+                }
 
                 return;
             }
 
-            if (pressed)
-                _pulsePending = Power >= BasicPulseCost;
+            if (pressed && Power >= BasicPulseCost)
+                _pulseStartTime = now;
 
-            if (!released || !_pulsePending)
+            if (!released || !_pulseStartTime.HasValue)
                 return;
 
-            _pulsePending = false;
-            PerformBasicAttack();
+            bool charged = now - _pulseStartTime.Value >= ChargeSeconds;
+            CancelAttack();
+            int cost = charged ? ChargedPulseCost : BasicPulseCost;
+            if (Power < cost)
+                return;
+
+            Power -= cost;
+            NotifyAttack(charged ? AttackKind.ChargedPulse : AttackKind.Pulse);
         }
 
         // 입력이 끊긴 뒤 버튼을 놓아도 이전 펄스가 실행되지 않도록 한다
         public void CancelAttack()
         {
-            _pulsePending = false;
+            _pulseStartTime = null;
         }
 
-        // 자원이 충분할 때만 비용을 차감하고 실제 실행한 모드를 알린다
-        private void PerformBasicAttack()
+        // 비용을 지불한 뒤 잔량 변경과 실제 실행한 공격 종류를 알린다
+        private void NotifyAttack(AttackKind kind)
         {
-            WeaponMode mode = Mode;
-            if (mode == WeaponMode.Normal)
-            {
-                if (Ammo == 0)
-                    return;
-
-                Ammo--;
-            }
-            else
-            {
-                if (Power < BasicPulseCost)
-                    return;
-
-                Power -= BasicPulseCost;
-            }
-
             Changed?.Invoke();
-            BasicAttackPerformed?.Invoke(mode);
+            AttackPerformed?.Invoke(kind);
         }
     }
 }

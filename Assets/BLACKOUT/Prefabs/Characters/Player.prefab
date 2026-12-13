@@ -231,6 +231,7 @@ MonoBehaviour:
   player: {fileID: 5585359580355887946}
   normalFlightPrefab: {fileID: 7551164423990899943, guid: b3a3b4b1fa6ad9446a2e3d505c853e4c, type: 3}
   pulseFlightPrefab: {fileID: 8653920368873178503, guid: e0920aa9f9bc7284aaac278f38d58d34, type: 3}
+  chargedPulsePrefab: {fileID: 8653920368873178503, guid: cd6f978af0635574b9fc1ecfbc0f84b7, type: 3}
   startOffset: {x: 0.126, y: -0.116, z: 0.43}
   visualDistance: 30
 --- !u!1 &6352179317229480092

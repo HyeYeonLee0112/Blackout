@@ -126,7 +126,7 @@ namespace Blackout.Players
                 return;
             }
 
-            Equipment.HandleAttackInput(Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0));
+            Equipment.HandleAttackInput(Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0), Time.timeAsDouble);
         }
 
         // 대기 중인 입력을 취소하고 단독 테스트에서만 커서를 돌려준다
