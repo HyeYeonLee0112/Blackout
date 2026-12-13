@@ -110,6 +110,26 @@ namespace Blackout.Core
             ChangeState(GameState.Playing);
         }
 
+        // 플레이 중에만 실패를 확정해 이미 처리한 결과를 유지한다
+        [ContextMenu("테스트/게임 실패")]
+        public void Fail()
+        {
+            if (!IsPlaying)
+                return;
+
+            ChangeState(GameState.Failed);
+        }
+
+        // 플레이 중에만 클리어 요청을 받아 즉시 결과를 확정한다
+        [ContextMenu("테스트/게임 클리어")]
+        public void ClearGame()
+        {
+            if (!IsPlaying)
+                return;
+
+            ChangeState(GameState.Cleared);
+        }
+
         // 현재 씬을 새로 불러와 플레이어와 시설을 처음 상태로 되돌린다
         // 로드를 시작하지 못하면 기존 상태를 유지해 재개 또는 재시작을 다시 요청할 수 있다
         public void Restart()
