@@ -43985,6 +43985,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1269388039}
   - component: {fileID: 1269388040}
+  - component: {fileID: 1269388041}
   m_Layer: 0
   m_Name: GridRestorationConsole
   m_TagString: Untagged
@@ -47141,6 +47142,10 @@ PrefabInstance:
       propertyPath: m_TextStyleHashCode
       value: -1183493901
       objectReference: {fileID: 0}
+    - target: {fileID: 7922582131142081200, guid: b5b3623f157e66e409d92486ca3d127d, type: 3}
+      propertyPath: progress
+      value:
+      objectReference: {fileID: 1269388041}
     - target: {fileID: 3584060024585886021, guid: b5b3623f157e66e409d92486ca3d127d, type: 3}
       propertyPath: player
       value:
@@ -93341,6 +93346,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.FacilityPower
   requiredPower: 1
   allowRecovery: 1
+--- !u!114 &1269388041
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1269388038}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05ce295342314abd8e00406aebc3c3d7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Core.StationProgress
+  player: {fileID: 142483689}
+  gate: {fileID: 801097746}
+  corridorEntry: {fileID: 1949541398}
+  checkpointEntry: {fileID: 2063362048}
+  towerEntry: {fileID: 551667744}
+  liftRoutes:
+  - {fileID: 806759156}
+  - {fileID: 15223221}
+  towerRoutes:
+  - {fileID: 75628169}
+  - {fileID: 1622578400}
 --- !u!114 &1269388040
 MonoBehaviour:
   m_ObjectHideFlags: 0

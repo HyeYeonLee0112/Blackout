@@ -13,6 +13,19 @@ namespace Blackout.Enemies
         internal Transform StartPoint => transform.GetChild(0);
         internal Enemy Tracker { get; set; }
 
+        // 구역에 배정된 경로에서 생성 대기 중이거나 살아 있는 로봇 수를 반환한다
+        internal static int CountRemaining(PatrolRoute[] routes)
+        {
+            int remaining = 0;
+            foreach (PatrolRoute route in routes)
+            {
+                if (route.Tracker == null || route.Tracker.Health > 0)
+                    remaining++;
+            }
+
+            return remaining;
+        }
+
         // 현재 목표에 도착한 경우에만 로봇의 지점 번호와 진행 방향을 갱신하고 다음 목적지를 반환한다
         internal Vector3 GetDestination(Vector3 position, ref int index, ref int direction)
         {

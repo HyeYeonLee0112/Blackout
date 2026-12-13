@@ -21,6 +21,8 @@ namespace Blackout.Interactions
         private bool _approachedFromEntrance;
 
         public bool HasPassed { get; private set; }
+        internal bool IsPowered => _power.IsPowered;
+        internal int Remaining => PatrolRoute.CountRemaining(requiredRoutes);
 
         // 소켓과 같은 오브젝트에 있는 전력 저장소를 한 번만 찾는다
         private void Awake()
@@ -74,13 +76,7 @@ namespace Blackout.Interactions
             if (HasPassed)
                 return "통로 개방 완료";
 
-            int remaining = 0;
-            foreach (PatrolRoute route in requiredRoutes)
-            {
-                if (route.Tracker == null || route.Tracker.Health > 0)
-                    remaining++;
-            }
-
+            int remaining = Remaining;
             return remaining > 0 ? $"추적 로봇 {remaining}대 남음" : null;
         }
 
