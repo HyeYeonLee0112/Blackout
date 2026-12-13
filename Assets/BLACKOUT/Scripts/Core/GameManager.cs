@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Blackout.Core
 {
-    // 플레이어가 입력을 읽기 전에 진행 상태, 시간, 커서를 함께 전환한다
+    // 플레이어가 입력을 읽기 전에 진행 상태와 시간, 소리, 커서를 함께 전환한다
     [DefaultExecutionOrder(-100)]
     [DisallowMultipleComponent]
     public sealed class GameManager : MonoBehaviour
@@ -72,6 +72,7 @@ namespace Blackout.Core
             if (CurrentState == GameState.Paused)
             {
                 Time.timeScale = 1f;
+                AudioListener.pause = false;
             }
             GameCursor.SetLocked(false);
         }
@@ -104,11 +105,12 @@ namespace Blackout.Core
             SetPlaying(false);
         }
 
-        // isPlaying에 따라 시간과 커서 상태를 함께 전환한다
+        // isPlaying에 따라 시간과 소리, 커서 상태를 함께 전환한다
         private void SetPlaying(bool isPlaying)
         {
             CurrentState = isPlaying ? GameState.Playing : GameState.Paused;
             Time.timeScale = isPlaying ? 1f : 0f;
+            AudioListener.pause = !isPlaying;
             GameCursor.SetLocked(isPlaying);
         }
     }
