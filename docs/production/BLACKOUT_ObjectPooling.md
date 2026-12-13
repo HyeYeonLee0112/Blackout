@@ -27,6 +27,7 @@
 | 파일 | 맡은 일 | 먼저 볼 함수 |
 |---|---|---|
 | [EquipmentState.cs](../../Assets/BLACKOUT/Scripts/Players/EquipmentState.cs) | 자원 사용을 확정한 뒤 어떤 연출이 필요한지 알린다. | `NotifyAttack()` |
+| [PlayerAttack.cs](../../Assets/BLACKOUT/Scripts/Players/PlayerAttack.cs) | 경로와 피해·문 개방 결과를 확정해 연출에 알린다. | `Resolve()` |
 | [BasicAttackView.cs](../../Assets/BLACKOUT/Scripts/Players/BasicAttackView.cs) | 세 풀을 만들고 알림에 맞는 풀을 고른다. | `CreatePools()`, `ShowAttack()` |
 | [BulletPool.cs](../../Assets/BLACKOUT/Scripts/Players/BulletPool.cs) | 한 종류의 복제본을 만들고 빌려주며 반납 처리를 연결한다. | 생성자, `Create()`, `Play()` |
 | [BulletFlight.cs](../../Assets/BLACKOUT/Scripts/Players/BulletFlight.cs) | 복제본 한 개의 이동과 잔상을 표시하고, 끝나면 스스로 반납한다. | `Play()`, `Update()`, `ResetForPool()` |
@@ -72,7 +73,7 @@ _pool.Release(first);
 
 ### ② 알림을 받고 꺼내 쓴다
 
-`EquipmentState.NotifyAttack()`이 `AttackPerformed`로 실행된 종류를 알린다. 이 알림을 받도록 등록한 `BasicAttackView.ShowAttack()`이 시작점과 도착점을 구하고, 기본 펄스라면 `_pulsePool`을 선택한다.
+`EquipmentState.NotifyAttack()`이 `AttackPerformed`로 실행된 종류를 알린다. `PlayerAttack.Resolve()`가 시작점과 도착점을 구하고 일반탄과 기본 펄스는 피해를, 충전 펄스는 전용 문 개방만 처리한 뒤 `Resolved`로 결과를 알린다. `BasicAttackView.ShowAttack()`은 이 결과를 받아 기본 펄스라면 `_pulsePool`을 선택한다. 효과가 도착하거나 풀에 반환될 때 피해나 문 개방을 다시 처리하지 않는다.
 
 ```csharp
 // BasicAttackView.ShowAttack()

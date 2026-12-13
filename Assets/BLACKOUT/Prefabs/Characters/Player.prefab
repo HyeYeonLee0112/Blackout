@@ -134,6 +134,7 @@ GameObject:
   - component: {fileID: 4546506132687940690}
   - component: {fileID: 7581702902278861317}
   - component: {fileID: 5192209502077386499}
+  - component: {fileID: 6217973065172332042}
   m_Layer: 0
   m_Name: FirstPersonCamera
   m_TagString: MainCamera
@@ -228,12 +229,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b5fb8394e67d6a428dcfb327ff8875d, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Players.BasicAttackView
-  player: {fileID: 5585359580355887946}
+  attack: {fileID: 6217973065172332042}
   normalFlightPrefab: {fileID: 7551164423990899943, guid: b3a3b4b1fa6ad9446a2e3d505c853e4c, type: 3}
   pulseFlightPrefab: {fileID: 8653920368873178503, guid: e0920aa9f9bc7284aaac278f38d58d34, type: 3}
   chargedPulsePrefab: {fileID: 8653920368873178503, guid: cd6f978af0635574b9fc1ecfbc0f84b7, type: 3}
+--- !u!114 &6217973065172332042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4083628786270608367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdd6d15e7a4f47d38e1ba9b7c1409a56, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Players.PlayerAttack
+  player: {fileID: 5585359580355887946}
   startOffset: {x: 0.126, y: -0.116, z: 0.43}
-  visualDistance: 30
+  range: 30
+  normalDamage: 10
+  pulseDamage: 15
 --- !u!1 &6352179317229480092
 GameObject:
   m_ObjectHideFlags: 0

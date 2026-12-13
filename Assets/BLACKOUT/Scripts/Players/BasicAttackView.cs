@@ -6,32 +6,29 @@ namespace Blackout.Players
     [DisallowMultipleComponent]
     public sealed class BasicAttackView : MonoBehaviour
     {
-        [SerializeField] private Player player;
+        [SerializeField] private PlayerAttack attack;
         [SerializeField] private BulletFlight normalFlightPrefab;
         [SerializeField] private BulletFlight pulseFlightPrefab;
         [SerializeField] private BulletFlight chargedPulsePrefab;
-        [SerializeField] private Vector3 startOffset = new Vector3(0.126f, -0.116f, 0.43f);
-        [SerializeField, Min(1f)] private float visualDistance = 30f;
 
-        private readonly RaycastHit[] _hits = new RaycastHit[8];
         private Transform _flightRoot;
         private BulletPool _normalPool;
         private BulletPool _pulsePool;
         private BulletPool _chargedPool;
 
-        // 첫 활성화와 스크립트 재로드 때만 풀을 준비하고 장비의 공격 알림을 받는다
+        // 첫 활성화와 스크립트 재로드 때만 풀을 준비하고 공격 판정 결과를 받는다
         private void OnEnable()
         {
             if (_normalPool == null)
                 CreatePools();
 
-            player.Equipment.AttackPerformed += ShowAttack;
+            attack.Resolved += ShowAttack;
         }
 
         // 화면에서 사라진 장비가 중복 연출을 만들지 않게 한다
         private void OnDisable()
         {
-            player.Equipment.AttackPerformed -= ShowAttack;
+            attack.Resolved -= ShowAttack;
         }
 
         // 플레이어가 사라질 때 대기 중인 연출과 재생 중인 연출을 함께 정리한다
@@ -59,22 +56,10 @@ namespace Blackout.Players
             _chargedPool = new BulletPool(chargedPulsePrefab, _flightRoot);
         }
 
-        // 두 모드 모두 화면 중앙까지 경로를 고정하고 벽 너머로 보이지 않게 제한한다
-        private void ShowAttack(AttackKind kind)
+        // 판정한 구간의 연출만 재생하고 피해와 문 개방 표시는 화면 피드백에 맡긴다
+        private void ShowAttack(AttackKind kind, Vector3 start, Vector3 end, AttackResult result)
         {
-            Vector3 start = transform.TransformPoint(startOffset);
-            if (TryFindSurface(transform.position, start, out _))
-                return;
-
-            Vector3 end = transform.position + transform.forward * visualDistance;
-            if (TryFindSurface(transform.position, end, out Vector3 center))
-                end = center;
-
-            if (TryFindSurface(start, end, out Vector3 surface))
-                end = surface;
-
-            Vector3 direction = end - start;
-            if (Vector3.Dot(direction, transform.forward) <= 0f)
+            if (Vector3.Dot(end - start, transform.forward) <= 0f)
                 return;
 
             BulletPool pool = kind switch
@@ -84,29 +69,6 @@ namespace Blackout.Players
                 _ => _normalPool
             };
             pool.Play(start, end);
-        }
-
-        // 두 월드 좌표 사이에서 자신의 충돌 영역을 제외한 가장 가까운 표면을 찾는다
-        private bool TryFindSurface(Vector3 start, Vector3 end, out Vector3 point)
-        {
-            Vector3 delta = end - start;
-            float distance = delta.magnitude;
-            int count = Physics.RaycastNonAlloc(start, delta, _hits, distance,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            point = end;
-            bool found = false;
-            for (int i = 0; i < count; i++)
-            {
-                RaycastHit hit = _hits[i];
-                if (hit.distance > distance || hit.collider.transform.IsChildOf(player.transform))
-                    continue;
-
-                distance = hit.distance;
-                point = hit.point;
-                found = true;
-            }
-
-            return found;
         }
     }
 }
