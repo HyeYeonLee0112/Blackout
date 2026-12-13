@@ -57,6 +57,12 @@ namespace Blackout.Core
                 return;
             }
 
+            if (CanRestart && Input.GetKeyDown(KeyCode.R))
+            {
+                Restart();
+                return;
+            }
+
             if (!Input.GetMouseButtonDown(0))
                 return;
 
