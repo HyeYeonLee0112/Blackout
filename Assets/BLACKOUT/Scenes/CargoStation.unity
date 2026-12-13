@@ -47113,6 +47113,10 @@ PrefabInstance:
       propertyPath: player
       value:
       objectReference: {fileID: 142483689}
+    - target: {fileID: 7607933285758053004, guid: b5b3623f157e66e409d92486ca3d127d, type: 3}
+      propertyPath: player
+      value:
+      objectReference: {fileID: 142483689}
     - target: {fileID: 3846744380334026731, guid: b5b3623f157e66e409d92486ca3d127d, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4279635975

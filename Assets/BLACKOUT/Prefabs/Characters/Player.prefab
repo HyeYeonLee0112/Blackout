@@ -402,6 +402,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d8854abdda845e4d93594d203e57dc9, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Players.Player
+  survivalSettings: {fileID: 11400000, guid: 965241657d62489386e2c9e56bde0bd3, type: 2}
 --- !u!1001 &320746090789764319
 PrefabInstance:
   m_ObjectHideFlags: 0

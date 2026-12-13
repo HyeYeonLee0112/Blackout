@@ -1,3 +1,4 @@
+using System;
 using Blackout.Core;
 using Blackout.Interactions;
 #if UNITY_EDITOR
@@ -17,10 +18,14 @@ namespace Blackout.Players
     // 게임 상태에 따라 입력을 읽고 시점 회전 후 같은 방향으로 이동을 요청한다
     [DisallowMultipleComponent]
     [RequireComponent(typeof(FirstPersonLook), typeof(PlayerMovement), typeof(PlayerInteraction))]
-    public class Player : MonoBehaviour
+    public class Player : MonoBehaviour, IDamageable
     {
         // 화물역 인스턴스에서만 연결하고 공용 프리팹은 테스트 씬에서도 단독으로 사용한다
         [SerializeField] private GameManager gameManager;
+        [SerializeField] private SurvivalSettings survivalSettings;
+
+        // 손상량 0으로 시작하므로 HUD가 먼저 켜져도 최대 내구도를 바로 읽을 수 있다
+        private int _damageTaken;
 
         private FirstPersonLook _look;
         private PlayerMovement _movement;
@@ -28,6 +33,17 @@ namespace Blackout.Players
 
         public EquipmentState Equipment { get; } = new EquipmentState();
         public WeaponMode CurrentWeaponMode => Equipment.Mode;
+
+        public int MaxDurability => survivalSettings.MaxDurability;
+        public int Durability => MaxDurability - _damageTaken;
+        public bool IsDead => Durability == 0;
+
+        // 일시정지와 결과 화면에서는 지연된 피해나 수리 요청을 무시한다
+        private bool CanChangeDurability => isActiveAndEnabled && !IsDead
+            && (gameManager == null || gameManager.IsPlaying);
+
+        // 변경과 실패 처리를 확정한 뒤 실제 증감량을 HUD에 전달한다
+        public event Action<int> DurabilityChanged;
 
         // 공용 프리팹 루트에 있는 시점과 이동 컴포넌트를 한 번만 찾는다
         private void Awake()
@@ -66,7 +82,7 @@ namespace Blackout.Players
         private void Update()
         {
             bool isGameStopped = gameManager != null && !gameManager.IsPlaying;
-            if (isGameStopped)
+            if (isGameStopped || IsDead)
             {
                 Equipment.CancelAttack();
                 _interaction.ResetInteraction();
@@ -138,6 +154,40 @@ namespace Blackout.Players
             {
                 GameCursor.SetLocked(false);
             }
+        }
+
+        // 남은 내구도 안에서만 피해를 반영하고 실제로 감소한 경우에만 true를 반환한다
+        public bool TryTakeDamage(int amount)
+        {
+            if (amount <= 0 || !CanChangeDurability)
+                return false;
+
+            int damage = Mathf.Min(amount, Durability);
+            _damageTaken += damage;
+
+            // 사망 상태를 먼저 확정해 같은 프레임에 다시 들어오는 피해와 회복을 차단한다
+            if (IsDead)
+            {
+                Equipment.CancelAttack();
+                _interaction.ResetInteraction();
+                if (gameManager != null)
+                    gameManager.Fail();
+            }
+
+            DurabilityChanged?.Invoke(-damage);
+            return true;
+        }
+
+        // 수리량을 손상된 만큼으로 제한한다. 수리할 수 없으면 아이템을 소비하지 않도록 false를 반환한다
+        public bool TryRepair(int amount)
+        {
+            if (amount <= 0 || _damageTaken == 0 || !CanChangeDurability)
+                return false;
+
+            int restored = Mathf.Min(amount, _damageTaken);
+            _damageTaken -= restored;
+            DurabilityChanged?.Invoke(restored);
+            return true;
         }
 
         // A와 D는 좌우, W와 S는 앞뒤 입력으로 읽는다. 반대 키를 함께 누르면 서로 상쇄된다
