@@ -21,7 +21,7 @@ namespace Blackout.Players
         private void Update()
         {
             Vector2 moveInput = Vector2.zero;
-            bool jumpPressed = false;
+            bool isJumpPressed = false;
 
             if (UpdateCursorAndCheckInput())
             {
@@ -32,22 +32,35 @@ namespace Blackout.Players
                 }
 
                 moveInput = ReadMoveInput();
-                jumpPressed = Input.GetKeyDown(KeyCode.Space);
+                isJumpPressed = Input.GetKeyDown(KeyCode.Space);
             }
 
             if (_movement.isActiveAndEnabled)
             {
-                _movement.Move(moveInput, jumpPressed, Time.deltaTime);
+                _movement.Move(moveInput, isJumpPressed, Time.deltaTime);
             }
+        }
+
+        // hasFocus가 false이면 게임 창을 벗어났으므로 커서를 돌려준다
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+            {
+                ReleaseCursor();
+            }
+        }
+
+        // 플레이어가 비활성화되면 화면 밖에서도 마우스를 쓸 수 있게 한다
+        private void OnDisable()
+        {
+            ReleaseCursor();
         }
 
         // Esc와 클릭으로 커서 잠금을 바꾸고, 입력을 받아도 되는 프레임에만 true를 반환한다
         private bool UpdateCursorAndCheckInput()
         {
             if (!Application.isFocused)
-            {
                 return false;
-            }
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
@@ -56,9 +69,7 @@ namespace Blackout.Players
             }
 
             if (Cursor.lockState == CursorLockMode.Locked)
-            {
                 return true;
-            }
 
             if (Input.GetMouseButtonDown(0))
             {
@@ -91,21 +102,6 @@ namespace Blackout.Players
             }
 
             return input;
-        }
-
-        // hasFocus가 false이면 게임 창을 벗어났으므로 커서를 돌려준다
-        private void OnApplicationFocus(bool hasFocus)
-        {
-            if (!hasFocus)
-            {
-                ReleaseCursor();
-            }
-        }
-
-        // 플레이어가 비활성화되면 화면 밖에서도 마우스를 쓸 수 있게 한다
-        private void OnDisable()
-        {
-            ReleaseCursor();
         }
 
         // 화면 중앙에 고정한 커서를 풀고 포인터를 표시한다
