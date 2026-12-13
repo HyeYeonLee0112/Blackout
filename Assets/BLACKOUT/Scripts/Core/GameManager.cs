@@ -1,6 +1,9 @@
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if UNITY_EDITOR
+using Blackout.Debugging;
+#endif
 
 namespace Blackout.Core
 {
@@ -9,8 +12,19 @@ namespace Blackout.Core
     [DisallowMultipleComponent]
     public sealed class GameManager : MonoBehaviour
     {
+#if UNITY_EDITOR
+        [Header("QA 테스트")]
+        [SerializeField, InspectorName("테스트 프리셋")] private TestPreset testPreset;
+        [SerializeField, InspectorName("시작 지점 부모")] private Transform spawnPointsRoot;
+#endif
+
         private bool _canResumeWithClick;
         private int _resumeFrame = -1;
+
+#if UNITY_EDITOR
+        public TestPreset TestPreset => testPreset;
+        public Transform SpawnPointsRoot => spawnPointsRoot;
+#endif
 
         public GameState CurrentState { get; private set; } = GameState.Starting;
         public bool IsPlaying => CurrentState == GameState.Playing;
