@@ -47,13 +47,9 @@ namespace Blackout.Core
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (IsPlaying)
-                {
                     Pause();
-                }
                 else
-                {
                     Resume();
-                }
                 return;
             }
 
