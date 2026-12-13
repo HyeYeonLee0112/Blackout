@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b178a2710b1d10347a8b20f12e68dbe3, type: 3}
+  m_Name: QA_SecurityGate_Powered
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Debugging.TestPreset
+  spawnPointName: SecurityGate
+  yawOffset: 0
+  cameraPitch: 0
+  isGatePowered: 1
+  isLeftPowered: 0
+  isRightPowered: 0
+  isCooling: 0
+  isRestored: 0
