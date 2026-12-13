@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Blackout.Core
 {
@@ -13,6 +14,8 @@ namespace Blackout.Core
 
         public GameState CurrentState { get; private set; } = GameState.Starting;
         public bool IsPlaying => CurrentState == GameState.Playing;
+        public bool CanRestart => CurrentState == GameState.Paused
+            || CurrentState == GameState.Failed || CurrentState == GameState.Cleared;
         public bool CanReadPlayerInput => IsPlaying && Time.frameCount != _resumeFrame
             && Application.isFocused && GameCursor.IsLocked;
 
@@ -38,7 +41,7 @@ namespace Blackout.Core
         // Esc 입력을 먼저 소비해 같은 프레임의 클릭으로 다시 상태가 바뀌지 않게 한다
         private void Update()
         {
-            if (!Application.isFocused)
+            if (!Application.isFocused || CurrentState == GameState.Restarting)
                 return;
 
             if (Input.GetKeyDown(KeyCode.Escape))
@@ -69,10 +72,10 @@ namespace Blackout.Core
             }
         }
 
-        // 일시정지 상태로 씬을 떠날 때 전역 정지 설정이 다음 씬에 남지 않게 한다
+        // 정지 또는 재시작 중에 씬을 떠날 때 전역 시간과 오디오 설정을 복구한다
         private void OnDestroy()
         {
-            if (CurrentState == GameState.Paused)
+            if (!IsPlaying && CurrentState != GameState.Starting)
             {
                 Time.timeScale = 1f;
                 AudioListener.pause = false;
@@ -99,6 +102,43 @@ namespace Blackout.Core
             _canResumeWithClick = false;
             _resumeFrame = Time.frameCount;
             ChangeState(GameState.Playing);
+        }
+
+        // 현재 씬을 새로 불러와 플레이어와 시설을 처음 상태로 되돌린다
+        // 로드를 시작하지 못하면 기존 상태를 유지해 재개 또는 재시작을 다시 요청할 수 있다
+        public void Restart()
+        {
+            if (!CanRestart)
+                return;
+
+            Scene scene = gameObject.scene;
+            int buildIndex = scene.buildIndex;
+            if (buildIndex < 0 || !Application.CanStreamedLevelBeLoaded(buildIndex))
+            {
+                Debug.LogError($"재시작할 씬이 빌드 목록에 있는지 확인하세요. {scene.path}", this);
+                return;
+            }
+
+            AsyncOperation load;
+            try
+            {
+                load = SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Single);
+            }
+            catch (Exception exception) when (exception is ArgumentException || exception is UnityException)
+            {
+                Debug.LogException(exception, this);
+                return;
+            }
+
+            if (load == null)
+            {
+                Debug.LogError($"씬을 다시 불러오지 못했습니다. {scene.path}", this);
+                return;
+            }
+
+            // 새 씬의 Start가 진행을 맡을 때까지 중복 로드와 재개 요청을 막는다
+            _canResumeWithClick = false;
+            ChangeState(GameState.Restarting);
         }
 
         // 창 이탈로 멈췄을 때만 돌아온 뒤 화면 클릭으로 재개할 수 있다
