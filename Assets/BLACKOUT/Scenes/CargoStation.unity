@@ -12269,7 +12269,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2644447273969536949, guid: 3c19fd38539b7f04b90d35983ebc23cc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 885935919}
   m_SourcePrefab: {fileID: 100100000, guid: 3c19fd38539b7f04b90d35983ebc23cc, type: 3}
 --- !u!4 &342880809 stripped
 Transform:
@@ -25878,6 +25881,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 736244036}
+  - component: {fileID: 736244037}
   m_Layer: 0
   m_Name: CentralCooling_TwoCell
   m_TagString: Untagged
@@ -43973,6 +43977,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1269388039}
+  - component: {fileID: 1269388040}
   m_Layer: 0
   m_Name: GridRestorationConsole
   m_TagString: Untagged
@@ -53760,6 +53765,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1537901733}
+  - component: {fileID: 1537901734}
   m_Layer: 0
   m_Name: South_WorklightCircuit
   m_TagString: Untagged
@@ -54124,6 +54130,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1547160429}
+  - component: {fileID: 1547160430}
   m_Layer: 0
   m_Name: North_WorklightCircuit
   m_TagString: Untagged
@@ -78391,7 +78398,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2644447273969536949, guid: 3c19fd38539b7f04b90d35983ebc23cc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3040739453828926902}
   m_SourcePrefab: {fileID: 100100000, guid: 3c19fd38539b7f04b90d35983ebc23cc, type: 3}
 --- !u!4 &3040739453828926898 stripped
 Transform:
@@ -84774,7 +84784,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2644447273969536949, guid: 3c19fd38539b7f04b90d35983ebc23cc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6730115074925369350}
   m_SourcePrefab: {fileID: 100100000, guid: 3c19fd38539b7f04b90d35983ebc23cc, type: 3}
 --- !u!4 &6730115074925369346 stripped
 Transform:
@@ -86386,6 +86399,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 273836323973888630, guid: d93feb1008226f343b4c0c9e226ded03, type: 3}
       insertIndex: -1
       addedObject: {fileID: 801097746}
+    - targetCorrespondingSourceObject: {fileID: 273836323973888630, guid: d93feb1008226f343b4c0c9e226ded03, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 801097750}
     - targetCorrespondingSourceObject: {fileID: 7896451316114084446, guid: d93feb1008226f343b4c0c9e226ded03, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7823429887952471881}
@@ -90984,7 +91000,13 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 7933508168257909754, guid: 491912ed1b159204fa4ff056a2b862c5, type: 3}
       insertIndex: -1
       addedObject: {fileID: 157309210}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1345080536072506248, guid: 491912ed1b159204fa4ff056a2b862c5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1286299016}
+    - targetCorrespondingSourceObject: {fileID: 6468801868599050210, guid: 491912ed1b159204fa4ff056a2b862c5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1695203833}
   m_SourcePrefab: {fileID: 100100000, guid: 491912ed1b159204fa4ff056a2b862c5, type: 3}
 --- !u!4 &4718451515435143921 stripped
 Transform:
@@ -93196,6 +93218,171 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cbf7edfc55e5fe844be92b310b4aa100, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.UI.PowerPanel
+--- !u!1 &729392843 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2644447273969536949, guid: 3c19fd38539b7f04b90d35983ebc23cc, type: 3}
+  m_PrefabInstance: {fileID: 6730115074925369345}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &736244037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 736244035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: addef98e6a841924692428f5c037b8aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.FacilityPower
+  requiredPower: 2
+  allowRecovery: 1
+--- !u!114 &801097750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 801097744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: addef98e6a841924692428f5c037b8aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.FacilityPower
+  requiredPower: 1
+  allowRecovery: 1
+--- !u!1 &867626534 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2644447273969536949, guid: 3c19fd38539b7f04b90d35983ebc23cc, type: 3}
+  m_PrefabInstance: {fileID: 3040739453828926897}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &885935915 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2644447273969536949, guid: 3c19fd38539b7f04b90d35983ebc23cc, type: 3}
+  m_PrefabInstance: {fileID: 342880808}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &885935919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 885935915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: addef98e6a841924692428f5c037b8aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.FacilityPower
+  requiredPower: 1
+  allowRecovery: 1
+--- !u!114 &1269388040
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1269388038}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: addef98e6a841924692428f5c037b8aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.FacilityPower
+  requiredPower: 1
+  allowRecovery: 0
+--- !u!1 &1286299014 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1345080536072506248, guid: 491912ed1b159204fa4ff056a2b862c5, type: 3}
+  m_PrefabInstance: {fileID: 4718451515435143920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1286299016
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1286299014}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: addef98e6a841924692428f5c037b8aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.FacilityPower
+  requiredPower: 1
+  allowRecovery: 1
+--- !u!114 &1537901734
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1537901732}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: addef98e6a841924692428f5c037b8aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.FacilityPower
+  requiredPower: 1
+  allowRecovery: 1
+--- !u!114 &1547160430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1547160428}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: addef98e6a841924692428f5c037b8aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.FacilityPower
+  requiredPower: 1
+  allowRecovery: 1
+--- !u!1 &1695203831 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6468801868599050210, guid: 491912ed1b159204fa4ff056a2b862c5, type: 3}
+  m_PrefabInstance: {fileID: 4718451515435143920}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1695203833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1695203831}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: addef98e6a841924692428f5c037b8aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.FacilityPower
+  requiredPower: 2
+  allowRecovery: 1
+--- !u!114 &3040739453828926902
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867626534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: addef98e6a841924692428f5c037b8aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.FacilityPower
+  requiredPower: 2
+  allowRecovery: 1
+--- !u!114 &6730115074925369350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 729392843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: addef98e6a841924692428f5c037b8aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.FacilityPower
+  requiredPower: 1
+  allowRecovery: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

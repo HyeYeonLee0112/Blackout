@@ -7,6 +7,7 @@ namespace Blackout.Interactions
 {
     // 보안 소켓의 E키 입력으로 장비와 시설 사이에서 전력 한 칸을 주고받는다
     [DisallowMultipleComponent]
+    [RequireComponent(typeof(FacilityPower))]
     public sealed class SecurityGateSocket : MonoBehaviour, IInteractable
     {
         [SerializeField] private Player player;
@@ -14,11 +15,26 @@ namespace Blackout.Interactions
         [SerializeField] private NavMeshObstacle passage;
         [SerializeField] private AudioSource motor;
 
-        // 편집기에서 통전 상태를 미리 봤더라도 새 게임은 전력이 들어 있지 않은 상태로 시작한다
+        private FacilityPower _power;
+
+        // 소켓과 같은 오브젝트에 있는 전력 저장소를 한 번만 찾는다
         private void Awake()
         {
-            gate.SetPowered(false);
-            passage.enabled = true;
+            _power = GetComponent<FacilityPower>();
+        }
+
+        // 편집기 미리보기와 관계없이 현재 보관량을 적용하고 이후 변경을 구독한다
+        private void OnEnable()
+        {
+            gate.SetPowered(_power.IsPowered);
+            passage.enabled = !gate.IsOpen;
+            _power.Changed += ApplyPower;
+        }
+
+        // 소켓을 다시 활성화할 때 문 동작과 효과음이 중복되지 않도록 구독을 해제한다
+        private void OnDisable()
+        {
+            _power.Changed -= ApplyPower;
         }
 
         // 문이 열리기 전에는 추적 로봇이 닫힌 문을 통과하는 경로를 선택하지 않게 한다
@@ -31,34 +47,28 @@ namespace Blackout.Interactions
         // 같은 소켓에서 전원 상태에 따라 가능한 행동과 보유량 제한 사유를 반환한다
         public InteractionInfo GetInteractionInfo()
         {
-            int power = player.Equipment.Power;
-            if (gate.Powered)
-            {
-                string reason = power >= EquipmentState.MaxPower ? "전력 가득 참" : null;
-                return new InteractionInfo("전력 회수", blockedReason: reason);
-            }
+            EquipmentState equipment = player.Equipment;
+            if (_power.IsPowered)
+                return new InteractionInfo("전력 회수", blockedReason: _power.GetRecoveryBlockReason(equipment));
 
-            string shortage = power == 0 ? "전력 부족" : null;
-            return new InteractionInfo("전력 주입", blockedReason: shortage);
+            return new InteractionInfo("전력 주입", blockedReason: _power.GetSupplyBlockReason(equipment));
         }
 
-        // 실제로 한 칸을 옮긴 경우에만 문과 연동 시설을 전환한다. 실패하면 사유를 돌려준다
+        // 전력 한 칸을 옮기고 실패하면 false와 함께 실행을 막은 이유를 전달한다
         public bool TryInteract(out string failureReason)
         {
-            InteractionInfo info = GetInteractionInfo();
-            failureReason = info.BlockedReason;
-            if (!info.CanInteract)
-                return false;
+            EquipmentState equipment = player.Equipment;
+            bool transferred = _power.IsPowered ? _power.TryRecover(equipment) : _power.TrySupply(equipment);
+            failureReason = transferred ? null : GetInteractionInfo().BlockedReason;
+            return transferred;
+        }
 
-            bool supply = !gate.Powered;
-            bool transferred = supply ? player.Equipment.TrySupplyPower() : player.Equipment.AddPower(1) == 1;
-            if (!transferred)
-                return false;
-
-            gate.SetPowered(supply);
+        // 실제로 전력이 이동했을 때만 문과 연동 시설을 전환하고 개폐음을 재생한다
+        private void ApplyPower()
+        {
+            gate.SetPowered(_power.IsPowered);
             passage.enabled = true;
             motor.Play();
-            return true;
         }
     }
 }

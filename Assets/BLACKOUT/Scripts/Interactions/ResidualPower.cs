@@ -22,7 +22,7 @@ namespace Blackout.Interactions
             if (_equipment == null || _collected)
                 return default;
 
-            string reason = _equipment.Power >= EquipmentState.MaxPower ? "전력 가득 참" : null;
+            string reason = _equipment.IsPowerFull ? "전력 가득 참" : null;
             return new InteractionInfo("전력 흡수", blockedReason: reason);
         }
 

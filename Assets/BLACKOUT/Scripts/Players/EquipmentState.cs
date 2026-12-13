@@ -1,4 +1,5 @@
 using System;
+using Blackout.Core;
 
 namespace Blackout.Players
 {
@@ -21,12 +22,17 @@ namespace Blackout.Players
         // 이 시간 이상 누른 뒤 놓으면 기본 펄스 대신 문 개방을 시도한다. 단위는 초다
         public const double ChargeSeconds = 1.0;
 
+        private const int InitialPower = 2;
+        private readonly PowerStorage _power = new PowerStorage(MaxPower, InitialPower);
+        private bool _isTransferring;
+
         // 게임 시간으로 기록한 누름 시각이다. null이면 해제 입력을 받아도 실행할 동작이 없다
         private double? _pulseStartTime;
 
         public WeaponMode Mode { get; private set; } = WeaponMode.Normal;
         public int Ammo { get; private set; } = 10;
-        public int Power { get; private set; } = 2;
+        public int Power => _power.Amount;
+        public bool IsPowerFull => _power.IsFull;
 
         // 모드나 잔량이 바뀐 뒤 HUD가 현재 값을 다시 읽도록 알린다
         public event Action Changed;
@@ -58,27 +64,26 @@ namespace Blackout.Players
             return added;
         }
 
-        // 전력을 한도까지 더하고 실제로 받은 칸 수를 반환한다
+        // 획득한 amount칸 중 실제로 받은 수량을 반환한다. 0이면 잔량 변경을 알리지 않는다
         public int AddPower(int amount)
         {
-            int added = Math.Min(amount, MaxPower - Power);
-            if (added <= 0)
-                return 0;
+            int added = _power.Add(amount);
+            if (added > 0)
+                Changed?.Invoke();
 
-            Power += added;
-            Changed?.Invoke();
             return added;
         }
 
-        // 시설 소켓에 전달할 전력 한 칸을 차감한다. 잔량이 없으면 알림 없이 false를 반환한다
-        public bool TrySupplyPower()
+        // 시설에 한 칸을 공급한다. 장비가 비었거나 시설이 가득 차면 false를 반환한다
+        public bool TrySupplyPower(PowerStorage facility)
         {
-            if (Power <= 0)
-                return false;
+            return TryTransferPower(_power, facility);
+        }
 
-            Power--;
-            Changed?.Invoke();
-            return true;
+        // 시설에서 한 칸을 회수한다. 시설이 비었거나 장비가 가득 차면 false를 반환한다
+        public bool TryRecoverPower(PowerStorage facility)
+        {
+            return TryTransferPower(facility, _power);
         }
 
         // 게임 시간(초)을 기준으로 펄스 충전 진행률을 0부터 1까지 반환한다
@@ -133,13 +138,12 @@ namespace Blackout.Players
             CancelAttack();
             int cost = charged ? ChargedPulseCost : BasicPulseCost;
             AttackKind kind = charged ? AttackKind.ChargedPulse : AttackKind.Pulse;
-            if (Power < cost)
+            if (!_power.TrySpend(cost))
             {
                 ResourceShortage?.Invoke(kind);
                 return;
             }
 
-            Power -= cost;
             NotifyAttack(kind);
         }
 
@@ -147,6 +151,25 @@ namespace Blackout.Players
         public void CancelAttack()
         {
             _pulseStartTime = null;
+        }
+
+        // 양쪽 수량을 확정한 뒤 한 번만 알린다. 알림 도중 다시 들어오는 이동 요청은 거절한다
+        private bool TryTransferPower(PowerStorage source, PowerStorage destination)
+        {
+            if (_isTransferring || !source.TryTransferTo(destination))
+                return false;
+
+            _isTransferring = true;
+            try
+            {
+                Changed?.Invoke();
+            }
+            finally
+            {
+                _isTransferring = false;
+            }
+
+            return true;
         }
 
         // 비용을 지불한 뒤 잔량 변경과 실제 실행한 공격 종류를 알린다
