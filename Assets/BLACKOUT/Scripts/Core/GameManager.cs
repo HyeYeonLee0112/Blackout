@@ -23,7 +23,7 @@ namespace Blackout.Core
         {
             bool isFocused = Application.isFocused;
             _canResumeWithClick = !isFocused;
-            SetPlaying(isFocused);
+            ChangeState(isFocused ? GameState.Playing : GameState.Paused);
         }
 
         // Esc로 직접 멈춘 게임은 창을 전환해도 클릭으로 재개하지 않는다
@@ -87,7 +87,7 @@ namespace Blackout.Core
                 return;
 
             _canResumeWithClick = false;
-            SetPlaying(false);
+            ChangeState(GameState.Paused);
         }
 
         // 게임 창이 활성화된 상태에서만 재개하고 재개 입력은 플레이어에게 넘기지 않는다
@@ -98,23 +98,23 @@ namespace Blackout.Core
 
             _canResumeWithClick = false;
             _resumeFrame = Time.frameCount;
-            SetPlaying(true);
+            ChangeState(GameState.Playing);
         }
 
         // 창 이탈로 멈췄을 때만 돌아온 뒤 화면 클릭으로 재개할 수 있다
         private void PauseForFocusLoss()
         {
             _canResumeWithClick = true;
-            SetPlaying(false);
+            ChangeState(GameState.Paused);
         }
 
-        // isPlaying에 따라 전환을 마친 뒤 구독자에게 새 상태를 한 번 알린다
-        private void SetPlaying(bool isPlaying)
+        // nextState에 맞게 시간과 소리, 커서를 적용한 후 구독자에게 한 번 알린다
+        private void ChangeState(GameState nextState)
         {
-            CurrentState = isPlaying ? GameState.Playing : GameState.Paused;
-            Time.timeScale = isPlaying ? 1f : 0f;
-            AudioListener.pause = !isPlaying;
-            GameCursor.SetLocked(isPlaying);
+            CurrentState = nextState;
+            Time.timeScale = IsPlaying ? 1f : 0f;
+            AudioListener.pause = !IsPlaying;
+            GameCursor.SetLocked(IsPlaying);
             StateChanged?.Invoke(CurrentState);
         }
     }
