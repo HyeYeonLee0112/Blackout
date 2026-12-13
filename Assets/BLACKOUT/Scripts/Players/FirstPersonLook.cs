@@ -32,8 +32,13 @@ namespace Blackout.Players
             transform.Rotate(Vector3.up, yawChange, Space.World);
 
             // 플레이어 몸을 기울이지 않아 위를 보고 걸어도 지면을 따라 이동한다
-            _pitch -= mouseDelta.y * mouseSensitivity;
-            _pitch = Mathf.Clamp(_pitch, -maxPitch, maxPitch);
+            SetPitch(_pitch - mouseDelta.y * mouseSensitivity);
+        }
+
+        // 다음 마우스 입력이 현재 카메라 각도에서 이어지도록 두 값을 함께 갱신한다
+        internal void SetPitch(float pitch)
+        {
+            _pitch = Mathf.Clamp(pitch, -maxPitch, maxPitch);
             viewPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
         }
     }
