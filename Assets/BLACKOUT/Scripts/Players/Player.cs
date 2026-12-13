@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Blackout.Players
 {
-    // 플레이어 입력과 커서 상태를 관리하고 시점 회전 후 같은 방향으로 이동을 요청한다
+    // 게임 상태에 따라 입력을 읽고 시점 회전 후 같은 방향으로 이동을 요청한다
     [DisallowMultipleComponent]
     [RequireComponent(typeof(FirstPersonLook), typeof(PlayerMovement))]
     public class Player : MonoBehaviour
@@ -31,7 +31,11 @@ namespace Blackout.Players
             Vector2 moveInput = Vector2.zero;
             bool isJumpPressed = false;
 
-            if (GameCursor.CanReadStandaloneInput())
+            bool canReadInput = gameManager != null
+                ? gameManager.CanReadPlayerInput
+                : GameCursor.CanReadStandaloneInput();
+
+            if (canReadInput)
             {
                 Vector2 mouseDelta = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
                 if (_look.isActiveAndEnabled)
@@ -49,19 +53,13 @@ namespace Blackout.Players
             }
         }
 
-        // hasFocus가 false이면 게임 창을 벗어났으므로 커서를 돌려준다
-        private void OnApplicationFocus(bool hasFocus)
+        // 단독 테스트에서만 플레이어가 사라질 때 커서를 돌려준다
+        private void OnDisable()
         {
-            if (!hasFocus)
+            if (gameManager == null)
             {
                 GameCursor.SetLocked(false);
             }
-        }
-
-        // 플레이어가 비활성화되면 화면 밖에서도 마우스를 쓸 수 있게 한다
-        private void OnDisable()
-        {
-            GameCursor.SetLocked(false);
         }
 
         // A와 D는 좌우, W와 S는 앞뒤 입력으로 읽는다. 반대 키를 함께 누르면 서로 상쇄된다
