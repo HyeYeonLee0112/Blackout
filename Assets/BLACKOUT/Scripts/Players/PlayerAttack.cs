@@ -27,8 +27,7 @@ namespace Blackout.Players
         [SerializeField, Min(1)] private int normalDamage = 10;
         [SerializeField, Min(1)] private int pulseDamage = 15;
 
-        // 충돌 결과를 담는 배열을 여러 번 재사용한다. 초기 길이 8은 검사할 대상 수의 상한이 아니다
-        private RaycastHit[] _hits = new RaycastHit[8];
+        private readonly SurfaceQuery _surface = new SurfaceQuery();
 
         // 공격 종류, 월드 시작점과 도착점, 피해 또는 문 개방 결과를 전달한다
         public event Action<AttackKind, Vector3, Vector3, AttackResult> Resolved;
@@ -51,14 +50,14 @@ namespace Blackout.Players
             Vector3 origin = transform.position;
             Vector3 start = transform.TransformPoint(startOffset);
             // 카메라와 연출 시작점 사이에 장애물이 있으면 그 너머 대상에 결과를 적용하지 않는다
-            if (TryFindSurface(origin, start, out RaycastHit blocked))
+            if (_surface.TryFind(player.transform, origin, start, out RaycastHit blocked))
             {
                 Resolved?.Invoke(kind, origin, blocked.point, AttackResult.None);
                 return;
             }
 
             Vector3 end = origin + transform.forward * range;
-            if (TryFindSurface(origin, end, out RaycastHit hit))
+            if (_surface.TryFind(player.transform, origin, end, out RaycastHit hit))
                 end = hit.point;
 
             // 대상이 시작점보다 카메라에 가까우면 연출이 뒤로 향하지 않도록 카메라에서 시작한다
@@ -66,7 +65,7 @@ namespace Blackout.Players
                 start = origin;
 
             // 연출 시작점에서 도착점까지 다른 물체가 가로막으면 그 물체에서 판정을 끝낸다
-            if (TryFindSurface(start, end, out RaycastHit closer))
+            if (_surface.TryFind(player.transform, start, end, out RaycastHit closer))
             {
                 hit = closer;
                 end = hit.point;
@@ -94,41 +93,6 @@ namespace Blackout.Players
             IDamageable target = surface.GetComponentInParent<IDamageable>();
             int damage = kind == AttackKind.Pulse ? pulseDamage : normalDamage;
             return target != null && target.TryTakeDamage(damage) ? AttackResult.Damaged : AttackResult.None;
-        }
-
-        // 월드 좌표 구간에서 플레이어와 트리거를 제외하고 가장 가까운 충돌을 반환한다
-        private bool TryFindSurface(Vector3 start, Vector3 end, out RaycastHit nearest)
-        {
-            Vector3 delta = end - start;
-            float distance = delta.magnitude;
-            nearest = default;
-            if (distance <= Mathf.Epsilon)
-                return false;
-
-            int count;
-            while (true)
-            {
-                count = Physics.RaycastNonAlloc(start, delta, _hits, distance,
-                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                if (count < _hits.Length)
-                    break;
-
-                // 버퍼가 가득 차면 가까운 충돌이 빠질 수 있어 늘려서 다시 조회한다
-                Array.Resize(ref _hits, _hits.Length * 2);
-            }
-
-            for (int i = 0; i < count; i++)
-            {
-                RaycastHit hit = _hits[i];
-                // 결과 배열은 거리순이 아니므로 지금까지 찾은 가장 가까운 거리만 남긴다
-                if (hit.distance > distance || hit.collider.transform.IsChildOf(player.transform))
-                    continue;
-
-                distance = hit.distance;
-                nearest = hit;
-            }
-
-            return nearest.collider != null;
         }
     }
 }

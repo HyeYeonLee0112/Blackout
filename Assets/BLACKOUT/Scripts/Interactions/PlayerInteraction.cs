@@ -1,3 +1,4 @@
+using Blackout.Core;
 using UnityEngine;
 
 namespace Blackout.Interactions
@@ -8,6 +9,7 @@ namespace Blackout.Interactions
         [SerializeField] private Camera viewCamera;
         [SerializeField, Min(0f)] private float interactionDistance = 2f;
 
+        private readonly SurfaceQuery _surface = new SurfaceQuery();
         private InteractionInfo _heldAction;
         private double _holdStartedAt;
         private bool _pressConsumed;
@@ -34,9 +36,9 @@ namespace Blackout.Interactions
         internal void RefreshTarget()
         {
             Transform view = viewCamera.transform;
-            bool hitSurface = Physics.Raycast(view.position, view.forward, out RaycastHit hit,
-                interactionDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-
+            // 바닥의 보상을 내려다볼 때 카메라 바로 앞에 있는 플레이어 몸은 제외한다
+            Vector3 end = view.position + view.forward * interactionDistance;
+            bool hitSurface = _surface.TryFind(transform, view.position, end, out RaycastHit hit);
             if (!hitSurface)
             {
                 ClearTarget();
