@@ -1,3 +1,4 @@
+using Blackout.UI;
 using UnityEngine;
 
 namespace Blackout.Environment
@@ -8,6 +9,7 @@ namespace Blackout.Environment
     {
         [SerializeField] private GameObject leftWorklights, rightWorklights, leftTurretAlert, rightTurretAlert;
         [SerializeField] private GameObject coolingActive, coolingIdle, restorationActive, restorationIdle;
+        [SerializeField] private PowerPanel leftPanel, rightPanel, restorationPanel;
         [SerializeField] private bool leftPowered, rightPowered, cooling, restored;
         public bool LeftPowered => leftPowered;
         public bool RightPowered => rightPowered;
@@ -29,6 +31,9 @@ namespace Blackout.Environment
         private void OnEnable() => Apply();
         private void Apply()
         {
+            if (leftPanel) leftPanel.SetPowered(leftPowered);
+            if (rightPanel) rightPanel.SetPowered(rightPowered);
+            if (restorationPanel) restorationPanel.SetPowered(restored);
             Set(leftWorklights,leftPowered); Set(rightWorklights,rightPowered);
             Set(leftTurretAlert,leftPowered); Set(rightTurretAlert,rightPowered);
             Set(coolingActive,cooling); Set(coolingIdle,!cooling);

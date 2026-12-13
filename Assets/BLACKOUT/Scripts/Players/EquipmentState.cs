@@ -70,6 +70,17 @@ namespace Blackout.Players
             return added;
         }
 
+        // 시설 소켓에 전달할 전력 한 칸을 차감한다. 잔량이 없으면 알림 없이 false를 반환한다
+        public bool TrySupplyPower()
+        {
+            if (Power <= 0)
+                return false;
+
+            Power--;
+            Changed?.Invoke();
+            return true;
+        }
+
         // 게임 시간(초)을 기준으로 펄스 충전 진행률을 0부터 1까지 반환한다
         public float GetChargeProgress(double now)
         {

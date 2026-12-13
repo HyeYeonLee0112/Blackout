@@ -1,44 +1,87 @@
+using Blackout.UI;
 using UnityEngine;
 
 namespace Blackout.Environment
 {
-    // Environment art preview only. Does not consume power cells or implement combat.
+    // 편집기와 실제 플레이에서 같은 문짝과 회로 표시를 사용한다
     [DisallowMultipleComponent]
     public sealed class BlackoutSecurityGatePreview : MonoBehaviour
     {
+        private const float OpenOffset = 3.05f;
+        private const float TravelSeconds = 0.8f;
+
         [SerializeField] private Transform southDoor;
         [SerializeField] private Transform northDoor;
         [SerializeField] private GameObject lockedIndicators;
         [SerializeField] private GameObject poweredIndicators;
         [SerializeField] private GameObject turretActiveIndicators;
+        [SerializeField] private PowerPanel socketPanel;
         [SerializeField] private bool powered;
 
-        public bool Powered => powered;
+        private float _progress;
 
+        public bool Powered => powered;
+        public bool IsOpen => powered && _progress >= 1f;
+
+        // 편집기에서 문짝이나 표시를 수정하면 정지 화면에도 현재 상태를 반영한다
+        private void OnValidate()
+        {
+            if (!Application.isPlaying)
+                SetPowered(powered);
+        }
+
+        // 전력 회수 시 현재 위치에서 반대로 움직이며 게임 시간이 멈추면 이동도 멈춘다
+        private void Update()
+        {
+            float target = powered ? 1f : 0f;
+            if (_progress == target)
+                return;
+
+            _progress = Mathf.MoveTowards(_progress, target, Time.deltaTime / TravelSeconds);
+            PositionDoors();
+        }
+
+        // 환경 제작 도구에서 남북 문짝과 잠금, 통전, 포탑 표시를 연결한다
         public void Configure(Transform south, Transform north, GameObject locked, GameObject live, GameObject turret)
         {
-            southDoor = south; northDoor = north;
-            lockedIndicators = locked; poweredIndicators = live; turretActiveIndicators = turret;
+            southDoor = south;
+            northDoor = north;
+            lockedIndicators = locked;
+            poweredIndicators = live;
+            turretActiveIndicators = turret;
             SetPowered(false);
         }
 
+        // 편집기에서 잠금 상태를 확인한다
         [ContextMenu("Preview / Blackout (closed, turret off)")]
         public void PreviewBlackout() => SetPowered(false);
 
+        // 편집기에서 개방 상태를 확인한다
         [ContextMenu("Preview / Powered (open, turret on)")]
         public void PreviewPowered() => SetPowered(true);
 
+        // value가 true이면 즉시 통전 표시와 포탑을 켜고 문을 연다. 편집기에서는 최종 위치를 바로 보여 준다
         public void SetPowered(bool value)
         {
+            if (socketPanel) socketPanel.SetPowered(value);
             powered = value;
-            // Positions are local to the gate assembly, not tied to scene coordinates.
-            if (southDoor) southDoor.localPosition = new Vector3(0, 0, powered ? -3.05f : 0);
-            if (northDoor) northDoor.localPosition = new Vector3(0, 0, powered ? 3.05f : 0);
             if (lockedIndicators) lockedIndicators.SetActive(!powered);
             if (poweredIndicators) poweredIndicators.SetActive(powered);
             if (turretActiveIndicators) turretActiveIndicators.SetActive(powered);
+
+            if (!Application.isPlaying)
+            {
+                _progress = powered ? 1f : 0f;
+                PositionDoors();
+            }
         }
 
-        private void OnValidate() => SetPowered(powered);
+        // 양쪽 문짝은 게이트 중심을 기준으로 같은 거리만큼 반대 방향으로 이동한다
+        private void PositionDoors()
+        {
+            float offset = Mathf.SmoothStep(0f, OpenOffset, _progress);
+            if (southDoor) southDoor.localPosition = Vector3.back * offset;
+            if (northDoor) northDoor.localPosition = Vector3.forward * offset;
+        }
     }
 }
