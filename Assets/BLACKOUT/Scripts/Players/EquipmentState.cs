@@ -9,16 +9,20 @@ namespace Blackout.Players
         public const int MaxPower = 3;
         public const int BasicPulseCost = 1;
 
+        private bool _pulsePending;
+
         public WeaponMode Mode { get; private set; } = WeaponMode.Normal;
         public int Ammo { get; private set; } = 10;
         public int Power { get; private set; } = 2;
 
         public event Action Changed;
         public event Action<WeaponMode> ModeChanged;
+        public event Action<WeaponMode> BasicAttackPerformed;
 
         // 자원은 그대로 두고 선택한 모드만 바꾼다
         public void ToggleMode()
         {
+            CancelAttack();
             Mode = Mode == WeaponMode.Normal ? WeaponMode.Pulse : WeaponMode.Normal;
             ModeChanged?.Invoke(Mode);
             Changed?.Invoke();
@@ -48,26 +52,54 @@ namespace Blackout.Players
             return added;
         }
 
-        // 기본 공격이 확정될 때 선택한 자원만 차감한다. 부족하면 값을 유지하고 false를 반환한다
-        public bool TrySpendBasicCost()
+        // 일반 모드는 누른 순간, 펄스는 같은 모드에서 눌렀다가 놓은 순간 한 번만 실행한다
+        public void HandleAttackInput(bool pressed, bool released)
         {
             if (Mode == WeaponMode.Normal)
             {
+                if (pressed)
+                    PerformBasicAttack();
+
+                return;
+            }
+
+            if (pressed)
+                _pulsePending = Power >= BasicPulseCost;
+
+            if (!released || !_pulsePending)
+                return;
+
+            _pulsePending = false;
+            PerformBasicAttack();
+        }
+
+        // 입력이 끊긴 뒤 버튼을 놓아도 이전 펄스가 실행되지 않도록 한다
+        public void CancelAttack()
+        {
+            _pulsePending = false;
+        }
+
+        // 자원이 충분할 때만 비용을 차감하고 실제 실행한 모드를 알린다
+        private void PerformBasicAttack()
+        {
+            WeaponMode mode = Mode;
+            if (mode == WeaponMode.Normal)
+            {
                 if (Ammo == 0)
-                    return false;
+                    return;
 
                 Ammo--;
             }
             else
             {
                 if (Power < BasicPulseCost)
-                    return false;
+                    return;
 
                 Power -= BasicPulseCost;
             }
 
             Changed?.Invoke();
-            return true;
+            BasicAttackPerformed?.Invoke(mode);
         }
     }
 }

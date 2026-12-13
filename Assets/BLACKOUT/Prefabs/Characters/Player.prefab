@@ -133,6 +133,7 @@ GameObject:
   - component: {fileID: 8305952008706292873}
   - component: {fileID: 4546506132687940690}
   - component: {fileID: 7581702902278861317}
+  - component: {fileID: 5192209502077386499}
   m_Layer: 0
   m_Name: FirstPersonCamera
   m_TagString: MainCamera
@@ -215,6 +216,23 @@ AudioListener:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4083628786270608367}
   m_Enabled: 1
+--- !u!114 &5192209502077386499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4083628786270608367}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b5fb8394e67d6a428dcfb327ff8875d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Players.BasicAttackView
+  player: {fileID: 5585359580355887946}
+  normalFlightPrefab: {fileID: 7551164423990899943, guid: b3a3b4b1fa6ad9446a2e3d505c853e4c, type: 3}
+  pulseFlightPrefab: {fileID: 8653920368873178503, guid: e0920aa9f9bc7284aaac278f38d58d34, type: 3}
+  startOffset: {x: 0.126, y: -0.116, z: 0.43}
+  visualDistance: 30
 --- !u!1 &6352179317229480092
 GameObject:
   m_ObjectHideFlags: 0

@@ -17,14 +17,24 @@ namespace Blackout.UI
                 return;
 
             player.Equipment.Changed += Refresh;
+            player.Equipment.BasicAttackPerformed += ShowAttack;
             Refresh();
         }
 
         // 화면이 닫히면 상태 변경 구독을 해제한다
         private void OnDisable()
         {
-            if (player != null)
-                player.Equipment.Changed -= Refresh;
+            if (player == null)
+                return;
+
+            player.Equipment.Changed -= Refresh;
+            player.Equipment.BasicAttackPerformed -= ShowAttack;
+        }
+
+        // 기본 공격에 성공한 경우에만 해당 모드의 잔량을 강조한다
+        private void ShowAttack(WeaponMode mode)
+        {
+            view.HighlightAmount(mode == WeaponMode.Pulse);
         }
 
         // 선택 모드의 잔량을 표시하고 시설과 공유하는 전력 칸은 항상 갱신한다

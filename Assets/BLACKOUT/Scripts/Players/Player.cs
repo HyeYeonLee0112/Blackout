@@ -68,6 +68,7 @@ namespace Blackout.Players
             bool isGameStopped = gameManager != null && !gameManager.IsPlaying;
             if (isGameStopped)
             {
+                Equipment.CancelAttack();
                 _interaction.ResetInteraction();
                 return;
             }
@@ -89,16 +90,14 @@ namespace Blackout.Players
 
                 moveInput = ReadMoveInput();
                 isJumpPressed = Input.GetKeyDown(KeyCode.Space);
-                if (Input.GetKeyDown(KeyCode.R))
-                {
-                    Equipment.ToggleMode();
-                }
             }
 
             if (_movement.isActiveAndEnabled)
             {
                 _movement.Move(moveInput, isJumpPressed, Time.deltaTime);
             }
+
+            HandleEquipmentInput(canReadInput);
 
             // 이번 프레임의 시점과 이동을 모두 반영한 위치에서 대상을 찾는다
             if (canReadInput && _interaction.isActiveAndEnabled)
@@ -112,9 +111,28 @@ namespace Blackout.Players
             }
         }
 
-        // 단독 테스트에서만 플레이어가 사라질 때 커서를 돌려준다
+        // 조작이 허용된 프레임에만 입력을 전달하며 모드 전환을 클릭보다 먼저 처리한다
+        private void HandleEquipmentInput(bool canReadInput)
+        {
+            if (!canReadInput)
+            {
+                Equipment.CancelAttack();
+                return;
+            }
+
+            if (Input.GetKeyDown(KeyCode.R))
+            {
+                Equipment.ToggleMode();
+                return;
+            }
+
+            Equipment.HandleAttackInput(Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0));
+        }
+
+        // 대기 중인 입력을 취소하고 단독 테스트에서만 커서를 돌려준다
         private void OnDisable()
         {
+            Equipment.CancelAttack();
             _interaction.ResetInteraction();
             if (gameManager == null)
             {
