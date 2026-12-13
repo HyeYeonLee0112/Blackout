@@ -106,7 +106,7 @@ NavMeshAgent:
   m_Enabled: 1
   m_AgentTypeID: 0
   m_Radius: 0.52
-  m_Speed: 3.1
+  m_Speed: 2
   m_Acceleration: 12
   avoidancePriority: 50
   m_AngularSpeed: 360
@@ -132,6 +132,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Enemies.TrackerLocomotion
   animator: {fileID: 8639892692492295079}
   strideSpeed: 1.25
+  chaseSpeed: 5
 --- !u!1 &7036818280715193782
 GameObject:
   m_ObjectHideFlags: 0

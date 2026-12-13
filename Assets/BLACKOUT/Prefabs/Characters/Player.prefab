@@ -247,7 +247,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Players.PlayerAttack
   player: {fileID: 5585359580355887946}
   startOffset: {x: 0.126, y: -0.116, z: 0.43}
-  range: 30
+  normalRange: 15
+  pulseRange: 30
   normalDamage: 10
   pulseDamage: 15
 --- !u!1 &6352179317229480092

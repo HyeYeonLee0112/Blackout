@@ -29,6 +29,7 @@ namespace Blackout.Enemies
         private GameObject _power;
         private Transform _mount;
         private NavMeshAgent _agent;
+        private TrackerLocomotion _locomotion;
         private PatrolRoute _route;
         private int _pointIndex = 1;
         private int _direction = 1;
@@ -46,6 +47,7 @@ namespace Blackout.Enemies
         private void Awake()
         {
             _agent = GetComponent<NavMeshAgent>();
+            _locomotion = GetComponent<TrackerLocomotion>();
         }
 
         // 씬의 플레이어와 게임 상태를 연결하고 이동형은 순찰 경로를, 고정형은 전원과 거치대를 받는다
@@ -144,7 +146,7 @@ namespace Blackout.Enemies
             if (Mobile)
             {
                 _player.Equipment.AttackPerformed -= HearNoise;
-                GetComponent<TrackerLocomotion>().Collapse();
+                _locomotion.Collapse();
                 _agent.enabled = false;
             }
             else
@@ -223,6 +225,9 @@ namespace Blackout.Enemies
                 return;
 
             State = phase;
+            if (Mobile)
+                _locomotion.SetChasing(phase == Phase.Chase);
+
             bool stopMovement = phase == Phase.Warning || phase == Phase.Dead;
             if (Mobile && stopMovement && _agent.isOnNavMesh)
                 _agent.isStopped = true;

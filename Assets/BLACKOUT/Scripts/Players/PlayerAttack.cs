@@ -21,8 +21,9 @@ namespace Blackout.Players
         [SerializeField] private Player player;
         // 카메라 기준 연출 시작점이다. 화면 중앙에서 찾은 대상까지 이 위치에서도 가려지지 않아야 한다
         [SerializeField] private Vector3 startOffset = new Vector3(0.126f, -0.116f, 0.43f);
-        // 화면 중앙에서 확인할 최대 거리로 월드 좌표 단위를 사용한다
-        [SerializeField, Min(1f)] private float range = 30f;
+        // 화면 중앙에서 판정과 궤적에 함께 적용하는 거리다. 두 펄스 모드는 같은 거리를 쓴다
+        [SerializeField, Min(1f)] private float normalRange = 15f;
+        [SerializeField, Min(1f)] private float pulseRange = 30f;
         // 충전 펄스는 문 개방 전용이므로 피해량 설정은 두 종류만 둔다
         [SerializeField, Min(1)] private int normalDamage = 10;
         [SerializeField, Min(1)] private int pulseDamage = 15;
@@ -56,6 +57,7 @@ namespace Blackout.Players
                 return;
             }
 
+            float range = kind == AttackKind.Normal ? normalRange : pulseRange;
             Vector3 end = origin + transform.forward * range;
             if (_surface.TryFind(player.transform, origin, end, out RaycastHit hit))
                 end = hit.point;
