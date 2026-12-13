@@ -60,7 +60,8 @@ namespace Blackout.UI
         // 비용을 사용한 공격의 잔량을 강조한다
         private void ShowAttack(AttackKind kind)
         {
-            view.HighlightAmount(kind != AttackKind.Normal);
+            if (kind == AttackKind.Normal)
+                view.HighlightAmount();
         }
 
         // 연출의 위치와 무관하게 실제 피해와 전용 문 개방만 성공으로 표시한다
@@ -90,10 +91,7 @@ namespace Blackout.UI
         private void Refresh()
         {
             EquipmentState state = player.Equipment;
-            if (state.Mode == WeaponMode.Normal)
-                view.Show("일반", state.Ammo, "발", state.Power);
-            else
-                view.Show("펄스", state.Power, "칸", state.Power);
+            view.Show(state.Mode == WeaponMode.Pulse, state.Ammo, EquipmentState.MaxAmmo, state.Power);
         }
     }
 }

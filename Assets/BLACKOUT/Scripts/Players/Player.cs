@@ -32,6 +32,8 @@ namespace Blackout.Players
         private PlayerInteraction _interaction;
 
         public EquipmentState Equipment { get; } = new EquipmentState();
+        public MaterialInventory Inventory { get; } = new MaterialInventory();
+        public bool IsInventoryOpen { get; private set; }
         public WeaponMode CurrentWeaponMode => Equipment.Mode;
 
         public int MaxDurability => survivalSettings.MaxDurability;
@@ -98,6 +100,10 @@ namespace Blackout.Players
 
             if (canReadInput)
             {
+                // 보관함은 플레이를 멈추지 않는 조회용 패널이다
+                if (Input.GetKeyDown(KeyCode.Tab))
+                    IsInventoryOpen = !IsInventoryOpen;
+
                 Vector2 mouseDelta = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
                 if (_look.isActiveAndEnabled)
                 {

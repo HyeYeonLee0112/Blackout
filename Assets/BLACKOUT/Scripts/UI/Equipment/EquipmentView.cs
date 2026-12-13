@@ -14,6 +14,10 @@ namespace Blackout.UI
         private const float HitSeconds = 0.18f;
         private const float NoticeSeconds = 1.25f;
 
+        [SerializeField] private Image modeIcon;
+        [SerializeField] private Sprite ammoIcon;
+        [SerializeField] private Sprite pulseIcon;
+        [SerializeField] private TMP_Text chargeLabel;
         [SerializeField] private TMP_Text modeLabel;
         [SerializeField] private TMP_Text amountLabel;
         [SerializeField] private TMP_Text unitLabel;
@@ -25,6 +29,7 @@ namespace Blackout.UI
 
         // 명중 표시와 안내 문구가 공유하는 종료 시각이다. 0이면 표시 중인 결과가 없다
         private float _feedbackUntil;
+        private bool _isPulse;
         private Color _defaultColor;
         private Vector3 _defaultScale;
         // 연속 입력 시 이전 강조 효과가 새 잔량의 색상과 크기를 덮어쓰지 않도록 실행 중인 작업을 보관한다
@@ -51,14 +56,23 @@ namespace Blackout.UI
             ClearFeedback();
         }
 
-        // 모드명과 잔량 및 단위를 표시하고 보유 전력만큼 왼쪽부터 채운다
-        public void Show(string mode, int amount, string unit, int power)
+        // 전력은 중앙에만 표시하고 오른쪽에는 선택한 모드의 잔량 또는 충전 상태를 표시한다
+        public void Show(bool isPulse, int ammo, int maxAmmo, int power)
         {
             ResetHighlight();
             ClearFeedback();
-            modeLabel.text = mode;
-            amountLabel.text = amount.ToString();
-            unitLabel.text = unit;
+            _isPulse = isPulse;
+            modeIcon.sprite = isPulse ? pulseIcon : ammoIcon;
+            modeIcon.color = isPulse ? new Color32(88, 211, 232, 255) : new Color32(255, 174, 61, 255);
+            modeLabel.text = isPulse ? "펄스" : "일반탄";
+            amountLabel.gameObject.SetActive(!isPulse);
+            unitLabel.gameObject.SetActive(!isPulse);
+            chargeLabel.gameObject.SetActive(isPulse);
+            amountLabel.text = ammo.ToString();
+            unitLabel.text = $"/ {maxAmmo}";
+            chargeLabel.text = string.Empty;
+            SetBar(isPulse ? 0f : (float)ammo / maxAmmo, modeIcon.color);
+
             for (int i = 0; i < fullCells.Length; i++)
             {
                 bool filled = i < power;
@@ -85,34 +99,41 @@ namespace Blackout.UI
             _feedbackUntil = Time.time + NoticeSeconds;
         }
 
-        // 장비 아래 표시선을 왼쪽부터 채우고 전력 부족 시 붉은색으로 표시한다
+        // 일반탄 모드에서는 매 프레임 들어오는 충전 정보가 잔량 표시를 덮지 않게 한다
         public void ShowCharge(float progress, bool hasPower)
         {
-            bool visible = progress > 0f;
-            if (chargeFill.enabled != visible)
-                chargeFill.enabled = visible;
-
-            if (!visible)
+            if (!_isPulse)
                 return;
 
-            // 진행률은 0부터 1까지의 비율이다. 왼쪽 끝은 고정하고 오른쪽 끝만 움직인다
-            chargeFill.rectTransform.anchorMax = new Vector2(progress, 1f);
-            Color charging = new Color(0.12f, 0.52f, 1f);
-            Color ready = new Color(0.4f, 1f, 1f);
-            Color fillColor = progress >= 1f ? ready : charging;
-            // 시간이 다 차도 개방 비용이 부족하면 준비 완료 색상보다 경고색을 우선한다
-            chargeFill.color = hasPower ? fillColor : new Color(1f, 0.23f, 0.12f);
+            if (progress <= 0f)
+            {
+                chargeLabel.text = string.Empty;
+                chargeFill.enabled = false;
+                return;
+            }
+
+            string status = progress >= 1f ? "충전 완료" : "충전 중";
+            chargeLabel.text = hasPower ? status : "전력 부족";
+            chargeLabel.color = hasPower ? modeIcon.color : new Color32(255, 100, 80, 255);
+            SetBar(progress, chargeLabel.color);
         }
 
-        // 펄스는 하늘색, 일반 모드는 노란색으로 잔량 변화를 잠시 강조한다
-        public void HighlightAmount(bool isPulse)
+        // 같은 막대를 일반탄 보유 비율과 펄스 충전 진행률에 공통으로 사용한다
+        private void SetBar(float ratio, Color color)
         {
-            if (!isActiveAndEnabled)
+            chargeFill.enabled = ratio > 0f;
+            chargeFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(ratio), 1f);
+            chargeFill.color = color;
+        }
+
+        // 일반탄 잔량이 줄어든 순간 숫자를 잠시 강조한다
+        public void HighlightAmount()
+        {
+            if (!isActiveAndEnabled || _isPulse)
                 return;
 
             ResetHighlight();
-            Color color = isPulse ? new Color(0.3f, 0.85f, 1f) : new Color(1f, 0.78f, 0.32f);
-            _highlight = StartCoroutine(FadeHighlight(color));
+            _highlight = StartCoroutine(FadeHighlight(modeIcon.color));
         }
 
         // 강조색과 크기를 원래 값으로 되돌린다
