@@ -11,6 +11,7 @@ namespace Blackout.Interactions
 
         [SerializeField] private Player player;
         [SerializeField] private FacilityPower facility;
+        [SerializeField] private bool activatesSecurity;
 
         // 짧은 입력으로 한 칸을 넣을 수 있는지 확인하고 불가능하면 사유를 돌려준다
         internal InteractionInfo GetSupplyInfo()
@@ -48,8 +49,10 @@ namespace Blackout.Interactions
             if (facility.Amount > 0 && player.Equipment.IsPowerFull)
                 return new InteractionInfo(supply.ActionName, hint: "보유 전력 가득 참 · 짧게 주입");
 
+            // 보안 장치까지 켜지는 단자는 전력을 넣기 직전에만 경고한다
+            string hint = activatesSecurity ? "주입 시 포탑 가동" : "짧게 누르기";
             return new InteractionInfo(supply.ActionName, blockedReason: supply.BlockedReason,
-                hint: supply.CanInteract ? "짧게 누르기" : null);
+                hint: supply.CanInteract ? hint : null);
         }
 
         // 짧게 눌렀다 놓은 시점에 주입 조건을 다시 확인하고 이동 여부를 반환한다

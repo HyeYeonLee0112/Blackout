@@ -93522,6 +93522,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.PowerSocket
   player: {fileID: 142483689}
   facility: {fileID: 801097750}
+  activatesSecurity: 1
 --- !u!114 &885935923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -93569,6 +93570,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.PowerSocket
   player: {fileID: 142483689}
   facility: {fileID: 1537901734}
+  activatesSecurity: 1
 --- !u!114 &1539736340
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -93597,6 +93599,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.PowerSocket
   player: {fileID: 142483689}
   facility: {fileID: 1547160430}
+  activatesSecurity: 1
 --- !u!114 &1695203835
 MonoBehaviour:
   m_ObjectHideFlags: 0
