@@ -42,6 +42,10 @@ namespace Blackout.Players
             float yaw = point.eulerAngles.y + preset.YawOffset;
             _movement.SetStartPose(point.position, yaw);
             _look.SetPitch(preset.CameraPitch);
+
+            // 첫 이동 전에 플레이어와 카메라에서 실제 적용된 값을 읽는다
+            Debug.Log($"[QA] {preset.name} | 시작 지점 {point.name} | 위치 {transform.position:F3} | "
+                + $"좌우 {transform.eulerAngles.y:F2}° | 카메라 상하 {_look.CurrentPitch:F2}°", this);
         }
 #endif
 

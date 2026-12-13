@@ -12,6 +12,8 @@ namespace Blackout.Players
 
         private float _pitch;
 
+        internal float CurrentPitch => Mathf.DeltaAngle(0f, viewPivot.localEulerAngles.x);
+
         // 프리팹에 지정한 카메라 기준점을 확인하고 시작 각도를 읽는다
         private void Awake()
         {
@@ -22,7 +24,7 @@ namespace Blackout.Players
                 return;
             }
 
-            _pitch = Mathf.DeltaAngle(0f, viewPivot.localEulerAngles.x);
+            _pitch = CurrentPitch;
         }
 
         // mouseDelta는 이번 프레임의 마우스 이동량이므로 시간은 곱하지 않는다
