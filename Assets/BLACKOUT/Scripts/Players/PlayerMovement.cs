@@ -37,6 +37,17 @@ namespace Blackout.Players
             }
         }
 
+#if UNITY_EDITOR
+        // 시작 위치를 바꾸는 동안 충돌 처리를 잠시 끄고 원래 활성 상태로 돌린다
+        internal void SetStartPose(Vector3 position, float yaw)
+        {
+            bool wasEnabled = _controller.enabled;
+            _controller.enabled = false;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            _controller.enabled = wasEnabled;
+        }
+#endif
+
         // 점프 요청과 경과 시간(초)을 받아 이번 프레임에 위아래로 움직일 거리(m)를 구한다
         private float CalculateVerticalDistance(bool jumpPressed, float deltaTime)
         {
