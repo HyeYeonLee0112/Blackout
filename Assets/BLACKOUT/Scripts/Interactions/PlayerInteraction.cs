@@ -13,6 +13,7 @@ namespace Blackout.Interactions
         private bool _pressConsumed;
 
         public IInteractable CurrentTarget { get; private set; }
+        public bool IsHolding => _heldAction.HoldDuration > 0f;
         public float HoldProgress { get; private set; }
 
         private void Awake()
@@ -74,7 +75,7 @@ namespace Blackout.Interactions
                 return;
             }
 
-            if (_heldAction.HoldDuration > 0f)
+            if (IsHolding)
             {
                 UpdateHold(currentTime);
             }
@@ -85,6 +86,15 @@ namespace Blackout.Interactions
         {
             _pressConsumed = false;
             ClearTarget();
+        }
+
+        // 실행 직후 대상이 사라지거나 행동이 바뀌면 화면에도 현재 상태를 전달한다
+        internal InteractionInfo GetCurrentInfo()
+        {
+            if (!IsTargetActive(CurrentTarget))
+                return default;
+
+            return CurrentTarget.GetInteractionInfo();
         }
 
         private void ClearTarget()

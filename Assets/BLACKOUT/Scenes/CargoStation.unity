@@ -5237,6 +5237,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 816839028834127517, guid: 56553c59a52bf504aaac866c7f4030cd, type: 3}
   m_PrefabInstance: {fileID: 139580001}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &142483694 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6743559171234398001, guid: d0660526f0e55344086856f7edbe344b, type: 3}
+  m_PrefabInstance: {fileID: 2031808934}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72b555aa208bfbf41aaf60abfdf57738, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.PlayerInteraction
 --- !u!1 &144274545
 GameObject:
   m_ObjectHideFlags: 0
@@ -47063,6 +47074,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2327195620172198802, guid: b5b3623f157e66e409d92486ca3d127d, type: 3}
+      propertyPath: interaction
+      value: 
+      objectReference: {fileID: 142483694}
     - target: {fileID: 2401990588572786448, guid: b5b3623f157e66e409d92486ca3d127d, type: 3}
       propertyPath: m_IsActive
       value: 1
