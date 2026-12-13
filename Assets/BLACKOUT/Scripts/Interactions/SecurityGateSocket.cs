@@ -1,4 +1,6 @@
+using Blackout.Enemies;
 using Blackout.Environment;
+using Blackout.Players;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -12,8 +14,13 @@ namespace Blackout.Interactions
         [SerializeField] private BlackoutSecurityGatePreview gate;
         [SerializeField] private NavMeshObstacle passage;
         [SerializeField] private AudioSource motor;
+        [SerializeField] private Player player;
+        [SerializeField] private PatrolRoute[] requiredRoutes;
 
         private FacilityPower _power;
+        private bool _approachedFromEntrance;
+
+        public bool HasPassed { get; private set; }
 
         // 소켓과 같은 오브젝트에 있는 전력 저장소를 한 번만 찾는다
         private void Awake()
@@ -35,17 +42,56 @@ namespace Blackout.Interactions
             _power.Changed -= ApplyPower;
         }
 
-        // 문이 열리기 전에는 추적 로봇이 닫힌 문을 통과하는 경로를 선택하지 않게 한다
+        // 문이 다 열리면 순찰 경로를 열고, 입구에서 출구로 문턱을 넘은 경우에만 통과를 확정한다
         private void LateUpdate()
         {
             if (passage.enabled && gate.IsOpen)
                 passage.enabled = false;
+
+            if (HasPassed || !_power.IsPowered)
+                return;
+
+            Vector3 offset = passage.transform.InverseTransformPoint(player.transform.position) - passage.center;
+            Vector3 halfSize = passage.size * 0.5f;
+            if (offset.x < -halfSize.x)
+                _approachedFromEntrance = true;
+
+            if (!_approachedFromEntrance || offset.x <= halfSize.x)
+                return;
+
+            _approachedFromEntrance = false;
+            bool withinDoor = Mathf.Abs(offset.z) <= halfSize.z && Mathf.Abs(offset.y) <= halfSize.y + 0.1f;
+            if (!withinDoor)
+                return;
+
+            HasPassed = true;
+            gate.KeepPassageOpen();
         }
 
-        // 실제로 전력이 이동했을 때만 문과 연동 시설을 전환하고 개폐음을 재생한다
+        // 이 구역에 배정된 순찰 로봇만 센다. 생성 대기 중에도 잠그고 모두 처치하면 null을 반환한다
+        internal string GetLockReason()
+        {
+            if (HasPassed)
+                return "통로 개방 완료";
+
+            int remaining = 0;
+            foreach (PatrolRoute route in requiredRoutes)
+            {
+                if (route.Tracker == null || route.Tracker.Health > 0)
+                    remaining++;
+            }
+
+            return remaining > 0 ? $"추적 로봇 {remaining}대 남음" : null;
+        }
+
+        // 첫 통과 후에는 전력을 회수해도 연동 시설만 꺼지고 문과 이동 경로는 열린 채로 유지한다
         private void ApplyPower()
         {
             gate.SetPowered(_power.IsPowered);
+            _approachedFromEntrance = false;
+            if (HasPassed)
+                return;
+
             passage.enabled = true;
             motor.Play();
         }

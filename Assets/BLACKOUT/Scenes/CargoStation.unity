@@ -91133,6 +91133,11 @@ MonoBehaviour:
   gate: {fileID: 7823429887952471884}
   passage: {fileID: 801097748}
   motor: {fileID: 801097747}
+  player: {fileID: 142483689}
+  requiredRoutes:
+  - {fileID: 444119077}
+  - {fileID: 2132933904}
+  - {fileID: 2005909838}
 --- !u!82 &801097747
 AudioSource:
   m_ObjectHideFlags: 0

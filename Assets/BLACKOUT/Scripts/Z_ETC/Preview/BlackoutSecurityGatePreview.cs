@@ -19,9 +19,11 @@ namespace Blackout.Environment
         [SerializeField] private bool powered;
 
         private float _progress;
+        private bool _keepPassageOpen;
 
         public bool Powered => powered;
-        public bool IsOpen => powered && _progress >= 1f;
+        public bool IsOpen => ShouldOpen && _progress >= 1f;
+        private bool ShouldOpen => powered || _keepPassageOpen;
 
         // 편집기에서 문짝이나 표시를 수정하면 정지 화면에도 현재 상태를 반영한다
         private void OnValidate()
@@ -33,7 +35,7 @@ namespace Blackout.Environment
         // 전력 회수 시 현재 위치에서 반대로 움직이며 게임 시간이 멈추면 이동도 멈춘다
         private void Update()
         {
-            float target = powered ? 1f : 0f;
+            float target = ShouldOpen ? 1f : 0f;
             if (_progress == target)
                 return;
 
@@ -60,12 +62,18 @@ namespace Blackout.Environment
         [ContextMenu("Preview / Powered (open, turret on)")]
         public void PreviewPowered() => SetPowered(true);
 
-        // value가 true이면 즉시 통전 표시와 포탑을 켜고 문을 연다. 편집기에서는 최종 위치를 바로 보여 준다
+        // 첫 통과 후 이번 플레이가 끝날 때까지 문을 열어 둔다
+        public void KeepPassageOpen()
+        {
+            _keepPassageOpen = true;
+        }
+
+        // value는 회로의 전력 상태다. 문의 잠금 표시는 통과 여부도 반영한다
         public void SetPowered(bool value)
         {
             if (socketPanel) socketPanel.SetPowered(value);
             powered = value;
-            if (lockedIndicators) lockedIndicators.SetActive(!powered);
+            if (lockedIndicators) lockedIndicators.SetActive(!ShouldOpen);
             if (poweredIndicators) poweredIndicators.SetActive(powered);
             if (turretActiveIndicators) turretActiveIndicators.SetActive(powered);
 

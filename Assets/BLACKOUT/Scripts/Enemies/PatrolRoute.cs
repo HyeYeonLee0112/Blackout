@@ -11,6 +11,7 @@ namespace Blackout.Enemies
         [SerializeField] private RouteMode mode;
 
         internal Transform StartPoint => transform.GetChild(0);
+        internal Enemy Tracker { get; set; }
 
         // 현재 목표에 도착한 경우에만 로봇의 지점 번호와 진행 방향을 갱신하고 다음 목적지를 반환한다
         internal Vector3 GetDestination(Vector3 position, ref int index, ref int direction)

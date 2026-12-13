@@ -45,6 +45,7 @@ namespace Blackout.Enemies
                 Enemy mobile = Instantiate(tracker, start.position, start.rotation, transform);
                 mobile.name = $"Tracker_{route.name}";
                 mobile.Initialize(player, gameManager, null, null, route);
+                route.Tracker = mobile;
             }
 
             foreach (Station station in stations)

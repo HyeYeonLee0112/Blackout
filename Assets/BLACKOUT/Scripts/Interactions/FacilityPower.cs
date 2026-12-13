@@ -13,6 +13,7 @@ namespace Blackout.Interactions
         [SerializeField] private bool allowRecovery = true;
 
         private PowerStorage _storage;
+        private SecurityGateSocket _securityGate;
         private bool _isTransferring;
 
         // 다른 부품이 먼저 켜져도 같은 저장소를 읽고 시설을 다시 켤 때 잔량을 유지한다
@@ -25,6 +26,12 @@ namespace Blackout.Interactions
         // 주입 또는 회수에 성공한 뒤 시설 동작과 표시를 갱신한다
         public event Action Changed;
 
+        // 보안문 단자에만 구역 해금 조건을 추가한다
+        private void Awake()
+        {
+            _securityGate = GetComponent<SecurityGateSocket>();
+        }
+
         // 장비에서 한 칸을 더 받을 수 없으면 안내 문구를 반환하고 가능하면 null을 반환한다
         public string GetSupplyBlockReason(EquipmentState equipment)
         {
@@ -33,6 +40,13 @@ namespace Blackout.Interactions
 
             if (IsPowered)
                 return "시설 전력 가득 참";
+
+            if (_securityGate != null)
+            {
+                string reason = _securityGate.GetLockReason();
+                if (reason != null)
+                    return reason;
+            }
 
             return equipment.Power == 0 ? "전력 부족" : null;
         }
