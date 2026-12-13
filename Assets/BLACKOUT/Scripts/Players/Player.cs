@@ -1,3 +1,4 @@
+using Blackout.Core;
 using UnityEngine;
 
 namespace Blackout.Players
@@ -7,6 +8,9 @@ namespace Blackout.Players
     [RequireComponent(typeof(FirstPersonLook), typeof(PlayerMovement))]
     public class Player : MonoBehaviour
     {
+        // 화물역 인스턴스에서만 연결하고 공용 프리팹은 테스트 씬에서도 단독으로 사용한다
+        [SerializeField] private GameManager gameManager;
+
         private FirstPersonLook _look;
         private PlayerMovement _movement;
 
@@ -17,9 +21,13 @@ namespace Blackout.Players
             _movement = GetComponent<PlayerMovement>();
         }
 
-        // 커서를 풀어도 낙하와 착지는 매 프레임 처리한다
+        // 일시정지 중에는 이동을 멈추고 커서만 풀린 경우에는 낙하와 착지를 계속 처리한다
         private void Update()
         {
+            bool isGameStopped = gameManager != null && !gameManager.IsPlaying;
+            if (isGameStopped)
+                return;
+
             Vector2 moveInput = Vector2.zero;
             bool isJumpPressed = false;
 
