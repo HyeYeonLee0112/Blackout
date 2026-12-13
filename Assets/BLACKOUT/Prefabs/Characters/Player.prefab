@@ -230,6 +230,7 @@ GameObject:
   - component: {fileID: 1852491649640413182}
   - component: {fileID: 2739979581157097678}
   - component: {fileID: 5283930928851573894}
+  - component: {fileID: 6743559171234398001}
   - component: {fileID: 5585359580355887946}
   m_Layer: 0
   m_Name: Player
@@ -312,6 +313,20 @@ MonoBehaviour:
   moveSpeed: 4
   jumpHeight: 0.8
   fallGravityMultiplier: 2
+--- !u!114 &6743559171234398001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6903718570942097168}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72b555aa208bfbf41aaf60abfdf57738, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.PlayerInteraction
+  viewCamera: {fileID: 4546506132687940690}
+  interactionDistance: 2
 --- !u!114 &5585359580355887946
 MonoBehaviour:
   m_ObjectHideFlags: 0

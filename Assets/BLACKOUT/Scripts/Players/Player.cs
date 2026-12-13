@@ -1,4 +1,5 @@
 using Blackout.Core;
+using Blackout.Interactions;
 #if UNITY_EDITOR
 using Blackout.Debugging;
 #endif
@@ -8,7 +9,7 @@ namespace Blackout.Players
 {
     // 게임 상태에 따라 입력을 읽고 시점 회전 후 같은 방향으로 이동을 요청한다
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(FirstPersonLook), typeof(PlayerMovement))]
+    [RequireComponent(typeof(FirstPersonLook), typeof(PlayerMovement), typeof(PlayerInteraction))]
     public class Player : MonoBehaviour
     {
         // 화물역 인스턴스에서만 연결하고 공용 프리팹은 테스트 씬에서도 단독으로 사용한다
@@ -16,12 +17,14 @@ namespace Blackout.Players
 
         private FirstPersonLook _look;
         private PlayerMovement _movement;
+        private PlayerInteraction _interaction;
 
         // 공용 프리팹 루트에 있는 시점과 이동 컴포넌트를 한 번만 찾는다
         private void Awake()
         {
             _look = GetComponent<FirstPersonLook>();
             _movement = GetComponent<PlayerMovement>();
+            _interaction = GetComponent<PlayerInteraction>();
         }
 
 #if UNITY_EDITOR
@@ -54,7 +57,10 @@ namespace Blackout.Players
         {
             bool isGameStopped = gameManager != null && !gameManager.IsPlaying;
             if (isGameStopped)
+            {
+                _interaction.ResetInteraction();
                 return;
+            }
 
             Vector2 moveInput = Vector2.zero;
             bool isJumpPressed = false;
@@ -79,11 +85,23 @@ namespace Blackout.Players
             {
                 _movement.Move(moveInput, isJumpPressed, Time.deltaTime);
             }
+
+            // 이번 프레임의 시점과 이동을 모두 반영한 위치에서 대상을 찾는다
+            if (canReadInput && _interaction.isActiveAndEnabled)
+            {
+                _interaction.RefreshTarget();
+                _interaction.HandleInput(Input.GetKeyDown(KeyCode.E), Input.GetKey(KeyCode.E), Time.timeAsDouble);
+            }
+            else
+            {
+                _interaction.ResetInteraction();
+            }
         }
 
         // 단독 테스트에서만 플레이어가 사라질 때 커서를 돌려준다
         private void OnDisable()
         {
+            _interaction.ResetInteraction();
             if (gameManager == null)
             {
                 GameCursor.SetLocked(false);
