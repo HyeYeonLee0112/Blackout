@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Blackout.Players
 {
-    // 공격이 실행된 순간의 종류와 카메라 구도에 맞춰 이동 연출을 시작한다
+    // PlayerAttack이 확정한 시작점과 도착점을 받아 종류별 풀에서 이동 연출을 재생한다
     [DisallowMultipleComponent]
     public sealed class BasicAttackView : MonoBehaviour
     {
@@ -11,6 +11,7 @@ namespace Blackout.Players
         [SerializeField] private BulletFlight pulseFlightPrefab;
         [SerializeField] private BulletFlight chargedPulsePrefab;
 
+        // 연출을 카메라의 자식으로 두지 않으면 시점을 돌려도 이미 재생 중인 궤적은 따라오지 않는다
         private Transform _flightRoot;
         private BulletPool _normalPool;
         private BulletPool _pulsePool;
@@ -19,6 +20,7 @@ namespace Blackout.Players
         // 첫 활성화와 스크립트 재로드 때만 풀을 준비하고 공격 판정 결과를 받는다
         private void OnEnable()
         {
+            // 세 풀은 함께 생성한다. 잠시 비활성화했다가 다시 켠 경우에는 기존 풀을 이어 쓴다
             if (_normalPool == null)
                 CreatePools();
 
@@ -46,6 +48,7 @@ namespace Blackout.Players
         {
             if (_flightRoot != null)
             {
+                // 파괴가 프레임 끝까지 지연되므로 이전 연출의 갱신부터 즉시 멈춘다
                 _flightRoot.gameObject.SetActive(false);
                 Destroy(_flightRoot.gameObject);
             }
@@ -62,6 +65,7 @@ namespace Blackout.Players
             if (Vector3.Dot(end - start, transform.forward) <= 0f)
                 return;
 
+            // 빗나가도 궤적은 보인다. 종류로 모양을 고르고 명중 표시는 HUD가 결과를 보고 결정한다
             BulletPool pool = kind switch
             {
                 AttackKind.ChargedPulse => _chargedPool,

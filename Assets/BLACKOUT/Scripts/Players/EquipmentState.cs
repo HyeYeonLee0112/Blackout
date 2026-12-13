@@ -15,19 +15,27 @@ namespace Blackout.Players
     {
         public const int MaxAmmo = 20;
         public const int MaxPower = 3;
+        // 기본 펄스와 문 개방에 필요한 전력 칸 수를 판정과 HUD 안내에서 함께 사용한다
         public const int BasicPulseCost = 1;
         public const int ChargedPulseCost = 2;
+        // 이 시간 이상 누른 뒤 놓으면 기본 펄스 대신 문 개방을 시도한다. 단위는 초다
         public const double ChargeSeconds = 1.0;
 
+        // 게임 시간으로 기록한 누름 시각이다. null이면 해제 입력을 받아도 실행할 동작이 없다
         private double? _pulseStartTime;
 
         public WeaponMode Mode { get; private set; } = WeaponMode.Normal;
         public int Ammo { get; private set; } = 10;
         public int Power { get; private set; } = 2;
 
+        // 모드나 잔량이 바뀐 뒤 HUD가 현재 값을 다시 읽도록 알린다
         public event Action Changed;
+        // 장비 발광은 잔량만 변할 때 갱신할 필요가 없어 모드 전환만 따로 알린다
         public event Action<WeaponMode> ModeChanged;
+        // 자원을 차감한 동작을 알린다. 실제 명중이나 문 개방은 PlayerAttack이 별도로 판정한다
         public event Action<AttackKind> AttackPerformed;
+        // 실행하지 못한 종류를 HUD에 전달한다. 자원은 차감하지 않고 판정도 요청하지 않는다
+        public event Action<AttackKind> ResourceShortage;
 
         // 자원은 그대로 두고 선택한 모드만 바꾼다
         public void ToggleMode()
@@ -77,29 +85,51 @@ namespace Blackout.Players
         {
             if (Mode == WeaponMode.Normal)
             {
-                if (pressed && Ammo > 0)
+                // 일반 모드는 누른 프레임에만 처리해 누르고 있는 동안 부족 안내가 반복되지 않게 한다
+                if (!pressed)
+                    return;
+
+                if (Ammo <= 0)
                 {
-                    Ammo--;
-                    NotifyAttack(AttackKind.Normal);
+                    ResourceShortage?.Invoke(AttackKind.Normal);
+                    return;
                 }
 
+                Ammo--;
+                NotifyAttack(AttackKind.Normal);
                 return;
             }
 
-            if (pressed && Power >= BasicPulseCost)
-                _pulseStartTime = now;
+            if (pressed)
+            {
+                // 전력이 한 칸이면 짧게 눌러 사용할 수 있으므로 충전 비용은 놓는 시점에 확인한다
+                if (Power < BasicPulseCost)
+                {
+                    CancelAttack();
+                    ResourceShortage?.Invoke(AttackKind.Pulse);
+                    return;
+                }
 
+                _pulseStartTime = now;
+            }
+
+            // 충전을 취소한 뒤 들어온 해제 입력과 이미 처리한 해제 입력을 무시한다
             if (!released || !_pulseStartTime.HasValue)
                 return;
 
+            // 누른 시간을 먼저 판별하고 시작 시각을 지운다. 전력이 부족해도 같은 해제 입력을 다시 처리하지 않는다
             bool charged = now - _pulseStartTime.Value >= ChargeSeconds;
             CancelAttack();
             int cost = charged ? ChargedPulseCost : BasicPulseCost;
+            AttackKind kind = charged ? AttackKind.ChargedPulse : AttackKind.Pulse;
             if (Power < cost)
+            {
+                ResourceShortage?.Invoke(kind);
                 return;
+            }
 
             Power -= cost;
-            NotifyAttack(charged ? AttackKind.ChargedPulse : AttackKind.Pulse);
+            NotifyAttack(kind);
         }
 
         // 입력이 끊긴 뒤 버튼을 놓아도 이전 펄스가 실행되지 않도록 한다
@@ -112,6 +142,7 @@ namespace Blackout.Players
         private void NotifyAttack(AttackKind kind)
         {
             Changed?.Invoke();
+            // HUD가 잔량을 갱신하며 이전 표시를 지운 뒤에 새 판정을 요청한다
             AttackPerformed?.Invoke(kind);
         }
     }
