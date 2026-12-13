@@ -24,7 +24,7 @@ namespace Blackout.UI
 
             if (!info.CanInteract)
             {
-                view.ShowBlocked(info.BlockedReason, info.BlockedReason == "전력 부족");
+                view.ShowBlocked(info.BlockedReason, info.BlockedReason == "전력 부족", info.Hint);
                 return;
             }
 

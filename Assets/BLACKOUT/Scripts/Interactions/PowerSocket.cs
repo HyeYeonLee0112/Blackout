@@ -21,7 +21,8 @@ namespace Blackout.Interactions
         // 길게 누를 때 적용할 회수 시간과 차단 사유를 반환한다
         public InteractionInfo GetInteractionInfo()
         {
-            return new InteractionInfo("전력 회수", RecoverySeconds, facility.GetRecoveryBlockReason(player.Equipment));
+            string reason = facility.GetRecoveryBlockReason(player.Equipment);
+            return new InteractionInfo("전력 회수", RecoverySeconds, reason, "1초간 길게 누르기");
         }
 
         // 가능한 입력을 우선 표시하고 두 동작이 모두 가능하면 회수 방법도 함께 안내한다
@@ -29,13 +30,26 @@ namespace Blackout.Interactions
         {
             InteractionInfo supply = GetSupplyInfo();
             InteractionInfo recovery = GetInteractionInfo();
+            if (facility.IsPowered)
+            {
+                if (!recovery.CanInteract)
+                    return new InteractionInfo("전력 회수", blockedReason: recovery.BlockedReason, hint: "충전 완료");
+
+                return new InteractionInfo("전력 회수", RecoverySeconds, hint: "충전 완료 · 1초간 길게 누르기");
+            }
+
             if (supply.CanInteract && recovery.CanInteract)
-                return new InteractionInfo(supply.ActionName, hint: "길게 누르면 전력 회수");
+                return new InteractionInfo(supply.ActionName, hint: "짧게 주입 · 1초간 눌러 회수");
 
-            if (recovery.CanInteract || facility.IsPowered)
-                return recovery;
+            // 한 칸만 찬 시설은 한쪽 동작이 막혀도 다른 동작을 선택할 수 있다
+            if (recovery.CanInteract)
+                return new InteractionInfo(recovery.ActionName, RecoverySeconds, hint: "전력 부족 · 1초간 눌러 회수");
 
-            return supply;
+            if (facility.Amount > 0 && player.Equipment.IsPowerFull)
+                return new InteractionInfo(supply.ActionName, hint: "보유 전력 가득 참 · 짧게 주입");
+
+            return new InteractionInfo(supply.ActionName, blockedReason: supply.BlockedReason,
+                hint: supply.CanInteract ? "짧게 누르기" : null);
         }
 
         // 짧게 눌렀다 놓은 시점에 주입 조건을 다시 확인하고 이동 여부를 반환한다

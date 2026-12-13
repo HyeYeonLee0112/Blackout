@@ -31,9 +31,14 @@ namespace Blackout.UI
             Show(actionName, promptColor, holdHint != null ? DisplayMode.Hold : DisplayMode.Press);
         }
 
-        internal void ShowBlocked(string reason, bool showPowerIcon)
+        // 차단 이유와 함께 시설 충전 상태가 있으면 보조 문구로 보여 준다
+        internal void ShowBlocked(string reason, bool showPowerIcon, string status)
         {
             Show(reason, warningColor, showPowerIcon ? DisplayMode.PowerShortage : DisplayMode.Blocked);
+            if (status != null && hint.text != status)
+                hint.text = status;
+
+            hint.gameObject.SetActive(status != null);
         }
 
         internal void ShowProgress(string label, float progress)
