@@ -15,6 +15,7 @@ namespace Blackout.Players
 
         private CharacterController _controller;
         private float _verticalSpeed;
+        private bool _riding;
 
         // 플레이어 몸과 벽, 바닥 사이의 충돌을 처리할 컴포넌트를 가져온다
         private void Awake()
@@ -25,6 +26,9 @@ namespace Blackout.Players
         // input은 좌우와 앞뒤 방향, jumpPressed는 이번 프레임의 점프 요청, deltaTime은 경과한 초다
         public void Move(Vector2 input, bool jumpPressed, float deltaTime)
         {
+            if (_riding)
+                return;
+
             Vector2 direction = Vector2.ClampMagnitude(input, 1f);
             Vector3 walkDirection = transform.right * direction.x + transform.forward * direction.y;
             Vector3 displacement = walkDirection * moveSpeed * deltaTime;
@@ -35,6 +39,19 @@ namespace Blackout.Players
             {
                 _verticalSpeed = 0f;
             }
+        }
+
+        // 승강기 출발과 도착 때 직접 이동을 전환하고 이전 낙하 속도를 초기화한다
+        internal void SetRiding(bool riding)
+        {
+            _riding = riding;
+            _verticalSpeed = 0f;
+        }
+
+        // 승강판의 프레임 이동량을 월드 좌표로 더한다. 도착한 뒤부터 다시 중력을 적용한다
+        internal void Ride(Vector3 displacement)
+        {
+            transform.position += displacement;
         }
 
 #if UNITY_EDITOR

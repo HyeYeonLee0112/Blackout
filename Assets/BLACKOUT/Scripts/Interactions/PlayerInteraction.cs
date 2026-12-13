@@ -18,6 +18,7 @@ namespace Blackout.Interactions
         private readonly List<ResidualPower> _remains = new List<ResidualPower>();
         private readonly SurfaceQuery _surface = new SurfaceQuery();
         private PowerSocket _tapSocket;
+        private FreightLift _lift;
         private InteractionInfo _heldAction;
         private double _holdStartedAt;
         private bool _pressConsumed;
@@ -46,7 +47,13 @@ namespace Blackout.Interactions
             _remains.Add(remains);
         }
 
-        // 조준한 시설과 수색 대상을 우선하고 다른 대상이 없을 때 가까운 잔해를 선택한다
+        // L1이 초기화될 때 승강판과 양쪽 호출 위치에서 사용할 대상을 연결한다
+        internal void RegisterLift(FreightLift lift)
+        {
+            _lift = lift;
+        }
+
+        // 조준한 시설과 수색 대상을 우선하고 다른 대상이 없을 때 가까운 잔해와 승강기를 선택한다
         internal void RefreshTarget()
         {
             Transform view = viewCamera.transform;
@@ -55,6 +62,12 @@ namespace Blackout.Interactions
             IInteractable target = hitSurface ? hit.collider.GetComponentInParent<IInteractable>() : null;
             if (!IsTargetActive(target) || target is ResidualPower)
                 target = FindNearbyRemains();
+
+            if (target == null && IsTargetActive(_lift))
+            {
+                if (_lift.IsInReach())
+                    target = _lift;
+            }
 
             if (target == null)
             {

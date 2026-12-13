@@ -15,6 +15,7 @@ namespace Blackout.Interactions
         private PowerStorage _storage;
         private SecurityGateSocket _securityGate;
         private StationProgress _station;
+        private FreightLift _lift;
         private bool _isTransferring;
 
         // 다른 부품이 먼저 켜져도 같은 저장소를 읽고 시설을 다시 켤 때 잔량을 유지한다
@@ -32,6 +33,7 @@ namespace Blackout.Interactions
         {
             _securityGate = GetComponent<SecurityGateSocket>();
             _station = GetComponent<StationProgress>();
+            _lift = GetComponent<FreightLift>();
         }
 
         // 장비에서 한 칸을 더 받을 수 없으면 안내 문구를 반환하고 가능하면 null을 반환한다
@@ -58,6 +60,9 @@ namespace Blackout.Interactions
 
             if (!allowRecovery)
                 return "전력 회수 불가";
+
+            if (_lift != null && _lift.IsMoving)
+                return "승강기 이동 중";
 
             if (Amount == 0)
                 return "회수할 전력 없음";
