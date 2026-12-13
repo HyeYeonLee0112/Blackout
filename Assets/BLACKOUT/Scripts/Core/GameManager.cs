@@ -48,8 +48,7 @@ namespace Blackout.Core
         {
             CurrentState = isPlaying ? GameState.Playing : GameState.Paused;
             Time.timeScale = isPlaying ? 1f : 0f;
-            Cursor.lockState = isPlaying ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !isPlaying;
+            GameCursor.SetLocked(isPlaying);
         }
     }
 }

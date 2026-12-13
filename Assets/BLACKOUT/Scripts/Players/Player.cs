@@ -31,7 +31,7 @@ namespace Blackout.Players
             Vector2 moveInput = Vector2.zero;
             bool isJumpPressed = false;
 
-            if (UpdateCursorAndCheckInput())
+            if (GameCursor.CanReadStandaloneInput())
             {
                 Vector2 mouseDelta = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
                 if (_look.isActiveAndEnabled)
@@ -54,38 +54,14 @@ namespace Blackout.Players
         {
             if (!hasFocus)
             {
-                ReleaseCursor();
+                GameCursor.SetLocked(false);
             }
         }
 
         // 플레이어가 비활성화되면 화면 밖에서도 마우스를 쓸 수 있게 한다
         private void OnDisable()
         {
-            ReleaseCursor();
-        }
-
-        // Esc와 클릭으로 커서 잠금을 바꾸고, 입력을 받아도 되는 프레임에만 true를 반환한다
-        private bool UpdateCursorAndCheckInput()
-        {
-            if (!Application.isFocused)
-                return false;
-
-            if (Input.GetKeyDown(KeyCode.Escape))
-            {
-                ReleaseCursor();
-                return false;
-            }
-
-            if (Cursor.lockState == CursorLockMode.Locked)
-                return true;
-
-            if (Input.GetMouseButtonDown(0))
-            {
-                Cursor.lockState = CursorLockMode.Locked;
-                Cursor.visible = false;
-            }
-
-            return false;
+            GameCursor.SetLocked(false);
         }
 
         // A와 D는 좌우, W와 S는 앞뒤 입력으로 읽는다. 반대 키를 함께 누르면 서로 상쇄된다
@@ -110,13 +86,6 @@ namespace Blackout.Players
             }
 
             return input;
-        }
-
-        // 화면 중앙에 고정한 커서를 풀고 포인터를 표시한다
-        private void ReleaseCursor()
-        {
-            Cursor.lockState = CursorLockMode.None;
-            Cursor.visible = true;
         }
     }
 }
