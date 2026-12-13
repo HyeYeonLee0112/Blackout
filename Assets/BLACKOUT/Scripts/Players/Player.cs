@@ -7,6 +7,13 @@ using UnityEngine;
 
 namespace Blackout.Players
 {
+    // 같은 장비에서 선택할 수 있는 두 가지 모드
+    public enum WeaponMode
+    {
+        Normal,
+        Pulse
+    }
+
     // 게임 상태에 따라 입력을 읽고 시점 회전 후 같은 방향으로 이동을 요청한다
     [DisallowMultipleComponent]
     [RequireComponent(typeof(FirstPersonLook), typeof(PlayerMovement), typeof(PlayerInteraction))]
@@ -18,6 +25,9 @@ namespace Blackout.Players
         private FirstPersonLook _look;
         private PlayerMovement _movement;
         private PlayerInteraction _interaction;
+
+        public EquipmentState Equipment { get; } = new EquipmentState();
+        public WeaponMode CurrentWeaponMode => Equipment.Mode;
 
         // 공용 프리팹 루트에 있는 시점과 이동 컴포넌트를 한 번만 찾는다
         private void Awake()
@@ -79,6 +89,10 @@ namespace Blackout.Players
 
                 moveInput = ReadMoveInput();
                 isJumpPressed = Input.GetKeyDown(KeyCode.Space);
+                if (Input.GetKeyDown(KeyCode.R))
+                {
+                    Equipment.ToggleMode();
+                }
             }
 
             if (_movement.isActiveAndEnabled)

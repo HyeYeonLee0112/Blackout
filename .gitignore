@@ -31,6 +31,16 @@ sysinfo.txt
 # Asset Store tools and packages generated locally
 /[Aa]ssets/AssetStoreTools*
 
+# Unity Asset Store 213679 (StarGames studio) - import locally
+/Assets/ThirdParty/StarGames studio.meta
+/Assets/ThirdParty/StarGames studio/Sci-fi Pistol.meta
+/Assets/ThirdParty/StarGames studio/Sci-fi Pistol/
+
+# Unity Asset Store 242574 (Vefects) - import locally
+/Assets/ThirdParty/Vefects.meta
+/Assets/ThirdParty/Vefects/Trails VFX URP.meta
+/Assets/ThirdParty/Vefects/Trails VFX URP/
+
 # Locally stored source archives for imported third-party assets
 /ThirdParty/
 

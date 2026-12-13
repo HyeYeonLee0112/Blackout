@@ -1832,6 +1832,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6162059534163273216}
+  - component: {fileID: 1203724977747650137}
+  - component: {fileID: 3584060024585886021}
   m_Layer: 5
   m_Name: Equipment
   m_TagString: Untagged
@@ -1863,6 +1865,43 @@ RectTransform:
   m_AnchoredPosition: {x: -308, y: 145}
   m_SizeDelta: {x: 236, y: 73}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &1203724977747650137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2724139338080125326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31fd8ad3784d23345915dcf57522b5fd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.UI.EquipmentView
+  modeLabel: {fileID: 7891812585606011367}
+  amountLabel: {fileID: 5565682864464418539}
+  unitLabel: {fileID: 8317736528059083046}
+  fullCells:
+  - {fileID: 1824674374507343570}
+  - {fileID: 3002062474426885032}
+  - {fileID: 6862662623343444942}
+  emptyCells:
+  - {fileID: 6221928483984490595}
+  - {fileID: 8193832384011032587}
+  - {fileID: 444972338487271936}
+--- !u!114 &3584060024585886021
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2724139338080125326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0713709db9e647740bffd5d53bfc0b66, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.UI.EquipmentPresenter
+  player: {fileID: 0}
+  view: {fileID: 1203724977747650137}
 --- !u!1 &2921654210731955349
 GameObject:
   m_ObjectHideFlags: 0
@@ -1928,7 +1967,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 12
+  m_text: 10
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 52aa4555d963c0649a7b9f6dd9b437ad, type: 2}
   m_sharedMaterial: {fileID: -6563176025587800781, guid: 52aa4555d963c0649a7b9f6dd9b437ad, type: 2}
@@ -6731,7 +6770,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC77C\uBC18\uCD1D"
+  m_text: "\uC77C\uBC18"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 52aa4555d963c0649a7b9f6dd9b437ad, type: 2}
   m_sharedMaterial: {fileID: -6563176025587800781, guid: 52aa4555d963c0649a7b9f6dd9b437ad, type: 2}
