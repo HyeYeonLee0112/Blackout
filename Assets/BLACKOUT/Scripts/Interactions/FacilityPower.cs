@@ -13,6 +13,7 @@ namespace Blackout.Interactions
         [SerializeField] private bool allowRecovery = true;
 
         private PowerStorage _storage;
+        private bool _isTransferring;
 
         // 다른 부품이 먼저 켜져도 같은 저장소를 읽고 시설을 다시 켤 때 잔량을 유지한다
         private PowerStorage Storage => _storage ??= new PowerStorage(requiredPower);
@@ -27,6 +28,9 @@ namespace Blackout.Interactions
         // 장비에서 한 칸을 더 받을 수 없으면 안내 문구를 반환하고 가능하면 null을 반환한다
         public string GetSupplyBlockReason(EquipmentState equipment)
         {
+            if (!isActiveAndEnabled)
+                return "시설 사용 불가";
+
             if (IsPowered)
                 return "시설 전력 가득 참";
 
@@ -36,6 +40,9 @@ namespace Blackout.Interactions
         // 장비로 한 칸을 회수할 수 없으면 안내 문구를 반환하고 가능하면 null을 반환한다
         public string GetRecoveryBlockReason(EquipmentState equipment)
         {
+            if (!isActiveAndEnabled)
+                return "시설 사용 불가";
+
             if (!allowRecovery)
                 return "전력 회수 불가";
 
@@ -48,21 +55,40 @@ namespace Blackout.Interactions
         // 장비에서 한 칸을 받는다. 시설이 덜 채워져도 받은 전력은 보관하며 이동 실패 시 false를 반환한다
         public bool TrySupply(EquipmentState equipment)
         {
-            if (GetSupplyBlockReason(equipment) != null || !equipment.TrySupplyPower(Storage))
+            if (GetSupplyBlockReason(equipment) != null)
                 return false;
 
-            Changed?.Invoke();
-            return true;
+            return TryTransfer(equipment, supply: true);
         }
 
         // 부분 충전 상태에서도 장비에 한 칸을 돌려준다. 회수가 금지되거나 이동에 실패하면 false를 반환한다
         public bool TryRecover(EquipmentState equipment)
         {
-            if (GetRecoveryBlockReason(equipment) != null || !equipment.TryRecoverPower(Storage))
+            if (GetRecoveryBlockReason(equipment) != null)
                 return false;
 
-            Changed?.Invoke();
-            return true;
+            return TryTransfer(equipment, supply: false);
+        }
+
+        // supply가 참이면 장비에서 시설로 한 칸을 보낸다. 양쪽 변경 알림이 끝나기 전의 재요청은 거절한다
+        private bool TryTransfer(EquipmentState equipment, bool supply)
+        {
+            if (_isTransferring)
+                return false;
+
+            _isTransferring = true;
+            try
+            {
+                bool moved = supply ? equipment.TrySupplyPower(Storage) : equipment.TryRecoverPower(Storage);
+                if (moved)
+                    Changed?.Invoke();
+
+                return moved;
+            }
+            finally
+            {
+                _isTransferring = false;
+            }
         }
     }
 }

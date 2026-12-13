@@ -80,14 +80,20 @@ namespace Blackout.Players
         }
 #endif
 
+        // 다음 프레임의 입력 처리보다 먼저 일시정지와 종료를 감지한다
+        private void OnEnable()
+        {
+            if (gameManager != null)
+                gameManager.StateChanged += OnGameStateChanged;
+        }
+
         // 일시정지 중에는 이동을 멈추고 커서만 풀린 경우에는 낙하와 착지를 계속 처리한다
         private void Update()
         {
             bool isGameStopped = gameManager != null && !gameManager.IsPlaying;
             if (isGameStopped || IsDead)
             {
-                Equipment.CancelAttack();
-                _interaction.ResetInteraction();
+                CancelPendingInput();
                 return;
             }
 
@@ -151,15 +157,29 @@ namespace Blackout.Players
             Equipment.HandleAttackInput(Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0), Time.timeAsDouble);
         }
 
-        // 대기 중인 입력을 취소하고 단독 테스트에서만 커서를 돌려준다
+        // 상태 변경 구독을 해제하고 단독 테스트에서만 커서를 돌려준다
         private void OnDisable()
+        {
+            if (gameManager != null)
+                gameManager.StateChanged -= OnGameStateChanged;
+            else
+                GameCursor.SetLocked(false);
+
+            CancelPendingInput();
+        }
+
+        // 게임이 멈춘 순간 진행 중인 입력을 지워 재개 직후 이전 키 해제가 실행되지 않게 한다
+        private void OnGameStateChanged(GameState state)
+        {
+            if (state != GameState.Playing)
+                CancelPendingInput();
+        }
+
+        // 전력 충전과 단자 주입, 회수 및 수색 진행을 자원 변동 없이 취소한다
+        private void CancelPendingInput()
         {
             Equipment.CancelAttack();
             _interaction.ResetInteraction();
-            if (gameManager == null)
-            {
-                GameCursor.SetLocked(false);
-            }
         }
 
         // 남은 내구도 안에서만 피해를 반영하고 실제로 감소한 경우에만 true를 반환한다
@@ -174,8 +194,7 @@ namespace Blackout.Players
             // 사망 상태를 먼저 확정해 같은 프레임에 다시 들어오는 피해와 회복을 차단한다
             if (IsDead)
             {
-                Equipment.CancelAttack();
-                _interaction.ResetInteraction();
+                CancelPendingInput();
                 if (gameManager != null)
                     gameManager.Fail();
             }
