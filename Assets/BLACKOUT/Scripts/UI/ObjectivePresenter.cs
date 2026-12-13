@@ -65,18 +65,18 @@ namespace Blackout.UI
         {
             return current switch
             {
-                StationGoal.EnterCorridor => "컨테이너 통로로 이동하세요",
-                StationGoal.ClearCorridor => $"통로 로봇 제거 · {remaining}대 남음",
-                StationGoal.ReachGate => "보안 검문소로 이동하세요",
-                StationGoal.RecoverPower => "잔해나 시설에서 전력 회수",
-                StationGoal.SupplyGate => "게이트에 전력 1칸 주입",
-                StationGoal.CrossGate => "게이트를 통과하세요",
-                StationGoal.ReachLift => "화물 승강장으로 이동하세요",
-                StationGoal.ClearLift => $"승강장 로봇 제거 · {remaining}대 남음",
-                StationGoal.ClimbStairs => "점검 계단으로 관제탑 진입",
-                StationGoal.ClearTower => $"관제탑 로봇 제거 · {remaining}대 남음",
-                StationGoal.ReachConsole => "관제탑 송전 장치로 이동",
-                StationGoal.SupplyConsole => "송전 장치에 전력 1칸 주입",
+                StationGoal.EnterCorridor => "컨테이너 통로 진입",
+                StationGoal.ClearCorridor => $"로봇 제거 · {remaining}대 남음",
+                StationGoal.ReachGate => "보안 검문소 진입",
+                StationGoal.RecoverPower => "전력 회수",
+                StationGoal.SupplyGate => "게이트 충전 · 1칸",
+                StationGoal.CrossGate => "게이트 통과",
+                StationGoal.ReachLift => "승강장 진입",
+                StationGoal.ClearLift => $"로봇 제거 · {remaining}대 남음",
+                StationGoal.ClimbStairs => "관제탑 진입",
+                StationGoal.ClearTower => $"로봇 제거 · {remaining}대 남음",
+                StationGoal.ReachConsole => "송전 장치 접근",
+                StationGoal.SupplyConsole => "송전 장치 충전 · 1칸",
                 StationGoal.Restored => "최종 송전 완료",
                 _ => string.Empty
             };
