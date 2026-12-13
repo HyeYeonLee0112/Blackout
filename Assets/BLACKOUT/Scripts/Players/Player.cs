@@ -1,4 +1,7 @@
 using Blackout.Core;
+#if UNITY_EDITOR
+using Blackout.Debugging;
+#endif
 using UnityEngine;
 
 namespace Blackout.Players
@@ -20,6 +23,27 @@ namespace Blackout.Players
             _look = GetComponent<FirstPersonLook>();
             _movement = GetComponent<PlayerMovement>();
         }
+
+#if UNITY_EDITOR
+        // 이동과 시점 컴포넌트의 Awake가 끝난 뒤 첫 입력 전에 시작 위치를 적용한다
+        private void Start()
+        {
+            if (gameManager == null || gameManager.TestPreset == null)
+                return;
+
+            TestPreset preset = gameManager.TestPreset;
+            Transform point = preset.ResolveSpawnPoint(gameManager.SpawnPointsRoot);
+            if (point == null)
+            {
+                Debug.LogWarning($"테스트 시작 지점 '{preset.SpawnPointName}'이 없거나 중복되어 기본 위치에서 시작합니다.", preset);
+                return;
+            }
+
+            float yaw = point.eulerAngles.y + preset.YawOffset;
+            _movement.SetStartPose(point.position, yaw);
+            _look.SetPitch(preset.CameraPitch);
+        }
+#endif
 
         // 일시정지 중에는 이동을 멈추고 커서만 풀린 경우에는 낙하와 착지를 계속 처리한다
         private void Update()
