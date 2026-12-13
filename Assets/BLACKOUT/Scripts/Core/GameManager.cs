@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Blackout.Core
@@ -14,6 +15,8 @@ namespace Blackout.Core
         public bool IsPlaying => CurrentState == GameState.Playing;
         public bool CanReadPlayerInput => IsPlaying && Time.frameCount != _resumeFrame
             && Application.isFocused && GameCursor.IsLocked;
+
+        public event Action<GameState> StateChanged;
 
         // 다른 창에서 시작하면 화면을 클릭할 때까지 기다린다
         private void Start()
@@ -105,13 +108,14 @@ namespace Blackout.Core
             SetPlaying(false);
         }
 
-        // isPlaying에 따라 시간과 소리, 커서 상태를 함께 전환한다
+        // isPlaying에 따라 전환을 마친 뒤 구독자에게 새 상태를 한 번 알린다
         private void SetPlaying(bool isPlaying)
         {
             CurrentState = isPlaying ? GameState.Playing : GameState.Paused;
             Time.timeScale = isPlaying ? 1f : 0f;
             AudioListener.pause = !isPlaying;
             GameCursor.SetLocked(isPlaying);
+            StateChanged?.Invoke(CurrentState);
         }
     }
 }
