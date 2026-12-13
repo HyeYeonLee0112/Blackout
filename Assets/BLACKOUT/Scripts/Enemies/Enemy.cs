@@ -12,8 +12,6 @@ namespace Blackout.Enemies
     {
         public enum Phase { Offline, Patrol, Chase, Search, Warning, Recovery, Dead }
 
-        private const float DropOffset = 0.85f;
-
         [SerializeField] private EnemyView view;
         [SerializeField] private ResidualPower reward;
         [SerializeField, Min(1)] private int health = 30;
@@ -156,7 +154,7 @@ namespace Blackout.Enemies
 
             // 적 오브젝트는 씬이 끝날 때까지 남는다. 체력이 0이므로 보상은 한 번만 생성한다
             enabled = false;
-            DropPower();
+            reward.Activate(_player, Mobile);
             return true;
         }
 
@@ -233,37 +231,6 @@ namespace Blackout.Enemies
                 _agent.isStopped = true;
 
             view.SetPhase(phase);
-        }
-
-        // 보상의 폭만큼 여유가 있고 바로 아래에 바닥이 있는 경우에만 옆으로 옮긴다
-        private static bool CanDropBeside(Vector3 origin, Vector3 side)
-        {
-            if (Physics.SphereCast(origin, 0.25f, side, out _, DropOffset,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                return false;
-
-            return Physics.Raycast(origin + side * DropOffset, Vector3.down, 0.8f,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-        }
-
-        // 높은 곳의 고정형도 플레이어가 회수할 수 있도록 지면에 전력을 남긴다
-        private void DropPower()
-        {
-            Vector3 point = transform.position + Vector3.up * 0.5f;
-            // 쓰러지는 방향과 겹치지 않는 옆 공간을 우선하고 양쪽이 막혔으면 원래 위치를 쓴다
-            if (Mobile)
-            {
-                if (CanDropBeside(point, transform.right))
-                    point += transform.right * DropOffset;
-                else if (CanDropBeside(point, -transform.right))
-                    point -= transform.right * DropOffset;
-            }
-
-            if (Physics.Raycast(point, Vector3.down, out RaycastHit floor, 12f,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                point = floor.point + Vector3.up * 0.38f;
-
-            Instantiate(reward, point, Quaternion.identity).Initialize(_player.Equipment);
         }
     }
 }

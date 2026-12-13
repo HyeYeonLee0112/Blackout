@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6804383402347050897}
   - component: {fileID: 3652243663715936882}
   - component: {fileID: 3314877977981365403}
+  - component: {fileID: 7299587843268425201}
   m_Layer: 0
   m_Name: Sentinel
   m_TagString: Untagged
@@ -74,6 +75,18 @@ MonoBehaviour:
   idle: {fileID: 2100000, guid: c8f9fba70ce4c2b4485c766d29016b0b, type: 2}
   alert: {fileID: 2100000, guid: bc16fe72c1459e84cbc2d8862dd2ce29, type: 2}
   hit: {fileID: 2100000, guid: 5e9ed33fb513108459d8d50ce2c83684, type: 2}
+--- !u!114 &7299587843268425201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4593913159255069608}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17e429e332484df8beea402acdda4e7e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.ResidualPower
 --- !u!114 &3314877977981365403
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87,7 +100,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Enemies.Enemy
   view: {fileID: 3652243663715936882}
-  reward: {fileID: 8341297007661383943, guid: 58a9520d996e65842a80f29d478c8dc1, type: 3}
+  reward: {fileID: 7299587843268425201}
   health: 30
   damage: 10
   sight: 16

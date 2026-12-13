@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Blackout.Core;
 using UnityEngine;
 
@@ -12,7 +13,9 @@ namespace Blackout.Interactions
 
         [SerializeField] private Camera viewCamera;
         [SerializeField, Min(0f)] private float interactionDistance = 2f;
+        [SerializeField, Min(0f)] private float remainsDistance = 1f;
 
+        private readonly List<ResidualPower> _remains = new List<ResidualPower>();
         private readonly SurfaceQuery _surface = new SurfaceQuery();
         private PowerSocket _tapSocket;
         private InteractionInfo _heldAction;
@@ -37,22 +40,23 @@ namespace Blackout.Interactions
             ResetInteraction();
         }
 
-        // 벽이나 소품에 가려진 대상이 선택되지 않도록 가장 가까운 충돌만 확인한다
+        // 쓰러진 적의 회수 지점을 등록한다. 살아 있는 적은 근접 탐색 대상에 포함하지 않는다
+        internal void RegisterRemains(ResidualPower remains)
+        {
+            _remains.Add(remains);
+        }
+
+        // 조준한 시설과 수색 대상을 우선하고 다른 대상이 없을 때 가까운 잔해를 선택한다
         internal void RefreshTarget()
         {
             Transform view = viewCamera.transform;
-            // 바닥의 보상을 내려다볼 때 카메라 바로 앞에 있는 플레이어 몸은 제외한다
             Vector3 end = view.position + view.forward * interactionDistance;
             bool hitSurface = _surface.TryFind(transform, view.position, end, out RaycastHit hit);
-            if (!hitSurface)
-            {
-                ClearTarget();
-                return;
-            }
+            IInteractable target = hitSurface ? hit.collider.GetComponentInParent<IInteractable>() : null;
+            if (!IsTargetActive(target) || target is ResidualPower)
+                target = FindNearbyRemains();
 
-            // 손잡이처럼 자식 오브젝트에 충돌 영역을 둔 대상도 찾는다
-            IInteractable target = hit.collider.GetComponentInParent<IInteractable>();
-            if (!IsTargetActive(target))
+            if (target == null)
             {
                 ClearTarget();
                 return;
@@ -124,13 +128,46 @@ namespace Blackout.Interactions
             return CurrentTarget.GetInteractionInfo();
         }
 
+        // 발밑 기준으로 가장 가까운 잔해를 고른다. 회수 중에는 범위 안의 기존 대상을 유지한다
+        private ResidualPower FindNearbyRemains()
+        {
+            const float checkHeight = 0.35f;
+            Vector3 offset = Vector3.up * checkHeight;
+            float nearest = remainsDistance * remainsDistance;
+            ResidualPower result = null;
+            for (int i = _remains.Count - 1; i >= 0; i--)
+            {
+                ResidualPower remains = _remains[i];
+                if (remains == null || !remains.isActiveAndEnabled)
+                {
+                    _remains.RemoveAt(i);
+                    continue;
+                }
+
+                if (IsHolding && CurrentTarget != remains)
+                    continue;
+
+                float distance = (transform.position - remains.Position).sqrMagnitude;
+                if (distance > nearest)
+                    continue;
+
+                if (_surface.TryFind(transform, transform.position + offset, remains.Position + offset, out _))
+                    continue;
+
+                nearest = distance;
+                result = remains;
+            }
+
+            return result;
+        }
+
         private void ClearTarget()
         {
             CancelHold();
             CurrentTarget = null;
         }
 
-        // 누른 시점의 가능한 동작만 기억한다. 수색과 달리 잔여 전력 흡수는 즉시 실행한다
+        // 누른 시점에 가능한 동작만 기억하고 수색과 잔여 전력 회수는 유지 시간을 확인한다
         private void BeginInteraction(double currentTime)
         {
             if (CurrentTarget == null)

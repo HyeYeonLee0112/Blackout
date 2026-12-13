@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 957519019095235253}
   - component: {fileID: 3587710231508792628}
   - component: {fileID: 3550141679939688483}
+  - component: {fileID: 7299587843268425201}
   - component: {fileID: 499211509604696005}
   - component: {fileID: 4866408951502774740}
   m_Layer: 0
@@ -76,6 +77,18 @@ MonoBehaviour:
   idle: {fileID: 2100000, guid: 6f61138c5b6038e49bf45c41c244c648, type: 2}
   alert: {fileID: 2100000, guid: 91becad3dae5f124697524f46ff80833, type: 2}
   hit: {fileID: 2100000, guid: 2262e4952411de54fa989da4ccc66779, type: 2}
+--- !u!114 &7299587843268425201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6206295277428910508}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 17e429e332484df8beea402acdda4e7e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.ResidualPower
 --- !u!114 &3550141679939688483
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -89,7 +102,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Enemies.Enemy
   view: {fileID: 3587710231508792628}
-  reward: {fileID: 8341297007661383943, guid: 58a9520d996e65842a80f29d478c8dc1, type: 3}
+  reward: {fileID: 7299587843268425201}
   health: 30
   damage: 15
   sight: 14

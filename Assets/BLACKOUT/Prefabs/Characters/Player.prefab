@@ -391,6 +391,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.PlayerInteraction
   viewCamera: {fileID: 4546506132687940690}
   interactionDistance: 2
+  remainsDistance: 1
 --- !u!114 &5585359580355887946
 MonoBehaviour:
   m_ObjectHideFlags: 0
