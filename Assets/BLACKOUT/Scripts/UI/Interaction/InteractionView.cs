@@ -22,9 +22,13 @@ namespace Blackout.UI
 
         private DisplayMode _mode;
 
-        internal void ShowPrompt(string actionName, bool requiresHold)
+        // 짧은 입력과 긴 입력을 함께 안내할 때는 단자에서 전달한 문구를 사용한다
+        internal void ShowPrompt(string actionName, string holdHint)
         {
-            Show(actionName, promptColor, requiresHold ? DisplayMode.Hold : DisplayMode.Press);
+            if (holdHint != null && hint.text != holdHint)
+                hint.text = holdHint;
+
+            Show(actionName, promptColor, holdHint != null ? DisplayMode.Hold : DisplayMode.Press);
         }
 
         internal void ShowBlocked(string reason, bool showPowerIcon)

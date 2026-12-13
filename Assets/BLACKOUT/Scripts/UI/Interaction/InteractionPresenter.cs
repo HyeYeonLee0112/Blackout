@@ -34,7 +34,7 @@ namespace Blackout.UI
                 return;
             }
 
-            view.ShowPrompt(info.ActionName, info.HoldDuration > 0f);
+            view.ShowPrompt(info.ActionName, info.Hint);
         }
 
         private void OnDisable()

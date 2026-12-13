@@ -1,16 +1,14 @@
 using Blackout.Environment;
-using Blackout.Players;
 using UnityEngine;
 using UnityEngine.AI;
 
 namespace Blackout.Interactions
 {
-    // 보안 소켓의 E키 입력으로 장비와 시설 사이에서 전력 한 칸을 주고받는다
+    // 시설 전력 변경에 맞춰 보안문의 동작과 통행 가능 여부를 갱신한다
     [DisallowMultipleComponent]
     [RequireComponent(typeof(FacilityPower))]
-    public sealed class SecurityGateSocket : MonoBehaviour, IInteractable
+    public sealed class SecurityGateSocket : MonoBehaviour
     {
-        [SerializeField] private Player player;
         [SerializeField] private BlackoutSecurityGatePreview gate;
         [SerializeField] private NavMeshObstacle passage;
         [SerializeField] private AudioSource motor;
@@ -42,25 +40,6 @@ namespace Blackout.Interactions
         {
             if (passage.enabled && gate.IsOpen)
                 passage.enabled = false;
-        }
-
-        // 같은 소켓에서 전원 상태에 따라 가능한 행동과 보유량 제한 사유를 반환한다
-        public InteractionInfo GetInteractionInfo()
-        {
-            EquipmentState equipment = player.Equipment;
-            if (_power.IsPowered)
-                return new InteractionInfo("전력 회수", blockedReason: _power.GetRecoveryBlockReason(equipment));
-
-            return new InteractionInfo("전력 주입", blockedReason: _power.GetSupplyBlockReason(equipment));
-        }
-
-        // 전력 한 칸을 옮기고 실패하면 false와 함께 실행을 막은 이유를 전달한다
-        public bool TryInteract(out string failureReason)
-        {
-            EquipmentState equipment = player.Equipment;
-            bool transferred = _power.IsPowered ? _power.TryRecover(equipment) : _power.TrySupply(equipment);
-            failureReason = transferred ? null : GetInteractionInfo().BlockedReason;
-            return transferred;
         }
 
         // 실제로 전력이 이동했을 때만 문과 연동 시설을 전환하고 개폐음을 재생한다

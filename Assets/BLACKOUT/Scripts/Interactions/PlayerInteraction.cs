@@ -3,13 +3,18 @@ using UnityEngine;
 
 namespace Blackout.Interactions
 {
+    // 조준한 대상과 입력을 연결하고 한 번 누른 키로 한 가지 행동만 실행한다
     [DisallowMultipleComponent]
     public sealed class PlayerInteraction : MonoBehaviour
     {
+        // 이 시간을 넘겨 회수를 시도하다가 일찍 놓은 입력은 주입으로 처리하지 않는다
+        private const double TapSeconds = 0.25;
+
         [SerializeField] private Camera viewCamera;
         [SerializeField, Min(0f)] private float interactionDistance = 2f;
 
         private readonly SurfaceQuery _surface = new SurfaceQuery();
+        private PowerSocket _tapSocket;
         private InteractionInfo _heldAction;
         private double _holdStartedAt;
         private bool _pressConsumed;
@@ -60,27 +65,44 @@ namespace Blackout.Interactions
             }
         }
 
-        // 대상이 바뀌거나 실행에 실패해도 같은 키 입력을 다음 행동에 재사용하지 않는다
+        // 누른 대상에서만 입력을 마무리하고 이미 소비한 키는 다시 누르기 전까지 무시한다
         internal void HandleInput(bool isPressed, bool isHeld, double currentTime)
         {
             if (isPressed && !_pressConsumed)
             {
                 _pressConsumed = isHeld;
-                BeginInteraction(currentTime, isHeld);
+                BeginInteraction(currentTime);
+                if (!isHeld)
+                    FinishPress(currentTime);
                 return;
             }
 
             if (!isHeld)
             {
-                _pressConsumed = false;
-                CancelHold();
+                if (_pressConsumed)
+                    FinishPress(currentTime);
                 return;
             }
 
             if (IsHolding)
+                UpdateHold(currentTime);
+        }
+
+        // 키를 놓은 프레임에 회수 시간이 끝났다면 회수를 우선하고 짧은 입력만 주입한다
+        private void FinishPress(double currentTime)
+        {
+            _pressConsumed = false;
+            double elapsed = currentTime - _holdStartedAt;
+            if (IsHolding && elapsed >= _heldAction.HoldDuration)
             {
                 UpdateHold(currentTime);
+                return;
             }
+
+            PowerSocket socket = _tapSocket;
+            CancelHold();
+            if (socket != null && elapsed <= TapSeconds)
+                socket.TrySupply();
         }
 
         // 입력이 차단된 동안 키를 놓을 수 있으므로 복귀 후에는 새 누름만 받는다
@@ -96,6 +118,9 @@ namespace Blackout.Interactions
             if (!IsTargetActive(CurrentTarget))
                 return default;
 
+            if (!IsHolding && CurrentTarget is PowerSocket socket)
+                return socket.GetPrompt();
+
             return CurrentTarget.GetInteractionInfo();
         }
 
@@ -105,10 +130,15 @@ namespace Blackout.Interactions
             CurrentTarget = null;
         }
 
-        private void BeginInteraction(double currentTime, bool isHeld)
+        // 누른 시점의 가능한 동작만 기억한다. 수색과 달리 잔여 전력 흡수는 즉시 실행한다
+        private void BeginInteraction(double currentTime)
         {
             if (CurrentTarget == null)
                 return;
+
+            _holdStartedAt = currentTime;
+            if (CurrentTarget is PowerSocket socket && socket.GetSupplyInfo().CanInteract)
+                _tapSocket = socket;
 
             InteractionInfo info = CurrentTarget.GetInteractionInfo();
             if (!info.CanInteract)
@@ -120,11 +150,7 @@ namespace Blackout.Interactions
                 return;
             }
 
-            if (!isHeld)
-                return;
-
             _heldAction = info;
-            _holdStartedAt = currentTime;
         }
 
         // 누르는 동안 같은 대상의 행동이 바뀌어도 새 행동을 대신 실행하지 않는다
@@ -165,8 +191,10 @@ namespace Blackout.Interactions
             return behaviour != null && behaviour.isActiveAndEnabled;
         }
 
+        // 시선 이탈이나 입력 중단 뒤에 키를 놓아도 주입과 회수가 발생하지 않게 한다
         private void CancelHold()
         {
+            _tapSocket = null;
             _heldAction = default;
             HoldProgress = 0f;
         }
