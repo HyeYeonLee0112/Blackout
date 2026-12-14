@@ -8,6 +8,7 @@ namespace Blackout.Enemies
     public sealed class EnemyView : MonoBehaviour
     {
         [SerializeField] private Renderer indicator;
+        [SerializeField] private Renderer[] distantBodies = System.Array.Empty<Renderer>();
         [SerializeField] private LineRenderer warning;
         [SerializeField] private Material idle;
         [SerializeField] private Material alert;
@@ -27,6 +28,14 @@ namespace Blackout.Enemies
             warning.widthMultiplier = 0.36f;
         }
 
+        // 피격 도중 거리가 바뀌어도 새로 보이는 몸체가 같은 색을 유지한다.
+        private void SetIndicatorMaterial(Material material)
+        {
+            indicator.sharedMaterial = material;
+            foreach (Renderer body in distantBodies)
+                body.sharedMaterial = material;
+        }
+
         internal void HideWarning() => warning.enabled = false;
 
         // 피격 표시가 끝나면 현재 행동의 색상으로 복귀한다
@@ -35,7 +44,7 @@ namespace Blackout.Enemies
             if (_flashUntil > 0f && Time.time >= _flashUntil)
             {
                 _flashUntil = 0f;
-                indicator.sharedMaterial = _current;
+                SetIndicatorMaterial(_current);
             }
         }
 
@@ -50,7 +59,7 @@ namespace Blackout.Enemies
             warning.enabled = phase == Enemy.Phase.Warning || phase == Enemy.Phase.DashWarning;
             _current = warning.enabled ? alert : idle;
             if (_flashUntil <= 0f)
-                indicator.sharedMaterial = _current;
+                SetIndicatorMaterial(_current);
         }
 
         // 회로가 다시 켜지더라도 고장 난 고정형의 경고등과 표시가 살아나지 않게 한다
@@ -96,7 +105,7 @@ namespace Blackout.Enemies
         // 행동 시간을 바꾸지 않고 피격 사실만 잠시 보여 준다
         internal void FlashHit()
         {
-            indicator.sharedMaterial = hit;
+            SetIndicatorMaterial(hit);
             _flashUntil = Time.time + 0.16f;
         }
     }
