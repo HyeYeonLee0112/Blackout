@@ -101,12 +101,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Enemies.Enemy
   view: {fileID: 3652243663715936882}
   reward: {fileID: 7299587843268425201}
-  health: 30
-  damage: 10
-  sight: 16
-  reach: 16
-  warningSeconds: 1
-  recoverySeconds: 1.4
+  balance: {fileID: 11400000, guid: 2e685103c493404aa67e6b13445f7c53, type: 2}
 --- !u!1 &7411377275733251549
 GameObject:
   m_ObjectHideFlags: 0
