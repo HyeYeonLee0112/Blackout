@@ -125,8 +125,17 @@ namespace Blackout.Core
 
             Remaining = 0;
             Goal = GetGoal();
-            if (gameManager.IsPlaying)
-                Checkpoint.TrySave(GetStage(), _enteredCorridor);
+            if (!gameManager.IsPlaying)
+                return;
+
+            // 창 이탈로 멈춘 상태에서 송전 완료 프리셋을 적용하면 전력 변경 알림은 이미 끝났다
+            if (Goal == StationGoal.Restored)
+            {
+                CompleteTransmission();
+                return;
+            }
+
+            Checkpoint.TrySave(GetStage(), _enteredCorridor);
         }
 
         // 위치만으로 진행을 건너뛰지 않도록 실제 구역 해금 조건을 따른다
