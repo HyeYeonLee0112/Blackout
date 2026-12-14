@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Blackout.UI
 {
-    // Tab으로 보유량을 펼치고 수색 완료 시 이번 획득량만 잠시 표시한다
+    // 수색 알림과 보관함의 선택, 조합, 사용 요청을 연결한다
     [DisallowMultipleComponent]
     public sealed class InventoryPresenter : MonoBehaviour
     {
@@ -13,27 +13,36 @@ namespace Blackout.UI
 
         [SerializeField] private Player player;
         [SerializeField] private GameObject panel;
-        [SerializeField] private TMP_Text[] counts;
+        [SerializeField] private CraftingView crafting;
         [SerializeField] private CanvasGroup notice;
         [SerializeField] private TMP_Text rewards;
 
         private float _hideAt;
+        private int _selected;
 
-        // 수색 알림을 받기 전에 빈 보관함을 포함한 현재 수량을 표시한다
+        private Recipe SelectedRecipe => Recipe.For(crafting.ItemAt(_selected));
+
+        // 닫힌 동안에는 수색 알림만 표시하고 열 때 최신 수량을 읽는다
         private void OnEnable()
         {
             if (player == null)
                 return;
 
             player.Inventory.Collected += ShowLoot;
-            RefreshCounts();
+            player.Inventory.Changed += RefreshInventory;
+            panel.SetActive(false);
         }
 
         // 재시작이나 HUD 비활성화 후에 이전 이벤트가 중복 호출되지 않도록 한다
         private void OnDisable()
         {
             if (player != null)
+            {
                 player.Inventory.Collected -= ShowLoot;
+                player.Inventory.Changed -= RefreshInventory;
+                if (player.IsInventoryOpen)
+                    player.CloseInventory();
+            }
 
             _hideAt = 0f;
             notice.gameObject.SetActive(false);
@@ -48,8 +57,26 @@ namespace Blackout.UI
 
             bool show = player.IsInventoryOpen && !player.IsDead;
             if (panel.activeSelf != show)
+            {
                 panel.SetActive(show);
+                if (show)
+                {
+                    notice.gameObject.SetActive(false);
+                    Select(_selected);
+                }
+            }
+            else if (show && Application.isFocused)
+            {
+                InventoryCommand command = crafting.ReadInput(_selected, out int index);
+                HandleCommand(command, index);
+            }
 
+            UpdateNotice();
+        }
+
+        // 일시정지 동안은 게임 시간과 함께 수색 알림도 멈춘다
+        private void UpdateNotice()
+        {
             if (!notice.gameObject.activeSelf)
                 return;
 
@@ -59,21 +86,94 @@ namespace Blackout.UI
                 notice.gameObject.SetActive(false);
         }
 
-        // Inspector에서 금속, 보강, 탄약 부품, 배선, 공구 순서로 연결한다
-        private void RefreshCounts()
+        // 선택만으로는 재료가 차감되지 않는다
+        private void Select(int index)
         {
-            MaterialBundle stock = player.Inventory.Stock;
-            counts[0].text = stock.Metal.ToString();
-            counts[1].text = stock.Fabric.ToString();
-            counts[2].text = stock.AmmoParts.ToString();
-            counts[3].text = stock.Wire.ToString();
-            counts[4].text = stock.Tool.ToString();
+            _selected = index;
+            string reason = SelectedRecipe.GetCraftBlock(player);
+            RefreshPanel(reason == null);
+            crafting.Notify(reason ?? "제작 가능", reason == null);
         }
 
-        // loot에 포함된 양수 항목만 표시하고 열려 있는 보관함도 즉시 갱신한다
+        // 화면을 닫은 뒤 들어온 요청을 차단하고 성공과 실패를 구분한다
+        private void HandleCommand(InventoryCommand command, int index)
+        {
+            if (!player.IsInventoryOpen || command == InventoryCommand.None)
+                return;
+            if (command == InventoryCommand.Close)
+            {
+                player.CloseInventory();
+                panel.SetActive(false);
+                return;
+            }
+            if (command == InventoryCommand.Select)
+            {
+                Select(index);
+                return;
+            }
+
+            ApplyAction(command);
+        }
+
+        // 제작과 사용은 같은 플레이어 진입점을 통해 상태를 검증한다
+        private void ApplyAction(InventoryCommand command)
+        {
+            Recipe recipe = SelectedRecipe;
+            if (command == InventoryCommand.Craft)
+            {
+                bool success = player.TryCraft(recipe, out string reason);
+                string result = recipe.Item == Supply.Ammo ? $"{recipe.Amount}발 지급 완료" : "제작 완료";
+                crafting.Notify(success ? $"{recipe.Name}  ·  {result}" : reason, success);
+            }
+            else if (command == InventoryCommand.Use)
+            {
+                bool success = player.TryUse(recipe, out string reason);
+                crafting.Notify(success ? $"{recipe.Name}  ·  사용 완료" : reason, success);
+            }
+        }
+
+        // 수량 변경 알림은 버튼과 숫자만 갱신하고 직전 작업의 결과 문구는 유지한다
+        private void RefreshInventory()
+        {
+            if (panel.activeSelf)
+                RefreshPanel(SelectedRecipe.GetCraftBlock(player) == null);
+        }
+
+        private void RefreshPanel(bool canCraft)
+        {
+            Recipe recipe = SelectedRecipe;
+            crafting.ShowMaterials(player.Inventory.Stock, recipe.Cost);
+            for (int i = 0; i < crafting.TabCount; i++)
+            {
+                string quantity = GetQuantity(crafting.ItemAt(i));
+                crafting.ShowTab(i, i == _selected, quantity);
+            }
+
+            bool showUse = recipe.Item == Supply.RepairKit;
+            bool canUse = showUse && recipe.GetUseBlock(player) == null;
+            string label = showUse ? "C    제작" : $"C    {recipe.Amount}발 제작";
+            crafting.ShowProduct(recipe.Name, GetEffect(recipe));
+            crafting.ShowActions(label, canCraft, showUse, canUse);
+        }
+
+        // 일반탄은 장비에 바로 들어가므로 장비의 잔량을 표시한다
+        private string GetQuantity(Supply item) => item switch
+        {
+            Supply.RepairKit => $"보유  {player.Inventory.RepairKits}개",
+            Supply.Ammo => $"보유  {player.Equipment.Ammo} / {EquipmentState.MaxAmmo}발",
+            _ => throw new System.ArgumentOutOfRangeException(nameof(item))
+        };
+
+        private string GetEffect(Recipe recipe) => recipe.Item switch
+        {
+            Supply.RepairKit => $"내구도  <color=#78DDE6>+{recipe.Amount}</color>    <size=85%>현재 {player.Durability} / {player.MaxDurability}</size>",
+            Supply.Ammo => $"<color=#78DDE6>+{recipe.Amount}발</color>   제작 즉시 지급",
+            _ => throw new System.ArgumentOutOfRangeException(nameof(recipe))
+        };
+
+        // 수색 알림에는 이번에 얻은 재료만 표시한다
         private void ShowLoot(MaterialBundle loot)
         {
-            RefreshCounts();
             string text = "";
             if (loot.Metal > 0) text += $"금속 부품  +{loot.Metal}\n";
             if (loot.Fabric > 0) text += $"보강 소재  +{loot.Fabric}\n";
