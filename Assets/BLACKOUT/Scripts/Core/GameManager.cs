@@ -20,6 +20,8 @@ namespace Blackout.Core
 
         private bool _canResumeWithClick;
         private int _resumeFrame = -1;
+        private GameSettings _settings;
+        private float _originalVolume;
 
 #if UNITY_EDITOR
         public TestPreset TestPreset => testPreset;
@@ -27,6 +29,7 @@ namespace Blackout.Core
 #endif
 
         public GameState CurrentState { get; private set; } = GameState.Starting;
+        public GameSettings Settings => _settings ??= GameSettings.Load();
         public bool IsPlaying => CurrentState == GameState.Playing;
         internal StationCheckpoint Checkpoint { get; set; }
         public bool CanRestart => CurrentState == GameState.Paused
@@ -35,6 +38,13 @@ namespace Blackout.Core
             && Application.isFocused && GameCursor.IsLocked;
 
         public event Action<GameState> StateChanged;
+
+        // 플레이어가 첫 입력을 읽기 전에 저장값을 적용한다
+        private void Awake()
+        {
+            _originalVolume = AudioListener.volume;
+            AudioListener.volume = Settings.Volume;
+        }
 
         // 다른 창에서 시작하면 화면을 클릭할 때까지 기다린다
         private void Start()
@@ -58,6 +68,13 @@ namespace Blackout.Core
         {
             if (!Application.isFocused || CurrentState == GameState.Restarting)
                 return;
+
+            if (CurrentState == GameState.Settings)
+            {
+                if (Input.GetKeyDown(KeyCode.Escape))
+                    CancelSettings();
+                return;
+            }
 
             if (CurrentState == GameState.Inventory)
             {
@@ -116,12 +133,41 @@ namespace Blackout.Core
         // 정지 또는 재시작 중에 씬을 떠날 때 전역 시간과 오디오 설정을 복구한다
         private void OnDestroy()
         {
+            AudioListener.volume = _originalVolume;
             if (!IsPlaying && CurrentState != GameState.Starting)
             {
                 Time.timeScale = 1f;
                 AudioListener.pause = false;
             }
             GameCursor.SetLocked(false);
+        }
+
+        // 창 전환으로 일시정지한 경우에도 설정을 조작하는 클릭은 게임 재개에 쓰지 않는다
+        public void OpenSettings()
+        {
+            if (CurrentState != GameState.Paused)
+                return;
+
+            _canResumeWithClick = false;
+            ChangeState(GameState.Settings);
+        }
+
+        // 적용 요청이 한 번 처리되면 일시정지로 돌아가 후속 입력을 무시한다
+        public void ApplySettings(float sensitivity, float volume)
+        {
+            if (CurrentState != GameState.Settings)
+                return;
+
+            _settings = new GameSettings(sensitivity, volume);
+            Settings.Save();
+            AudioListener.volume = Settings.Volume;
+            ChangeState(GameState.Paused);
+        }
+
+        public void CancelSettings()
+        {
+            if (CurrentState == GameState.Settings)
+                ChangeState(GameState.Paused);
         }
 
         // 플레이 중일 때만 수동으로 일시정지한다

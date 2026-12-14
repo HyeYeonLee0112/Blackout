@@ -9,6 +9,7 @@ namespace Blackout.Core
         Failed,
         Cleared,
         Restarting,
-        Inventory
+        Inventory,
+        Settings
     }
 }

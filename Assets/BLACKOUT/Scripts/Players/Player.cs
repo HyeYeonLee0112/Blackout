@@ -143,7 +143,10 @@ namespace Blackout.Players
                 Vector2 mouseDelta = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
                 if (_look.isActiveAndEnabled)
                 {
-                    _look.RotateView(mouseDelta);
+                    float sensitivity = gameManager != null
+                        ? gameManager.Settings.Sensitivity
+                        : GameSettings.DefaultSensitivity;
+                    _look.RotateView(mouseDelta * sensitivity);
                 }
 
                 moveInput = ReadMoveInput();
