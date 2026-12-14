@@ -28,6 +28,7 @@ namespace Blackout.Core
 
         public GameState CurrentState { get; private set; } = GameState.Starting;
         public bool IsPlaying => CurrentState == GameState.Playing;
+        internal StationCheckpoint Checkpoint { get; set; }
         public bool CanRestart => CurrentState == GameState.Paused
             || CurrentState == GameState.Failed || CurrentState == GameState.Cleared;
         public bool CanReadPlayerInput => IsPlaying && Time.frameCount != _resumeFrame
@@ -164,7 +165,7 @@ namespace Blackout.Core
             ChangeState(GameState.Cleared);
         }
 
-        // 현재 씬을 새로 불러와 플레이어와 시설을 처음 상태로 되돌린다
+        // 실패 후에는 마지막 안전 지점에서, 일시정지와 클리어 후에는 처음부터 시작한다
         // 로드를 시작하지 못하면 기존 상태를 유지해 재개 또는 재시작을 다시 요청할 수 있다
         public void Restart()
         {
@@ -197,6 +198,7 @@ namespace Blackout.Core
             }
 
             // 새 씬의 Start가 진행을 맡을 때까지 중복 로드와 재개 요청을 막는다
+            Checkpoint?.PrepareRestart(CurrentState == GameState.Failed);
             _canResumeWithClick = false;
             ChangeState(GameState.Restarting);
         }

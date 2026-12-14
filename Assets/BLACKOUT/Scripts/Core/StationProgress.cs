@@ -22,6 +22,7 @@ namespace Blackout.Core
     public sealed class StationProgress : MonoBehaviour
     {
         [SerializeField] private Player player;
+        [SerializeField] private GameManager gameManager;
         [SerializeField] private SecurityGateSocket gate;
         [SerializeField] private Transform corridorEntry;
         [SerializeField] private Transform checkpointEntry;
@@ -42,6 +43,13 @@ namespace Blackout.Core
             _console = GetComponent<FacilityPower>();
         }
 
+        // 실행 순서 50에서 적 생성과 QA 시작 위치 적용이 끝난 뒤 저장값을 우선한다
+        private void Start()
+        {
+            gameManager.Checkpoint = new StationCheckpoint(player, gate);
+            gameManager.Checkpoint.TryRestore(out _enteredCorridor);
+        }
+
         // 게이트 통과와 이동 판정이 끝난 후 현재 위치와 다음 행동을 갱신한다
         private void LateUpdate()
         {
@@ -51,6 +59,24 @@ namespace Blackout.Core
 
             Remaining = 0;
             Goal = GetGoal();
+            if (gameManager.IsPlaying)
+                gameManager.Checkpoint.TrySave(GetStage(), _enteredCorridor);
+        }
+
+        // 위치만으로 진행을 건너뛰지 않도록 실제 구역 해금 조건을 따른다
+        private StationCheckpoint.Stage GetStage()
+        {
+            if (gate.HasPassed)
+            {
+                return PatrolRoute.CountRemaining(liftRoutes) == 0
+                    ? StationCheckpoint.Stage.LiftClear
+                    : StationCheckpoint.Stage.GatePassed;
+            }
+
+            if (_enteredCorridor && gate.Remaining == 0)
+                return StationCheckpoint.Stage.CorridorClear;
+
+            return StationCheckpoint.Stage.None;
         }
 
         // 송전 시점에 남은 조건을 다시 검사한다. null이면 전력 주입을 시도할 수 있다

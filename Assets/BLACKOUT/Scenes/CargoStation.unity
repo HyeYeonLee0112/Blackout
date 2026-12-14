@@ -93566,6 +93566,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Core.StationProgress
   player: {fileID: 142483689}
+  gameManager: {fileID: 1755391130}
   gate: {fileID: 801097746}
   corridorEntry: {fileID: 1949541398}
   checkpointEntry: {fileID: 2063362048}
