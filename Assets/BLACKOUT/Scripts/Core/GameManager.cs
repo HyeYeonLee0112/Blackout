@@ -90,6 +90,12 @@ namespace Blackout.Core
                 return;
             }
 
+            if (Input.GetKeyDown(KeyCode.Q) && CurrentState == GameState.Cleared)
+            {
+                QuitAfterEnding();
+                return;
+            }
+
             if (!Input.GetMouseButtonDown(0))
                 return;
 
@@ -189,6 +195,21 @@ namespace Blackout.Core
 
             _canResumeWithClick = false;
             ChangeState(GameState.Paused);
+        }
+
+        // 에디터에서는 프로젝트를 열어 둔 채 플레이 모드만 끝낸다
+        public void QuitAfterEnding()
+        {
+            if (CurrentState != GameState.Cleared)
+                return;
+
+            // 종료 요청 뒤에는 재시작과 추가 종료 요청을 받지 않는다
+            ChangeState(GameState.Quitting);
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         // 게임 창이 활성화된 상태에서만 재개하고 재개 입력은 플레이어에게 넘기지 않는다

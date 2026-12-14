@@ -10,6 +10,7 @@ namespace Blackout.Core
         Cleared,
         Restarting,
         Inventory,
-        Settings
+        Settings,
+        Quitting
     }
 }
