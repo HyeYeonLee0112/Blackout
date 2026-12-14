@@ -21,7 +21,7 @@ namespace Blackout.Enemies
         internal const float Radius = 7f;
 
         [SerializeField] private GuardianRig rig;
-        [SerializeField, Min(2)] private int maxHealth = 120;
+        [SerializeField, Min(4)] private int maxHealth = 120;
         [SerializeField, Min(1)] private int pulseDamage = 16;
         [SerializeField, Min(1)] private int impactDamage = 24;
         [SerializeField, Min(0.1f)] private float speed = 1.8f;
@@ -220,13 +220,28 @@ namespace Blackout.Enemies
                     rig.Flash(false);
                     return false;
                 }
-                Health = Mathf.Max(0, Health - amount);
-                if (Health == 0)
-                    Enter(Phase.Collapse, 1.5f);
+                DamageCore(amount);
             }
 
             rig.Flash(true);
             return true;
+        }
+
+        // 첫 구간의 초과 피해를 버리고 덮개를 닫는다. 중간에 전력을 뽑아도 구간은 건너뛰지 않는다
+        private void DamageCore(int amount)
+        {
+            int threshold = maxHealth / 4;
+            if (Health > threshold)
+            {
+                Health = Mathf.Max(threshold, Health - amount);
+                if (Health == threshold)
+                    Enter(Phase.Closing, 0.5f);
+                return;
+            }
+
+            Health = Mathf.Max(0, Health - amount);
+            if (Health == 0)
+                Enter(Phase.Collapse, 1.5f);
         }
 
         private void Enter(Phase state, float duration)
