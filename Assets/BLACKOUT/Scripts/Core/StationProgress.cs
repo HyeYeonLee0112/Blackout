@@ -24,6 +24,13 @@ namespace Blackout.Core
         [SerializeField] private Player player;
         [SerializeField] private GameManager gameManager;
         [SerializeField] private SecurityGateSocket gate;
+#if UNITY_EDITOR
+        [Header("QA 환경 초기화")]
+        [SerializeField] private FacilityPower leftCircuit;
+        [SerializeField] private FacilityPower rightCircuit;
+        [SerializeField] private FacilityPower coolingCircuit;
+        [SerializeField] private Blackout.Environment.BlackoutControlTowerPreview tower;
+#endif
         [SerializeField] private Transform corridorEntry;
         [SerializeField] private Transform checkpointEntry;
         [SerializeField] private Transform towerEntry;
@@ -43,12 +50,50 @@ namespace Blackout.Core
             _console = GetComponent<FacilityPower>();
         }
 
+        // 에디터에서 플레이 중 코드를 다시 불러오면 일반 C# 객체의 연결이 사라질 수 있다
+        private StationCheckpoint Checkpoint => gameManager.Checkpoint ??= new StationCheckpoint(player, gate);
+
         // 실행 순서 50에서 적 생성과 QA 시작 위치 적용이 끝난 뒤 저장값을 우선한다
         private void Start()
         {
-            gameManager.Checkpoint = new StationCheckpoint(player, gate);
-            gameManager.Checkpoint.TryRestore(out _enteredCorridor);
+            if (Checkpoint.TryRestore(out _enteredCorridor))
+            {
+#if UNITY_EDITOR
+                RefreshTower();
+#endif
+                return;
+            }
+
+#if UNITY_EDITOR
+            if (gameManager.TestPreset != null)
+                ApplyEnvironment(gameManager.TestPreset);
+#endif
         }
+
+#if UNITY_EDITOR
+        // 프리셋은 새 게임에만 적용한다. 실제 전력 저장소에서 읽은 상태로 통행과 시설 표시를 맞춘다
+        private void ApplyEnvironment(Blackout.Debugging.TestPreset preset)
+        {
+            FacilityPower gatePower = gate.GetComponent<FacilityPower>();
+            gatePower.Restore(preset.IsGatePowered ? gatePower.Capacity : 0);
+            gate.Restore(false);
+            leftCircuit.Restore(preset.IsLeftPowered ? leftCircuit.Capacity : 0);
+            rightCircuit.Restore(preset.IsRightPowered ? rightCircuit.Capacity : 0);
+            coolingCircuit.Restore(preset.IsCooling ? coolingCircuit.Capacity : 0);
+            _console.Restore(preset.IsRestored ? _console.Capacity : 0);
+
+            RefreshTower();
+            Debug.Log($"[QA] {preset.name} | 보안문 전력 {gate.IsPowered} · 통행 {gate.CanPass} | "
+                + $"관제탑 좌 {leftCircuit.IsPowered} · 우 {rightCircuit.IsPowered} | "
+                + $"냉각 {coolingCircuit.Amount}/{coolingCircuit.Capacity} | 송전 {_console.IsPowered}", this);
+        }
+
+        // 재시도 때도 프리셋의 초기값이 아닌 실제 시설의 현재 전력량을 읽는다
+        private void RefreshTower()
+        {
+            tower.SetState(leftCircuit.IsPowered, rightCircuit.IsPowered, coolingCircuit.IsPowered, _console.IsPowered);
+        }
+#endif
 
         // 게이트 통과와 이동 판정이 끝난 후 현재 위치와 다음 행동을 갱신한다
         private void LateUpdate()
@@ -60,7 +105,7 @@ namespace Blackout.Core
             Remaining = 0;
             Goal = GetGoal();
             if (gameManager.IsPlaying)
-                gameManager.Checkpoint.TrySave(GetStage(), _enteredCorridor);
+                Checkpoint.TrySave(GetStage(), _enteredCorridor);
         }
 
         // 위치만으로 진행을 건너뛰지 않도록 실제 구역 해금 조건을 따른다

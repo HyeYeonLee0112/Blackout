@@ -93568,6 +93568,10 @@ MonoBehaviour:
   player: {fileID: 142483689}
   gameManager: {fileID: 1755391130}
   gate: {fileID: 801097746}
+  leftCircuit: {fileID: 1537901734}
+  rightCircuit: {fileID: 1547160430}
+  coolingCircuit: {fileID: 736244037}
+  tower: {fileID: 1849773006}
   corridorEntry: {fileID: 1949541398}
   checkpointEntry: {fileID: 2063362048}
   towerEntry: {fileID: 551667744}

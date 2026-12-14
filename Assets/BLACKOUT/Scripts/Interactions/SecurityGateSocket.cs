@@ -32,6 +32,9 @@ namespace Blackout.Interactions
             motor.Stop();
         }
         internal bool IsPowered => _power.IsPowered;
+#if UNITY_EDITOR
+        internal bool CanPass => gate.IsOpen && !passage.enabled;
+#endif
         internal int Remaining => PatrolRoute.CountRemaining(requiredRoutes);
 
         // 소켓과 같은 오브젝트에 있는 전력 저장소를 한 번만 찾는다
