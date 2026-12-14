@@ -66,6 +66,7 @@ namespace Blackout.Core
             if (_useFile && player.Game != null && player.Game.CurrentState == GameState.MainMenu)
             {
                 Snapshot saved = CheckpointStore.Load();
+                RestoreLegacyDoorLayout(saved);
                 if (MatchesScene(saved))
                     _resume = saved;
             }
@@ -181,14 +182,27 @@ namespace Blackout.Core
                 && saved.Upper?.Length == _lifts.Length;
         }
 
+        // 첫 펄스 문이 없던 기록은 나머지 배치가 모두 같을 때만 닫힌 문 한 개를 추가해 읽는다
+        private void RestoreLegacyDoorLayout(Snapshot saved)
+        {
+            if (_doors.Length != 1 || saved?.Open?.Length != 0)
+                return;
+            if (saved.Layout != GetLayout(includeDoors: false))
+                return;
+
+            saved.Open = new bool[1];
+            saved.Layout = _layout;
+        }
+
         // 배열 길이가 같아도 대상 순서가 바뀌면 이전 전력이나 보상을 다른 곳에 넣지 않는다
-        private string GetLayout()
+        private string GetLayout(bool includeDoors = true)
         {
             var names = new System.Text.StringBuilder();
             AppendPaths(_enemies);
             AppendPaths(_facilities);
             AppendPaths(_containers);
-            AppendPaths(_doors);
+            if (includeDoors)
+                AppendPaths(_doors);
             AppendPaths(_lifts);
             return Hash128.Compute(names.ToString()).ToString();
 
