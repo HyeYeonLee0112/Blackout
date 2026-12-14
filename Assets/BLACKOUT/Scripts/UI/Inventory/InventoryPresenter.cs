@@ -172,19 +172,32 @@ namespace Blackout.UI
         };
 
         // 수색 알림에는 이번에 얻은 재료만 표시한다
-        private void ShowLoot(MaterialBundle loot)
+        private void ShowLoot(SearchReward reward)
         {
-            string text = "";
-            if (loot.Metal > 0) text += $"금속 부품  +{loot.Metal}\n";
-            if (loot.Fabric > 0) text += $"보강 소재  +{loot.Fabric}\n";
-            if (loot.AmmoParts > 0) text += $"탄약 부품  +{loot.AmmoParts}\n";
-            if (loot.Wire > 0) text += $"배선  +{loot.Wire}\n";
-            if (loot.Tool > 0) text += "범용 공구  +1\n";
+            MaterialBundle loot = reward.BaseLoot;
+            MaterialBundle bonus = reward.Bonus;
+            string text = LootLine("금속 부품", loot.Metal, bonus.Metal)
+                + LootLine("보강 소재", loot.Fabric, bonus.Fabric)
+                + LootLine("탄약 부품", loot.AmmoParts, bonus.AmmoParts)
+                + LootLine("배선", loot.Wire, bonus.Wire)
+                + LootLine("범용 공구", loot.Tool, 0);
+
+            if (reward.IsLit && !reward.HasBonus)
+                text += $"<color=#78DDE6>작업등 수색  {reward.Progress}/{SearchReward.MaterialsPerBonus}</color>";
 
             rewards.text = text.TrimEnd();
             _hideAt = Time.time + DisplaySeconds;
             notice.alpha = 1f;
             notice.gameObject.SetActive(true);
+        }
+
+        private static string LootLine(string name, int count, int bonus)
+        {
+            if (count == 0)
+                return "";
+
+            string extra = bonus > 0 ? $"  <color=#78DDE6>작업등 +{bonus}</color>" : "";
+            return $"{name}  +{count}{extra}\n";
         }
     }
 }

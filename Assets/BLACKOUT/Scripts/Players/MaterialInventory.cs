@@ -21,6 +21,12 @@ namespace Blackout.Players
             Tool = tool;
         }
 
+        internal MaterialBundle Add(MaterialBundle other)
+        {
+            return new MaterialBundle(Metal + other.Metal, Fabric + other.Fabric,
+                AmmoParts + other.AmmoParts, Wire + other.Wire, Tool + other.Tool);
+        }
+
         // 공구는 부족할 때 별도로 안내하기 위해 조합법에서 검사한다
         internal bool HasMaterials(MaterialBundle cost)
         {
@@ -44,14 +50,17 @@ namespace Blackout.Players
 
         public int RepairKits { get; private set; }
         public MaterialBundle Stock { get; private set; }
-        public event Action<MaterialBundle> Collected;
+        public int WorklightProgress { get; private set; }
+        public event Action<SearchReward> Collected;
         public event Action Changed;
 
         // 수색 알림을 보내지 않고 저장한 수량으로 교체한다
-        internal void Restore(MaterialBundle materials, int kits)
+        internal void Restore(MaterialBundle materials, int kits, int worklightProgress)
         {
             Stock = materials;
             RepairKits = kits;
+            WorklightProgress = worklightProgress >= 0 && worklightProgress < SearchReward.MaterialsPerBonus
+                ? worklightProgress : 0;
             Changed?.Invoke();
         }
 
@@ -112,12 +121,13 @@ namespace Blackout.Players
         }
 
         // 수색 보상을 한 번에 합산하고 이번에 추가한 수량을 전달한다
-        internal void Collect(MaterialBundle loot)
+        internal void Collect(MaterialBundle loot, bool isLit)
         {
-            Stock = new MaterialBundle(Stock.Metal + loot.Metal, Stock.Fabric + loot.Fabric,
-                Stock.AmmoParts + loot.AmmoParts, Stock.Wire + loot.Wire, Stock.Tool + loot.Tool);
+            SearchReward reward = new SearchReward(loot, isLit, WorklightProgress);
+            WorklightProgress = reward.Progress;
+            Stock = Stock.Add(loot).Add(reward.Bonus);
             Changed?.Invoke();
-            Collected?.Invoke(loot);
+            Collected?.Invoke(reward);
         }
     }
 }

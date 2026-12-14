@@ -61,6 +61,7 @@ namespace Blackout.Players
             public int Damage, Ammo, Power, Kits;
             public WeaponMode Mode;
             public int Metal, Fabric, AmmoParts, Wire, Tool;
+            public int WorklightProgress;
             internal MaterialBundle Materials => new MaterialBundle(Metal, Fabric, AmmoParts, Wire, Tool);
 
             internal Snapshot(Player player)
@@ -79,6 +80,7 @@ namespace Blackout.Players
                 Wire = stock.Wire;
                 Tool = stock.Tool;
                 Kits = player.Inventory.RepairKits;
+                WorklightProgress = player.Inventory.WorklightProgress;
             }
         }
 
@@ -222,7 +224,7 @@ namespace Blackout.Players
             _movement.SetStartPose(saved.Position, saved.Yaw);
             _look.SetPitch(saved.Pitch);
             _damageTaken = saved.Damage;
-            Inventory.Restore(saved.Materials, saved.Kits);
+            Inventory.Restore(saved.Materials, saved.Kits, saved.WorklightProgress);
             Equipment.Restore(saved.Ammo, saved.Power, saved.Mode);
             DurabilityChanged?.Invoke(0);
         }

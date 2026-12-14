@@ -27,6 +27,9 @@ namespace Blackout.Dialogue
         }
 
         [SerializeField] private Cue[] cues;
+        [SerializeField] private DialogueLine worklightTip;
+
+        public DialogueLine WorklightTip => worklightTip;
 
         public Cue Find(StationArea area, StationGoal goal)
         {

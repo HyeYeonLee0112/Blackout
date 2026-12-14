@@ -13,6 +13,8 @@ namespace Blackout.Interactions
         private static readonly int Emission = Shader.PropertyToID("_EmissionColor");
         private MaterialPropertyBlock _properties;
 
+        internal bool IsLit => isActiveAndEnabled && power.IsPowered;
+
         // 시설이 다시 켜져도 현재 보관량을 적용하고 이후 전력 이동을 구독한다
         private void OnEnable()
         {

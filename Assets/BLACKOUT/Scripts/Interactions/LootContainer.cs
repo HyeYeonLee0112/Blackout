@@ -10,6 +10,7 @@ namespace Blackout.Interactions
         private enum CargoType { Maintenance, Security, SmallSupply }
 
         [SerializeField] private Player player;
+        [SerializeField] private WorklightCircuit worklight;
         [SerializeField] private CargoType cargoType;
         [SerializeField] private TextMesh label;
         [SerializeField] private GameObject supplyMarker;
@@ -17,6 +18,7 @@ namespace Blackout.Interactions
 
         private bool _searched;
 
+        internal bool IsLit => worklight != null && worklight.IsLit;
         internal bool Searched => _searched;
         internal bool IsSmallSupply => cargoType == CargoType.SmallSupply;
 
@@ -47,7 +49,8 @@ namespace Blackout.Interactions
                 CargoType.Security => "보안 물자 수색",
                 _ => "정비 자재 수색"
             };
-            return new InteractionInfo(action, searchSeconds);
+            string hint = IsLit ? "길게 누르기 · 점등 수색 최대 +20%" : null;
+            return new InteractionInfo(action, searchSeconds, hint: hint);
         }
 
         // 누르기가 끝난 뒤에만 호출한다. 중복 요청이면 실패 사유를 전달하고 false를 반환한다
@@ -60,7 +63,7 @@ namespace Blackout.Interactions
             // 획득 알림에서 같은 상자를 다시 요청해도 한 번만 지급한다
             MarkSearched();
             MaterialInventory inventory = player.Inventory;
-            inventory.Collect(RollLoot(inventory.Stock.Tool == 0));
+            inventory.Collect(RollLoot(inventory.Stock.Tool == 0), IsLit);
             return true;
         }
 

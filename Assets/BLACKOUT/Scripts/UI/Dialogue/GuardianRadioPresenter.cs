@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using Blackout.Core;
 using Blackout.Dialogue;
+using Blackout.Interactions;
 using UnityEngine;
 
 namespace Blackout.UI
 {
-    // 목표가 바뀔 때만 자동 송신한다. 전투 입력과 게임 시간은 그대로 유지한다.
+    // 구역 목표와 첫 작업등 안내를 자동 송신한다. 전투 입력과 게임 시간은 그대로 유지한다.
     public sealed class GuardianRadioPresenter : MonoBehaviour
     {
         private enum Cue { Engage, Cool, Core, Reset }
@@ -17,6 +18,11 @@ namespace Blackout.UI
         [SerializeField, Min(1f)] private float duration = 5f;
 
         [SerializeField] private StationRadioGuide guide;
+        [SerializeField] private PlayerInteraction interaction;
+        [SerializeField] private PowerSocket[] worklightSockets = System.Array.Empty<PowerSocket>();
+
+        private bool _worklightQueued;
+        private bool _worklightHeard;
 
         private readonly HashSet<StationRadioGuide.Cue> _heard = new();
         private StationRadioGuide.Cue _pending;
@@ -42,6 +48,7 @@ namespace Blackout.UI
             }
 
             UpdateGuidance();
+            UpdateWorklightTip();
 
             SetVisible(_remaining > 0f);
             if (_remaining <= 0f)
@@ -83,6 +90,24 @@ namespace Blackout.UI
             Play(_pending.Line, _pending.Duration);
             _heard.Add(_pending);
             _pending = null;
+        }
+
+        // 첫 조준은 기억하되 진행 중인 임무 무전이 끝난 후에만 안내한다.
+        private void UpdateWorklightTip()
+        {
+            if (_worklightHeard || interaction == null)
+                return;
+
+            if (!_worklightQueued && interaction.CurrentTarget is PowerSocket socket)
+                _worklightQueued = System.Array.IndexOf(worklightSockets, socket) >= 0;
+
+            if (!_worklightQueued || _pending != null)
+                return;
+            if (_remaining > 0f)
+                return;
+
+            _worklightHeard = true;
+            Play(guide.WorklightTip, duration);
         }
 
         private void AnnounceGuardian(StationGoal goal)

@@ -60973,6 +60973,12 @@ MonoBehaviour:
   radioPrefab: {fileID: 5644360402300985960, guid: 3539d82c313aa444c91281f2a3ddd6d4, type: 3}
   duration: 5
   guide: {fileID: 11400000, guid: 54849f14306f43fd9cba20ef91b448be, type: 2}
+  interaction: {fileID: 142483694}
+  worklightSockets:
+  - {fileID: 6730115074925369354}
+  - {fileID: 885935923}
+  - {fileID: 1537901735}
+  - {fileID: 1547160431}
 --- !u!114 &1755391134
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -92653,6 +92659,7 @@ MonoBehaviour:
   cargoType: 0
   label: {fileID: 296353002}
   searchSeconds: 1.5
+  worklight: {fileID: 1442311554}
 --- !u!1 &1168185055
 GameObject:
   m_ObjectHideFlags: 0
@@ -92806,6 +92813,7 @@ MonoBehaviour:
   cargoType: 0
   label: {fileID: 1275920033}
   searchSeconds: 1.5
+  worklight: {fileID: 1442311554}
 --- !u!1 &1314661406
 GameObject:
   m_ObjectHideFlags: 0
@@ -93049,6 +93057,7 @@ MonoBehaviour:
   cargoType: 0
   label: {fileID: 516581631}
   searchSeconds: 1.5
+  worklight: {fileID: 1442311554}
 --- !u!1 &1500568406
 GameObject:
   m_ObjectHideFlags: 0
@@ -93193,6 +93202,7 @@ MonoBehaviour:
   cargoType: 0
   label: {fileID: 1476729791}
   searchSeconds: 1.5
+  worklight: {fileID: 1442311554}
 --- !u!1 &1851485639
 GameObject:
   m_ObjectHideFlags: 0
@@ -93318,6 +93328,7 @@ MonoBehaviour:
   cargoType: 1
   label: {fileID: 1851485641}
   searchSeconds: 1.5
+  worklight: {fileID: 1442311554}
 --- !u!114 &1915908069
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -93334,6 +93345,7 @@ MonoBehaviour:
   cargoType: 1
   label: {fileID: 148269084}
   searchSeconds: 1.5
+  worklight: {fileID: 1442311554}
 --- !u!1 &1943469604
 GameObject:
   m_ObjectHideFlags: 0
@@ -98545,6 +98557,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 1061107106}
     m_Modifications:
     - target: {fileID: 7361486810108246821, guid: 8d48c5b871f18a44e9cd2d32f8092e52, type: 3}
+      propertyPath: worklight
+      value:
+      objectReference: {fileID: 456135318}
+    - target: {fileID: 7361486810108246821, guid: 8d48c5b871f18a44e9cd2d32f8092e52, type: 3}
       propertyPath: player
       value:
       objectReference: {fileID: 142483689}
@@ -98611,6 +98627,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 1061107106}
     m_Modifications:
     - target: {fileID: 7361486810108246821, guid: 8d48c5b871f18a44e9cd2d32f8092e52, type: 3}
+      propertyPath: worklight
+      value:
+      objectReference: {fileID: 1582963646}
+    - target: {fileID: 7361486810108246821, guid: 8d48c5b871f18a44e9cd2d32f8092e52, type: 3}
       propertyPath: player
       value:
       objectReference: {fileID: 142483689}
@@ -98676,6 +98696,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1061107106}
     m_Modifications:
+    - target: {fileID: 7361486810108246821, guid: 8d48c5b871f18a44e9cd2d32f8092e52, type: 3}
+      propertyPath: worklight
+      value:
+      objectReference: {fileID: 1582963646}
     - target: {fileID: 7361486810108246821, guid: 8d48c5b871f18a44e9cd2d32f8092e52, type: 3}
       propertyPath: player
       value:
@@ -98808,6 +98832,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1061107106}
     m_Modifications:
+    - target: {fileID: 7361486810108246821, guid: 8d48c5b871f18a44e9cd2d32f8092e52, type: 3}
+      propertyPath: worklight
+      value:
+      objectReference: {fileID: 1295240585}
     - target: {fileID: 7361486810108246821, guid: 8d48c5b871f18a44e9cd2d32f8092e52, type: 3}
       propertyPath: player
       value:
@@ -99128,6 +99156,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1061107106}
     m_Modifications:
+    - target: {fileID: 7361486810108246821, guid: 8d48c5b871f18a44e9cd2d32f8092e52, type: 3}
+      propertyPath: worklight
+      value:
+      objectReference: {fileID: 1582963646}
     - target: {fileID: 7361486810108246821, guid: 8d48c5b871f18a44e9cd2d32f8092e52, type: 3}
       propertyPath: player
       value:

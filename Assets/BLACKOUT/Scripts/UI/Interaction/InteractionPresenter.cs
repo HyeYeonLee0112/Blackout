@@ -30,7 +30,10 @@ namespace Blackout.UI
 
             if (interaction.IsHolding)
             {
-                view.ShowProgress(GetProgressLabel(info.ActionName), interaction.HoldProgress);
+                string label = interaction.CurrentTarget is LootContainer { IsLit: true }
+                    ? "점등 수색 중 · 최대 +20%"
+                    : GetProgressLabel(info.ActionName);
+                view.ShowProgress(label, interaction.HoldProgress);
                 return;
             }
 
