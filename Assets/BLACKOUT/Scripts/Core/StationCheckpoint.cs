@@ -190,10 +190,24 @@ namespace Blackout.Core
             if (saved?.Enemies == null || saved.Open == null)
                 return;
             bool addDoor = _doors.Length == 1 && saved.Open.Length == 0;
-            bool addUnit = saved.Enemies.Length + 1 == _enemies.Length && _enemies[^1].IsGateUnit;
+            // R8과 R9는 기존 포탑 앞에 들어갔다. 저장 당시의 적 순서를 먼저 복원해 검증한다.
+            int firstNew = Array.FindIndex(_enemies, enemy => enemy.name == "Tracker_R8");
+            bool hasPair = firstNew >= 0 && firstNew + 1 < _enemies.Length;
+            bool addPatrols = hasPair && _enemies[firstNew + 1].name == "Tracker_R9"
+                && saved.Enemies.Length <= _enemies.Length - 2;
+            var previous = new List<Enemy>(_enemies);
+            if (addPatrols)
+                previous.RemoveRange(firstNew, 2);
+
+            bool addUnit = saved.Enemies.Length + 1 == previous.Count && previous[^1].IsGateUnit;
+            if (addUnit)
+                previous.RemoveAt(previous.Count - 1);
+            if (previous.Count != saved.Enemies.Length)
+                return;
             int previousCount = saved.Searched?.Length ?? 0;
             bool addSupplies = previousCount > 0 && previousCount < _containers.Length;
-            if (!addSupplies && !(addDoor || addUnit))
+            bool changedLayout = addDoor || addUnit || addPatrols || addSupplies;
+            if (!changedLayout)
                 return;
 
             // 새 보급 상자는 기존 화물 뒤에만 배치한다. 중간 삽입이나 삭제로 인덱스가 바뀐 기록은 받지 않는다.
@@ -202,9 +216,11 @@ namespace Blackout.Core
                 if (!_containers[i].IsSmallSupply)
                     return;
 
-            if (saved.Layout != GetLayout(!addDoor, addUnit, count))
+            if (saved.Layout != GetLayout(!addDoor, previous.ToArray(), count))
                 return;
 
+            if (addPatrols)
+                InsertTowerPatrols(saved, firstNew);
             if (addUnit)
             {
                 Array.Resize(ref saved.Enemies, _enemies.Length);
@@ -220,11 +236,26 @@ namespace Blackout.Core
             saved.Layout = _layout;
         }
 
+        private void InsertTowerPatrols(Snapshot saved, int first)
+        {
+            var units = new List<Enemy.Snapshot>(saved.Enemies);
+            for (int i = first; i < first + 2; i++)
+            {
+                var unit = new Enemy.Snapshot(_enemies[i]);
+                // 보스 직전 저장은 이미 관제탑 정리가 끝난 기록이다. 추가 보상도 만들지 않는다.
+                if (saved.Stage == Stage.BeforeGuardian)
+                    unit.Health = 0;
+
+                units.Insert(i, unit);
+            }
+            saved.Enemies = units.ToArray();
+        }
+
         // 배열 길이가 같아도 대상 순서가 바뀌면 이전 전력이나 보상을 다른 곳에 넣지 않는다
-        private string GetLayout(bool includeDoors = true, bool omitLastEnemy = false, int? containerCount = null)
+        private string GetLayout(bool includeDoors = true, Enemy[] enemies = null, int? containerCount = null)
         {
             var names = new System.Text.StringBuilder();
-            AppendPaths(omitLastEnemy ? _enemies[..^1] : _enemies);
+            AppendPaths(enemies ?? _enemies);
             AppendPaths(_facilities);
             AppendPaths(containerCount.HasValue ? _containers[..containerCount.Value] : _containers);
             if (includeDoors)
