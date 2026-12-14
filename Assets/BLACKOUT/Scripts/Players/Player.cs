@@ -34,6 +34,7 @@ namespace Blackout.Players
         public EquipmentState Equipment { get; } = new EquipmentState();
         public MaterialInventory Inventory { get; } = new MaterialInventory();
         public bool IsInventoryOpen => gameManager != null && gameManager.CurrentState == GameState.Inventory;
+        private bool CanManageInventory => IsInventoryOpen && isActiveAndEnabled && !IsDead;
         public WeaponMode CurrentWeaponMode => Equipment.Mode;
 
         public int MaxDurability => survivalSettings.MaxDurability;
@@ -188,6 +189,26 @@ namespace Blackout.Players
         // 닫기 버튼과 키보드가 같은 상태 전환을 사용한다
         public void CloseInventory() => gameManager?.CloseInventory();
 
+        // 닫힌 보관함이나 사망 상태에서 들어온 요청은 무시한다
+        public bool TryCraft(Recipe recipe, out string reason)
+        {
+            reason = "제작 불가";
+            if (!CanManageInventory)
+                return false;
+
+            return Inventory.TryCraft(recipe, this, out reason);
+        }
+
+        // 보유량과 사용 가능 여부는 효과를 적용하는 시점에 다시 확인한다
+        public bool TryUse(Recipe recipe, out string reason)
+        {
+            reason = "사용 불가";
+            if (!CanManageInventory)
+                return false;
+
+            return Inventory.TryUse(recipe, this, out reason);
+        }
+
         // 남은 내구도 안에서만 피해를 반영하고 실제로 감소한 경우에만 true를 반환한다
         public bool TryTakeDamage(int amount)
         {
@@ -212,7 +233,9 @@ namespace Blackout.Players
         // 수리량을 손상된 만큼으로 제한한다. 수리할 수 없으면 아이템을 소비하지 않도록 false를 반환한다
         public bool TryRepair(int amount)
         {
-            if (amount <= 0 || _damageTaken == 0 || !CanChangeDurability)
+            if (amount <= 0 || _damageTaken == 0)
+                return false;
+            if (!CanChangeDurability && !CanManageInventory)
                 return false;
 
             int restored = Mathf.Min(amount, _damageTaken);

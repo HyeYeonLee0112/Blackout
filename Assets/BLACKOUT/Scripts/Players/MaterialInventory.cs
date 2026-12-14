@@ -20,19 +20,95 @@ namespace Blackout.Players
             Wire = wire;
             Tool = tool;
         }
+
+        // 공구는 부족할 때 별도로 안내하기 위해 조합법에서 검사한다
+        internal bool HasMaterials(MaterialBundle cost)
+        {
+            bool hasParts = Metal >= cost.Metal && AmmoParts >= cost.AmmoParts;
+            bool hasSupplies = Fabric >= cost.Fabric && Wire >= cost.Wire;
+            return hasParts && hasSupplies;
+        }
+
+        // 공구는 재사용하므로 차감하지 않는다
+        internal MaterialBundle Spend(MaterialBundle cost)
+        {
+            return new MaterialBundle(Metal - cost.Metal, Fabric - cost.Fabric,
+                AmmoParts - cost.AmmoParts, Wire - cost.Wire, Tool);
+        }
     }
 
     // 플레이어 한 명의 재료를 보관하고 모든 수량이 확정된 뒤 획득 내역을 알린다
     public sealed class MaterialInventory
     {
+        private bool _processing;
+
+        public int RepairKits { get; private set; }
         public MaterialBundle Stock { get; private set; }
         public event Action<MaterialBundle> Collected;
+        public event Action Changed;
+
+        // 한 묶음을 전부 받을 수 있는지 먼저 검사하고 공구와 배선은 남긴다
+        internal bool TryCraft(Recipe recipe, Player player, out string reason)
+        {
+            reason = _processing ? "처리 중" : recipe.GetCraftBlock(player);
+            if (reason != null)
+                return false;
+
+            _processing = true;
+            try
+            {
+                Stock = Stock.Spend(recipe.Cost);
+                switch (recipe.Item)
+                {
+                    case Supply.RepairKit:
+                        RepairKits++;
+                        break;
+                    case Supply.Ammo:
+                        player.Equipment.AddAmmo(recipe.Amount);
+                        break;
+                }
+
+                Changed?.Invoke();
+                return true;
+            }
+            finally
+            {
+                _processing = false;
+            }
+        }
+
+        // 회복 알림에서 재진입해 같은 아이템을 다시 쓰는 것을 막는다
+        internal bool TryUse(Recipe recipe, Player player, out string reason)
+        {
+            reason = _processing ? "사용 중" : recipe.GetUseBlock(player);
+            if (reason != null)
+                return false;
+
+            _processing = true;
+            try
+            {
+                if (!player.TryRepair(recipe.Amount))
+                {
+                    reason = "지금은 사용할 수 없음";
+                    return false;
+                }
+
+                RepairKits--;
+                Changed?.Invoke();
+                return true;
+            }
+            finally
+            {
+                _processing = false;
+            }
+        }
 
         // 수색 보상을 한 번에 합산하고 이번에 추가한 수량을 전달한다
         internal void Collect(MaterialBundle loot)
         {
             Stock = new MaterialBundle(Stock.Metal + loot.Metal, Stock.Fabric + loot.Fabric,
                 Stock.AmmoParts + loot.AmmoParts, Stock.Wire + loot.Wire, Stock.Tool + loot.Tool);
+            Changed?.Invoke();
             Collected?.Invoke(loot);
         }
     }
