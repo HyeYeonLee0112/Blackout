@@ -44,10 +44,16 @@ namespace Blackout.Core
         public StationGoal Goal { get; private set; }
         public int Remaining { get; private set; }
 
-        // 최종 송전 여부는 전력 저장소에서 직접 읽어 별도의 완료 처리를 반복하지 않는다
+        // 최종 송전 장치의 전력 저장소를 연결한다
         private void Awake()
         {
             _console = GetComponent<FacilityPower>();
+        }
+
+        // 최종 단자가 실제로 전력을 받은 순간에만 결과를 확정한다
+        private void OnEnable()
+        {
+            _console.Changed += CompleteTransmission;
         }
 
         // 에디터에서 플레이 중 코드를 다시 불러오면 일반 C# 객체의 연결이 사라질 수 있다
@@ -94,6 +100,21 @@ namespace Blackout.Core
             tower.SetState(leftCircuit.IsPowered, rightCircuit.IsPowered, coolingCircuit.IsPowered, _console.IsPowered);
         }
 #endif
+
+        // 재시작할 때 이전 씬의 송전 알림을 해제한다
+        private void OnDisable()
+        {
+            _console.Changed -= CompleteTransmission;
+        }
+
+        // 최종 단자가 완충된 시점에만 게임을 끝낸다
+        private void CompleteTransmission()
+        {
+            if (!_console.IsPowered || !gameManager.IsPlaying)
+                return;
+
+            gameManager.ClearGame();
+        }
 
         // 게이트 통과와 이동 판정이 끝난 후 현재 위치와 다음 행동을 갱신한다
         private void LateUpdate()
