@@ -19,7 +19,7 @@ namespace Blackout.Core
         [SerializeField, InspectorName("시작 지점 부모")] private Transform spawnPointsRoot;
 #endif
 
-        private static bool _skipMenuOnce;
+        private static RestartMode? _pendingRestart;
         private bool _mainMenuRegistered;
         private GameState _settingsOrigin;
         private bool _canResumeWithClick;
@@ -46,7 +46,7 @@ namespace Blackout.Core
 
         // 에디터에서 새 플레이를 시작할 때 이전 재시작 요청을 이어받지 않는다
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetLaunch() => _skipMenuOnce = false;
+        private static void ResetLaunch() => _pendingRestart = null;
 
         // 플레이어가 첫 입력을 읽기 전에 저장값을 적용한다
         private void Awake()
@@ -58,15 +58,22 @@ namespace Blackout.Core
         // 다른 창에서 시작하면 화면을 클릭할 때까지 기다린다
         private void Start()
         {
-            bool showMenu = _mainMenuRegistered && !_skipMenuOnce;
-            _skipMenuOnce = false;
+            RestartMode? restart = _pendingRestart;
+            _pendingRestart = null;
+            bool useMenu = _mainMenuRegistered;
 #if UNITY_EDITOR
             if (testPreset != null)
-                showMenu = false;
+                useMenu = false;
 #endif
-            if (showMenu)
+            // 재도전은 저장 지점이 없어 하역장에서 다시 시작하더라도 브리핑을 반복하지 않는다.
+            if (useMenu && !restart.HasValue)
             {
                 ChangeState(GameState.MainMenu);
+                return;
+            }
+            if (useMenu && restart == RestartMode.Fresh)
+            {
+                ChangeState(GameState.Briefing);
                 return;
             }
 
@@ -89,6 +96,10 @@ namespace Blackout.Core
         {
             if (!Application.isFocused || CurrentState == GameState.Restarting)
                 return;
+
+            // 닫기 키를 처리한 프레임이 끝난 뒤 플레이어가 입력을 읽기 전에 잠근다
+            if (IsPlaying && Time.frameCount == _resumeFrame + 1)
+                GameCursor.SetLocked(true);
 
             if (Input.GetKeyDown(KeyCode.Escape))
             {
@@ -125,10 +136,10 @@ namespace Blackout.Core
             }
         }
 
-        // 보관함을 닫은 뒤 에디터가 잠금을 풀어도 추가 클릭 없이 시점 조작을 복구한다
+        // 복귀 프레임에는 에디터가 Esc를 처리할 수 있도록 잠금을 미룬다
         private void LateUpdate()
         {
-            if (!IsPlaying || !Application.isFocused)
+            if (!IsPlaying || !Application.isFocused || Time.frameCount == _resumeFrame)
                 return;
 
             if (!GameCursor.IsLocked)
@@ -196,7 +207,13 @@ namespace Blackout.Core
             if (CurrentState != GameState.MainMenu || !Application.isFocused)
                 return;
 
-            ReturnToPlay();
+            ChangeState(GameState.Briefing);
+        }
+
+        public void FinishBriefing()
+        {
+            if (CurrentState == GameState.Briefing)
+                ReturnToPlay();
         }
 
         // 설정은 시작 화면과 일시정지에서 함께 사용한다. 중복 요청으로 복귀 지점을 덮어쓰지 않는다
@@ -341,7 +358,7 @@ namespace Blackout.Core
 
             // 새 씬의 Start가 진행을 맡을 때까지 중복 로드와 재개 요청을 막는다
             Checkpoint?.PrepareRestart(mode);
-            _skipMenuOnce = true;
+            _pendingRestart = mode;
             _canResumeWithClick = false;
             ChangeState(GameState.Restarting);
         }
@@ -359,7 +376,7 @@ namespace Blackout.Core
             CurrentState = nextState;
             Time.timeScale = IsPlaying ? 1f : 0f;
             AudioListener.pause = !IsPlaying;
-            GameCursor.SetLocked(IsPlaying);
+            GameCursor.SetLocked(IsPlaying && Time.frameCount != _resumeFrame);
             StateChanged?.Invoke(CurrentState);
         }
     }

@@ -60950,6 +60950,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.UI.MainMenuPresenter
   hud: {fileID: 1755391133}
   menuPrefab: {fileID: 9214243598213688627, guid: 3dfa87fd5f846f142bc72b1c51134cc2, type: 3}
+  openingBriefing: {fileID: 11400000, guid: ea36e66bff1b8d9489f9043b67599e04, type: 2}
+  dialoguePrefab: {fileID: 5666178451629058151, guid: 3539d82c313aa444c91281f2a3ddd6d4, type: 3}
 --- !u!4 &1755391131
 Transform:
   m_ObjectHideFlags: 0

@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb7098bd1474c0d458fda0a8384414ee, type: 3}
+  m_Name: OpeningBriefing
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Dialogue.DialogueSequence
+  speaker: "\uC791\uC804 \uD1B5\uC81C\uC2E4"
+  allowSkip: 1
+  completionText: "\uC791\uC804 \uAC1C\uC2DC"
+  lines:
+  - text: "\uC5EC\uAE30\uB294 \uC791\uC804 \uD1B5\uC81C\uC2E4. \uB0B4 \uB9D0 \uB4E4\uB9AC\uB098?\n\uC870\uAE08
+      \uC804, \uD654\uBB3C \uAE30\uC9C0 \uC804\uC5ED\uC5D0 \uC804\uB825\uC774 \uB04A\uACBC\uB2E4."
+    controlHints: 
+  - text: "<highlight>\uC911\uC559 \uAD00\uC81C\uD0D1</highlight>\uAE4C\uC9C0 \uAC00\uC11C
+      \uC1A1\uC804 \uC7A5\uCE58\uB97C \uC7AC\uAC00\uB3D9\uD574.\n\uAE30\uC9C0\uC5D0
+      \uC804\uB825\uC744 \uBCF5\uAD6C\uD558\uB294 \uAC8C \uB124 \uC784\uBB34\uB2E4."
+    controlHints: 
+  - text: "\uBCF4\uC548 \uB85C\uBD07\uB4E4\uC774 \uB110 \uCE68\uC785\uC790\uB85C
+      \uC778\uC2DD\uD560 \uAC70\uC57C.\n\uC0C1\uD669\uC5D0 \uB9DE\uCDB0 \uC77C\uBC18\uD0C4\uACFC
+      \uD384\uC2A4\uB97C \uC804\uD658\uD574."
+    controlHints: 0000000001000000
+  - text: "\uCD94\uAC00 \uBCF4\uAE09\uC740 \uC5B4\uB835\uB2E4. \uC218\uC0C9 \uD45C\uC2DC\uAC00
+      \uB728\uB294 \uD654\uBB3C\uC744 \uCC3E\uC544\uBD10.\n\uB05D\uAE4C\uC9C0 \uC218\uC0C9\uD558\uBA74
+      \uC4F8 \uB9CC\uD55C \uC7AC\uB8CC\uB97C \uCC59\uAE38 \uC218 \uC788\uC5B4."
+    controlHints: 03000000
+  - text: "\uCC59\uAE34 \uC7AC\uB8CC\uB85C \uD0C4\uC57D\uACFC \uD68C\uBCF5 \uBB3C\uC790\uB97C
+      \uB9CC\uB4E4 \uC218 \uC788\uC5B4.\n\uC778\uBCA4\uD1A0\uB9AC\uB97C \uC5F4\uC5B4
+      \uD655\uC778\uD574 \uBD10."
+    controlHints: 050000000600000007000000
+  - text: "\uB85C\uBD07 \uC794\uD574\uC5D0\uC11C <highlight>\uC804\uB825</highlight>\uC744
+      \uD68C\uC218\uD574 \uAC8C\uC774\uD2B8\uC640 \uC2B9\uAC15\uAE30\uC5D0 \uACF5\uAE09\uD574.\n\uD384\uC2A4\uB3C4
+      \uAC19\uC740 \uC804\uB825\uC744 \uC4F0\uB2C8\uAE4C \uC544\uAEF4 \uB46C."
+    controlHints: 0400000002000000
+  - text: "<highlight>\uB178\uB780 \uC720\uB3C4\uC120</highlight>\uC744 \uB530\uB77C
+      \uCEE8\uD14C\uC774\uB108 \uD1B5\uB85C\uB85C \uC9C4\uC785\uD574.\n\u2026\uBB34\uC0AC\uD788
+      \uB3CC\uC544\uC640."
+    controlHints: 08000000090000000a000000

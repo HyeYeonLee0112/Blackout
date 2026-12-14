@@ -1,4 +1,5 @@
 using Blackout.Core;
+using Blackout.Dialogue;
 using UnityEngine;
 
 namespace Blackout.UI
@@ -9,6 +10,10 @@ namespace Blackout.UI
     {
         [SerializeField] private Canvas hud;
         [SerializeField] private MainMenuView menuPrefab;
+        [SerializeField] private DialogueSequence openingBriefing;
+        [SerializeField] private DialoguePresenter dialoguePrefab;
+
+        private DialoguePresenter _briefing;
 
         private GameManager _game;
         private MainMenuView _menu;
@@ -54,19 +59,49 @@ namespace Blackout.UI
                 return;
             }
 
-            if (_menu == null)
-                return;
-
-            if (state == GameState.Settings)
+            if (_menu != null && state == GameState.Settings)
             {
                 _menu.ShowSettings(_game.Settings);
                 return;
             }
 
-            _menu.gameObject.SetActive(false);
-            Destroy(_menu.gameObject);
-            _menu = null;
-            hud.enabled = true;
+            if (_menu != null)
+            {
+                _menu.gameObject.SetActive(false);
+                Destroy(_menu.gameObject);
+                _menu = null;
+            }
+
+            // 처음부터 다시 시작하는 경우 표지를 거치지 않고 바로 교신 화면에 진입한다.
+            if (state == GameState.Briefing)
+            {
+                hud.enabled = false;
+                if (_briefing == null)
+                    ShowBriefing();
+                return;
+            }
+
+            if (_briefing != null)
+            {
+                Destroy(_briefing.gameObject);
+                _briefing = null;
+            }
+
+            if (state == GameState.Playing)
+                hud.enabled = true;
+        }
+
+        private void ShowBriefing()
+        {
+            if (openingBriefing == null || openingBriefing.Lines.Count == 0)
+            {
+                Debug.LogError("시작 브리핑 대사 에셋과 대사 목록을 확인하세요.", this);
+                _game.FinishBriefing();
+                return;
+            }
+
+            _briefing = Instantiate(dialoguePrefab);
+            _briefing.Begin(openingBriefing, _game.FinishBriefing);
         }
     }
 }
