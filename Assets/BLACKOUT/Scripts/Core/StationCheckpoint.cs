@@ -7,26 +7,36 @@ using UnityEngine;
 
 namespace Blackout.Core
 {
-    // 실패 후 같은 씬을 다시 불러올 때 값만 넘긴다. 이전 씬의 오브젝트는 보관하지 않는다
+    // 세션 내 재시도와 시작 화면에서 읽은 기록을 구분한다
     internal sealed class StationCheckpoint
     {
+        internal enum RestartMode { Fresh, Retry, Continue }
         internal enum Stage { None, CorridorClear, GatePassed, LiftClear }
 
-        private sealed class Snapshot
+        [Serializable]
+        internal sealed class Snapshot
         {
-            internal Stage Stage;
-            internal Player.Snapshot Player;
-            internal Enemy.Snapshot[] Enemies;
-            internal int[] Power;
-            internal bool[] Searched;
-            internal bool[] Open;
-            internal bool[] Upper;
-            internal bool GatePassed;
-            internal bool EnteredCorridor;
+            public Stage Stage;
+            public StationArea Area;
+            public string Layout;
+            public Player.Snapshot Player;
+            public Enemy.Snapshot[] Enemies;
+            public int[] Power;
+            public bool[] Searched;
+            public bool[] Open;
+            public bool[] Upper;
+            public bool GatePassed;
+            public bool EnteredCorridor;
         }
 
         private static Snapshot _pending;
         private Snapshot _latest;
+        private Snapshot _resume;
+        private readonly string _layout;
+        private readonly bool _useFile = true;
+
+        internal bool CanContinue => _resume != null;
+        internal StationArea? LastArea => _latest?.Area;
         private readonly Player _player;
         private readonly SecurityGateSocket _gate;
         private readonly Enemy[] _enemies;
@@ -47,17 +57,35 @@ namespace Blackout.Core
             _containers = Collect<LootContainer>(roots);
             _doors = Collect<PulseDoor>(roots);
             _lifts = Collect<FreightLift>(roots);
+            _layout = GetLayout();
+#if UNITY_EDITOR
+            _useFile = player.Game == null || player.Game.TestPreset == null;
+#endif
+            if (_useFile && player.Game != null && player.Game.CurrentState == GameState.MainMenu)
+            {
+                Snapshot saved = CheckpointStore.Load();
+                if (MatchesScene(saved))
+                    _resume = saved;
+            }
         }
 
         // 에디터에서 도메인 재로드를 꺼도 이전 플레이가 다음 테스트로 넘어가지 않는다
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetSession() => _pending = null;
 
-        // 로드가 시작된 뒤 실패 재시도에만 기록을 넘긴다
-        internal void PrepareRestart(bool retry) => _pending = retry ? _latest : null;
+        // 이어하기는 파일에서 읽은 값, 사망 재시도는 이번 플레이의 최신 값만 넘긴다
+        internal void PrepareRestart(RestartMode mode)
+        {
+            _pending = mode switch
+            {
+                RestartMode.Continue => _resume,
+                RestartMode.Retry => _latest,
+                _ => null
+            };
+        }
 
         // 같은 구역에서 다시 수색하거나 뒤로 이동해도 이전 기록을 덮어쓰지 않는다
-        internal void TrySave(Stage stage, bool enteredCorridor)
+        internal void TrySave(Stage stage, bool enteredCorridor, StationArea area)
         {
             if (stage <= (_latest?.Stage ?? Stage.None))
                 return;
@@ -67,6 +95,8 @@ namespace Blackout.Core
             _latest = new Snapshot
             {
                 Stage = stage,
+                Area = area,
+                Layout = _layout,
                 Player = new Player.Snapshot(_player),
                 Enemies = Array.ConvertAll(_enemies, enemy => new Enemy.Snapshot(enemy)),
                 Power = Array.ConvertAll(_facilities, facility => facility.Amount),
@@ -76,7 +106,8 @@ namespace Blackout.Core
                 GatePassed = _gate.HasPassed,
                 EnteredCorridor = enteredCorridor
             };
-            _player.NotifyCheckpoint("체크포인트 저장");
+            bool stored = _useFile && CheckpointStore.Save(_latest);
+            _player.NotifyCheckpoint(stored ? "체크포인트 저장됨" : "이번 플레이에만 저장됨", area);
         }
 
         // 첫 Update 전에 전력과 통로, 적, 플레이어 순서로 복원한다
@@ -115,7 +146,7 @@ namespace Blackout.Core
 
             _player.Restore(saved.Player);
             _latest = saved;
-            _player.NotifyCheckpoint("체크포인트 복원");
+            _player.NotifyCheckpoint("체크포인트 복원됨", saved.Area);
             enteredCorridor = saved.EnteredCorridor;
             return true;
         }
@@ -139,9 +170,35 @@ namespace Blackout.Core
 
         private bool MatchesScene(Snapshot saved)
         {
-            return saved.Enemies.Length == _enemies.Length && saved.Power.Length == _facilities.Length
-                && saved.Searched.Length == _containers.Length && saved.Open.Length == _doors.Length
-                && saved.Upper.Length == _lifts.Length;
+            return saved != null && saved.Layout == _layout
+                && saved.Stage > Stage.None && saved.Stage <= Stage.LiftClear
+                && Enum.IsDefined(typeof(StationArea), saved.Area)
+                && saved.Player.Damage >= 0 && saved.Player.Damage < _player.MaxDurability
+                && saved.Enemies?.Length == _enemies.Length && saved.Power?.Length == _facilities.Length
+                && saved.Searched?.Length == _containers.Length && saved.Open?.Length == _doors.Length
+                && saved.Upper?.Length == _lifts.Length;
+        }
+
+        // 배열 길이가 같아도 대상 순서가 바뀌면 이전 전력이나 보상을 다른 곳에 넣지 않는다
+        private string GetLayout()
+        {
+            var names = new System.Text.StringBuilder();
+            AppendPaths(_enemies);
+            AppendPaths(_facilities);
+            AppendPaths(_containers);
+            AppendPaths(_doors);
+            AppendPaths(_lifts);
+            return Hash128.Compute(names.ToString()).ToString();
+
+            void AppendPaths(Component[] items)
+            {
+                foreach (Component item in items)
+                {
+                    for (Transform node = item.transform; node != null; node = node.parent)
+                        names.Append('/').Append(node.name);
+                    names.Append('|');
+                }
+            }
         }
 
         private static T[] Collect<T>(GameObject[] roots) where T : Component

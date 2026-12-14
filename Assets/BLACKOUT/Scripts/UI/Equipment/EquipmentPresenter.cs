@@ -27,7 +27,6 @@ namespace Blackout.UI
             // 자원 부족 시에는 잔량이 변하지 않으므로 별도 알림으로 안내를 표시한다
             player.Equipment.ResourceShortage += ShowShortage;
             player.Equipment.Changed += Refresh;
-            player.CheckpointNotice += ShowCheckpoint;
             player.Equipment.AttackPerformed += ShowAttack;
             Refresh();
         }
@@ -43,7 +42,6 @@ namespace Blackout.UI
 
             player.Equipment.ResourceShortage -= ShowShortage;
             player.Equipment.Changed -= Refresh;
-            player.CheckpointNotice -= ShowCheckpoint;
             player.Equipment.AttackPerformed -= ShowAttack;
         }
 
@@ -58,8 +56,6 @@ namespace Blackout.UI
             float progress = state.GetChargeProgress(Time.timeAsDouble);
             view.ShowCharge(progress, state.Power >= EquipmentState.ChargedPulseCost);
         }
-
-        private void ShowCheckpoint(string message) => view.ShowNotice(message, false);
 
         // 비용을 사용한 공격의 잔량을 강조한다
         private void ShowAttack(AttackKind kind)

@@ -47,18 +47,21 @@ namespace Blackout.Players
 
         // 변경과 실패 처리를 확정한 뒤 실제 증감량을 HUD에 전달한다
         public event Action<int> DurabilityChanged;
-        public event Action<string> CheckpointNotice;
+        internal GameManager Game => gameManager;
+        internal event Action<string, StationArea> CheckpointNotice;
 
         internal bool CanSavePosition => !IsDead && _movement.IsGrounded;
 
         // 씬을 다시 불러올 때 이전 플레이어의 참조 대신 값만 전달한다
-        internal readonly struct Snapshot
+        [System.Serializable]
+        internal struct Snapshot
         {
-            internal readonly Vector3 Position;
-            internal readonly float Yaw, Pitch;
-            internal readonly int Damage, Ammo, Power, Kits;
-            internal readonly WeaponMode Mode;
-            internal readonly MaterialBundle Materials;
+            public Vector3 Position;
+            public float Yaw, Pitch;
+            public int Damage, Ammo, Power, Kits;
+            public WeaponMode Mode;
+            public int Metal, Fabric, AmmoParts, Wire, Tool;
+            internal MaterialBundle Materials => new MaterialBundle(Metal, Fabric, AmmoParts, Wire, Tool);
 
             internal Snapshot(Player player)
             {
@@ -69,7 +72,12 @@ namespace Blackout.Players
                 Ammo = player.Equipment.Ammo;
                 Power = player.Equipment.Power;
                 Mode = player.Equipment.Mode;
-                Materials = player.Inventory.Stock;
+                MaterialBundle stock = player.Inventory.Stock;
+                Metal = stock.Metal;
+                Fabric = stock.Fabric;
+                AmmoParts = stock.AmmoParts;
+                Wire = stock.Wire;
+                Tool = stock.Tool;
                 Kits = player.Inventory.RepairKits;
             }
         }
@@ -219,7 +227,7 @@ namespace Blackout.Players
             DurabilityChanged?.Invoke(0);
         }
 
-        internal void NotifyCheckpoint(string message) => CheckpointNotice?.Invoke(message);
+        internal void NotifyCheckpoint(string message, StationArea area) => CheckpointNotice?.Invoke(message, area);
 
         // 닫기 버튼과 키보드가 같은 상태 전환을 사용한다
         public void CloseInventory() => gameManager?.CloseInventory();

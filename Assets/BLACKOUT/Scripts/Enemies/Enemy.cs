@@ -42,12 +42,13 @@ namespace Blackout.Enemies
             || State == Phase.Warning || State == Phase.Recovery;
 
         // 안전할 때만 저장하므로 진행 중인 공격과 탐색 타이머는 필요하지 않다
-        internal readonly struct Snapshot
+        [System.Serializable]
+        internal struct Snapshot
         {
-            internal readonly Vector3 Position;
-            internal readonly Quaternion Rotation;
-            internal readonly int Health, Point, Direction;
-            internal readonly bool HasReward;
+            public Vector3 Position;
+            public Quaternion Rotation;
+            public int Health, Point, Direction;
+            public bool HasReward;
 
             internal Snapshot(Enemy enemy)
             {

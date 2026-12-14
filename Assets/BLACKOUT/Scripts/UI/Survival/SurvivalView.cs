@@ -12,7 +12,6 @@ namespace Blackout.UI
 
         [SerializeField] private TMP_Text value;
         [SerializeField] private Image[] segments;
-        [SerializeField] private GameObject failure;
 
         private static readonly Color BaseColor = new Color(0.94f, 0.96f, 0.93f);
         private Color _flashColor;
@@ -31,10 +30,9 @@ namespace Blackout.UI
         }
 
         // 숫자는 백분율로, 각 칸은 0~1 비율로 표시한다. 손상은 주황색, 수리는 청록색으로 강조한다
-        public void Show(int percent, float ratio, int delta, bool isDead)
+        public void Show(int percent, float ratio, int delta)
         {
             value.text = percent.ToString();
-            failure.SetActive(isDead);
 
             // 10칸에서 75%라면 일곱 칸은 가득 차고 여덟 번째 칸만 절반 남는다
             float filled = ratio * segments.Length;

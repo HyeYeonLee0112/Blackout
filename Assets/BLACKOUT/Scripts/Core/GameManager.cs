@@ -1,4 +1,5 @@
 using System;
+using RestartMode = Blackout.Core.StationCheckpoint.RestartMode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 #if UNITY_EDITOR
@@ -35,6 +36,7 @@ namespace Blackout.Core
         public GameSettings Settings => _settings ??= GameSettings.Load();
         public bool IsPlaying => CurrentState == GameState.Playing;
         internal StationCheckpoint Checkpoint { get; set; }
+        public bool CanContinue => CurrentState == GameState.MainMenu && Checkpoint?.CanContinue == true;
         public bool CanRestart => CurrentState == GameState.Paused
             || CurrentState == GameState.Failed || CurrentState == GameState.Cleared;
         public bool CanReadPlayerInput => IsPlaying && Time.frameCount != _resumeFrame
@@ -293,6 +295,23 @@ namespace Blackout.Core
             if (!CanRestart)
                 return;
 
+            ReloadStation(CurrentState == GameState.Failed ? RestartMode.Retry : RestartMode.Fresh);
+        }
+
+        public void RestartFromBeginning()
+        {
+            if (CurrentState == GameState.Failed)
+                ReloadStation(RestartMode.Fresh);
+        }
+
+        public void ContinueGame()
+        {
+            if (CanContinue)
+                ReloadStation(RestartMode.Continue);
+        }
+
+        private void ReloadStation(RestartMode mode)
+        {
             Scene scene = gameObject.scene;
             int buildIndex = scene.buildIndex;
             if (buildIndex < 0 || !Application.CanStreamedLevelBeLoaded(buildIndex))
@@ -319,7 +338,7 @@ namespace Blackout.Core
             }
 
             // 새 씬의 Start가 진행을 맡을 때까지 중복 로드와 재개 요청을 막는다
-            Checkpoint?.PrepareRestart(CurrentState == GameState.Failed);
+            Checkpoint?.PrepareRestart(mode);
             _skipMenuOnce = true;
             _canResumeWithClick = false;
             ChangeState(GameState.Restarting);

@@ -135,7 +135,7 @@ namespace Blackout.Core
                 return;
             }
 
-            Checkpoint.TrySave(GetStage(), _enteredCorridor);
+            Checkpoint.TrySave(GetStage(), _enteredCorridor, Area);
         }
 
         // 위치만으로 진행을 건너뛰지 않도록 실제 구역 해금 조건을 따른다
