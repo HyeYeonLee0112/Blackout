@@ -18,6 +18,17 @@ namespace Blackout.Enemies
 
         public Vector3 Origin => transform.position + transform.up * warning.transform.localPosition.y;
 
+        internal void AttachGateLight(Transform housing)
+        {
+            indicator.transform.SetParent(housing, false);
+            indicator.transform.localPosition = new Vector3(0f, 0.18f, 0.535f);
+            indicator.transform.localScale = new Vector3(0.52f, 0.05f, 0.09f);
+            // 공용 프리팹의 폭 곡선을 유지하고 예고선만 가늘게 표시한다
+            warning.widthMultiplier = 0.36f;
+        }
+
+        internal void HideWarning() => warning.enabled = false;
+
         // 피격 표시가 끝나면 현재 행동의 색상으로 복귀한다
         private void Update()
         {
@@ -36,7 +47,7 @@ namespace Blackout.Enemies
             indicator.enabled = showBody || (phase != Enemy.Phase.Offline && phase != Enemy.Phase.Dead);
             if (phase == Enemy.Phase.Dead)
                 _flashUntil = 0f;
-            warning.enabled = phase == Enemy.Phase.Warning;
+            warning.enabled = phase == Enemy.Phase.Warning || phase == Enemy.Phase.DashWarning;
             _current = warning.enabled ? alert : idle;
             if (_flashUntil <= 0f)
                 indicator.sharedMaterial = _current;

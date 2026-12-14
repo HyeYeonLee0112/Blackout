@@ -103,12 +103,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Enemies.Enemy
   view: {fileID: 3587710231508792628}
   reward: {fileID: 7299587843268425201}
-  health: 30
-  damage: 15
-  sight: 14
-  reach: 2.4
-  warningSeconds: 0.6
-  recoverySeconds: 1.4
+  balance: {fileID: 11400000, guid: d541eb9c4e9b4e5f8050c5c2d66ac5ea, type: 2}
 --- !u!195 &499211509604696005
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -145,7 +140,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Enemies.TrackerLocomotion
   animator: {fileID: 8639892692492295079}
   strideSpeed: 1.25
-  chaseSpeed: 5
 --- !u!1 &7036818280715193782
 GameObject:
   m_ObjectHideFlags: 0

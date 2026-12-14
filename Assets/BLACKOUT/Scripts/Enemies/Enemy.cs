@@ -10,22 +10,22 @@ namespace Blackout.Enemies
     [DisallowMultipleComponent]
     public sealed class Enemy : MonoBehaviour, IDamageable
     {
-        public enum Phase { Offline, Patrol, Chase, Search, Warning, Recovery, Dead }
+        public enum Phase { Offline, Patrol, Chase, Search, Warning, Recovery, Dead, DashWarning, Dash }
 
         [SerializeField] private EnemyView view;
         [SerializeField] private ResidualPower reward;
-        [SerializeField, Min(1)] private int health = 30;
-        [SerializeField, Min(1)] private int damage = 15;
-        // 거리는 월드 단위이며 예고와 행동 간격은 게임 시간 기준 초다
-        [SerializeField, Min(1f)] private float sight = 14f;
-        [SerializeField, Min(1f)] private float reach = 2.4f;
-        [SerializeField, Min(0.1f)] private float warningSeconds = 0.6f;
-        [SerializeField, Min(0.1f)] private float recoverySeconds = 1.4f;
+        [SerializeField] private EnemyBalance balance;
 
+        private int _health;
+        private TrackerDash _dash;
+        private TrackerLaser _laser;
+        private TrackerBalance _tracker;
         private Player _player;
         private GameManager _game;
         private GameObject _power;
         private Transform _mount;
+        private GateSentinel _gateUnit;
+        internal bool IsGateUnit => _gateUnit != null;
         private NavMeshAgent _agent;
         private TrackerLocomotion _locomotion;
         private PatrolRoute _route;
@@ -40,9 +40,12 @@ namespace Blackout.Enemies
         // 에디터가 플레이 중 스크립트를 다시 불러온 경우에도 이동형만 경계 상태를 준비한다
         private TrackerBoundary Boundary => _boundary ??= new TrackerBoundary(_agent);
         public Phase State { get; private set; }
-        public int Health => health;
-        internal bool InCombat => State == Phase.Chase || State == Phase.Search
-            || State == Phase.Warning || State == Phase.Recovery;
+        public int Health => _health;
+        internal int MaxHealth => balance.MaxHealth;
+        internal event System.Action<int> Damaged;
+        internal bool InCombat => (_gateUnit != null && _gateUnit.HasPulses) || State == Phase.Chase || State == Phase.Search
+            || State == Phase.Warning || State == Phase.Recovery || IsDashing;
+        private bool IsDashing => State == Phase.DashWarning || State == Phase.Dash;
 
         // 안전할 때만 저장하므로 진행 중인 공격과 탐색 타이머는 필요하지 않다
         [System.Serializable]
@@ -57,7 +60,7 @@ namespace Blackout.Enemies
             {
                 Position = enemy.transform.position;
                 Rotation = enemy.transform.rotation;
-                Health = enemy.health;
+                Health = enemy._health;
                 Point = enemy._pointIndex;
                 Direction = enemy._direction;
                 HasReward = Health == 0 && enemy.reward.enabled;
@@ -69,6 +72,7 @@ namespace Blackout.Enemies
         // 이동형만 경로를 요청한다. 고정형은 감지 표시와 회전만 갱신한다
         private void Awake()
         {
+            _health = balance.MaxHealth;
             _agent = GetComponent<NavMeshAgent>();
             _locomotion = GetComponent<TrackerLocomotion>();
         }
@@ -80,9 +84,16 @@ namespace Blackout.Enemies
             _game = game;
             _power = power;
             _mount = mount;
+            if (mount != null && mount.TryGetComponent(out _gateUnit))
+                _gateUnit.Initialize(player, game, view, (SentinelBalance)balance);
             _route = route;
             if (Mobile)
+            {
+                _tracker = (TrackerBalance)balance;
+                _dash = new TrackerDash(_agent, _tracker, player.transform);
+                _laser = new TrackerLaser(view, _tracker, player);
                 player.Equipment.AttackPerformed += HearNoise;
+            }
 
             SetPhase(Powered ? Phase.Patrol : Phase.Offline);
         }
@@ -107,10 +118,21 @@ namespace Blackout.Enemies
                 return;
             }
 
+            if (IsDashing)
+            {
+                UpdateDash();
+                return;
+            }
+
             Vector3 target = _player.transform.position + Vector3.up;
             Vector3 delta = target - view.Origin;
             float distance = delta.magnitude;
-            bool visible = distance <= sight && CanSee(delta, distance);
+            bool visible = distance <= balance.Sight && CanSee(delta, distance);
+            if (_gateUnit != null)
+            {
+                SetPhase(_gateUnit.Tick(State, visible && distance <= balance.Reach, target));
+                return;
+            }
             if (Mobile && Boundary.WaitingForEntry)
             {
                 if (!Boundary.CheckEntry(_player.transform.position))
@@ -125,10 +147,24 @@ namespace Blackout.Enemies
             if (visible)
                 RememberPlayer();
 
+            // 원거리 공격은 이동 상태와 독립적으로 처리한다. 돌진 거리 안에서는 기존 근접 패턴을 쓴다.
+            if (Mobile && distance > _tracker.DashRange)
+            {
+                bool recovering = State == Phase.Recovery && Time.time < _deadline;
+                if (!recovering && State != Phase.Warning)
+                {
+                    Move(visible);
+                    if (State == Phase.Chase)
+                        _laser.Tick(target);
+                    return;
+                }
+            }
+
+            _laser?.Cancel();
             if (State == Phase.Warning)
             {
                 // 예고 중 엄폐하거나 범위를 벗어나면 이번 행동은 취소한다
-                if (!visible || distance > reach)
+                if (!visible || distance > balance.Reach)
                 {
                     BeginRecovery();
                     return;
@@ -138,19 +174,32 @@ namespace Blackout.Enemies
                 if (Time.time >= _deadline)
                 {
                     BeginRecovery();
-                    _player.TryTakeDamage(damage);
+                    _player.TryTakeDamage(balance.Damage);
                 }
                 return;
             }
 
             if (State == Phase.Recovery && Time.time < _deadline)
+            {
+                if (Mobile && visible)
+                    FaceDuringRecovery(target);
                 return;
+            }
 
-            if (visible && distance <= reach)
+            if (visible && distance <= balance.Reach)
             {
                 SetPhase(Phase.Warning);
-                _deadline = Time.time + warningSeconds;
+                _deadline = Time.time + balance.WarningSeconds;
                 view.ShowWarning(target);
+                return;
+            }
+
+            bool canDash = Mobile && visible;
+            if (canDash && _dash.TryPrepare())
+            {
+                SetPhase(Phase.DashWarning);
+                _deadline = Time.time + _tracker.DashWarning;
+                view.ShowWarning(_dash.End + Vector3.up * 0.08f);
                 return;
             }
 
@@ -160,14 +209,39 @@ namespace Blackout.Enemies
                 SetPhase(Phase.Patrol);
         }
 
+        private void UpdateDash()
+        {
+            if (Time.time < _deadline)
+                return;
+            if (State == Phase.DashWarning)
+                SetPhase(Phase.Dash);
+
+            if (!_dash.Step(Time.deltaTime, out bool hitPlayer))
+                return;
+
+            if (hitPlayer)
+                _player.TryTakeDamage(balance.Damage);
+
+            SetPhase(Phase.Recovery);
+            _deadline = Time.time + _tracker.DashRecovery;
+            _nextPath = 0f;
+        }
+
         // 0이 된 프레임부터 추가 피해와 보상 생성을 차단한다
         public bool TryTakeDamage(int amount)
         {
-            if (amount <= 0 || health <= 0 || _game == null || !_game.IsPlaying || !Powered)
+            bool unavailable = _health <= 0 || _game == null;
+            if (amount <= 0 || unavailable)
+                return false;
+            bool inactive = !Powered && !IsGateUnit;
+            if (!_game.IsPlaying || inactive)
                 return false;
 
-            health = Mathf.Max(0, health - amount);
-            if (health > 0)
+            int previousHealth = _health;
+            _health = Mathf.Max(0, _health - amount);
+            if (_health < previousHealth)
+                Damaged?.Invoke(previousHealth);
+            if (_health > 0)
             {
                 RememberPlayer();
                 view.FlashHit();
@@ -175,27 +249,28 @@ namespace Blackout.Enemies
             }
 
             DisableUnit(false);
-            reward.Activate(_player, Mobile);
+            if (!IsGateUnit)
+                reward.Activate(_player, Mobile);
             return true;
         }
 
         // 새로 생성된 적을 저장 위치로 옮긴다. 이미 회수한 잔해는 등록하지 않는다
         internal void Restore(Snapshot saved)
         {
-            health = saved.Health;
+            _health = saved.Health;
             _pointIndex = saved.Point;
             _direction = saved.Direction;
             if (Mobile)
                 _agent.Warp(saved.Position);
             transform.SetPositionAndRotation(saved.Position, saved.Rotation);
-            if (health > 0)
+            if (_health > 0)
             {
                 SetPhase(Powered ? Phase.Patrol : Phase.Offline);
                 return;
             }
 
             DisableUnit(true);
-            if (saved.HasReward)
+            if (saved.HasReward && !IsGateUnit)
                 reward.Activate(_player, Mobile);
         }
 
@@ -211,10 +286,8 @@ namespace Blackout.Enemies
                 _locomotion.Collapse(restoring);
                 _agent.enabled = false;
             }
-            else
-            {
+            else if (_gateUnit == null)
                 view.PowerDown(_mount, _power, restoring);
-            }
 
             enabled = false;
         }
@@ -235,10 +308,10 @@ namespace Blackout.Enemies
         // 장비를 실제로 사용했을 때만 주변 이동형에게 위치를 알린다
         private void HearNoise(AttackKind kind)
         {
-            if (health <= 0 || !_game.IsPlaying)
+            if (_health <= 0 || !_game.IsPlaying)
                 return;
 
-            if (Vector3.Distance(transform.position, _player.transform.position) <= sight)
+            if (Vector3.Distance(transform.position, _player.transform.position) <= balance.Sight)
                 RememberPlayer();
         }
 
@@ -282,10 +355,19 @@ namespace Blackout.Enemies
         }
 
         // 예고가 끝나거나 취소된 직후에는 곧바로 다시 시작하지 않는다
+        // 후딜 동안 발은 제자리에 두고 시야 안의 플레이어만 천천히 따라본다.
+        private void FaceDuringRecovery(Vector3 target)
+        {
+            Vector3 direction = Vector3.ProjectOnPlane(target - transform.position, Vector3.up);
+            if (direction.sqrMagnitude > 0.001f)
+                transform.rotation = Quaternion.RotateTowards(transform.rotation,
+                    Quaternion.LookRotation(direction), 120f * Time.deltaTime);
+        }
+
         private void BeginRecovery()
         {
             SetPhase(Phase.Recovery);
-            _deadline = Time.time + recoverySeconds;
+            _deadline = Time.time + balance.RecoverySeconds;
         }
 
         // 예고를 벗어나면 선을 지우고 예고와 대기 중에는 추적 이동을 멈춘다
@@ -294,15 +376,23 @@ namespace Blackout.Enemies
             if (State == phase && phase != Phase.Offline)
                 return;
 
+            if (Mobile && phase == Phase.Recovery)
+                _locomotion.BeginRecovery(IsDashing ? _tracker.DashRecovery : balance.RecoverySeconds);
+
+            if (phase != Phase.Chase)
+                _laser?.Cancel();
+
             State = phase;
             if (Mobile)
-                _locomotion.SetChasing(phase == Phase.Chase);
+                _agent.speed = phase == Phase.Chase ? _tracker.ChaseSpeed : _tracker.PatrolSpeed;
 
-            bool stopMovement = phase == Phase.Warning || phase == Phase.Dead;
+            bool stopMovement = IsDashing || phase == Phase.Warning || phase == Phase.Dead;
             if (Mobile && stopMovement && _agent.isOnNavMesh)
                 _agent.isStopped = true;
 
             view.SetPhase(phase);
+            if (_gateUnit != null)
+                _gateUnit.ApplyPhase(phase);
         }
     }
 }

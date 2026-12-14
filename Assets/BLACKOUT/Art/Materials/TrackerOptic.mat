@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_Name: TrackerOptic
+  m_Shader: {fileID: 4800000, guid: 7b09c7e5265d41b3ab220064f29d0bd3, type: 3}
+  m_CustomRenderQueue: -1
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Energy: 1
+    - _Flare: 0
+    m_Colors:
+    - _Tint: {r: 1, g: 0.09, b: 0.035, a: 1}
