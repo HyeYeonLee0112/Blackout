@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb7098bd1474c0d458fda0a8384414ee, type: 3}
+  m_Name: GuardianRadio
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Dialogue.DialogueSequence
+  speaker: "\uC791\uC804 \uD1B5\uC81C\uC2E4"
+  allowSkip: 0
+  completionText: ""
+  lines:
+  - text: "\uacbd\ube44 \ub85c\ubd07\uc758 \uccb4\ub825\uc744 <highlight>50%</highlight>\uae4c\uc9c0 \ub0ae\ucdb0. \uacfc\uc5f4\uc744 \uc720\ub3c4\ud574\uc57c \ud574."
+    controlHints: []
+  - text: "\uacfc\uc5f4 \ud655\uc778. \uc911\uc559 \ub0c9\uac01\uae30\uc5d0 <highlight>\uc804\ub825 2\uce78</highlight>\uc744 \ub123\uc5b4. \ud6c4\uba74 \ucf54\uc5b4\uac00 \uc5f4\ub9b4 \uac70\uc57c."
+    controlHints: []
+  - text: "\uc9c0\uae08\uc774\uc57c! \ub4a4\ub85c \ub3cc\uc544\uac00\uc11c <highlight>\ud6c4\uba74 \ucf54\uc5b4</highlight>\ub97c \ub178\ub824."
+    controlHints: []
+  - text: "\ucf54\uc5b4\uac00 \ub2eb\ud614\uc5b4. \ub0c9\uac01\uae30\uc5d0\uc11c <highlight>\uc804\ub825 \ud55c \uce78</highlight>\uc744 \ud68c\uc218\ud55c \ub4a4 \ub2e4\uc2dc \ub123\uc5b4."
+    controlHints: []

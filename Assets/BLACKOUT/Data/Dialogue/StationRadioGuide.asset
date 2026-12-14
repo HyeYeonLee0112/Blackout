@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8d8c597b6b749bfb54096b012193f44, type: 3}
+  m_Name: StationRadioGuide
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Dialogue.StationRadioGuide
+  cues:
+  - area: 1
+    goal: 1
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\ud1b5\ub85c\uc5d0 \ucd94\uc801 \ub85c\ubd07\uc774 \uc788\uc5b4. \uae38\uc744 \ud655\ubcf4\ud574."
+      controlHints: []
+  - area: 1
+    goal: 3
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\uc4f0\ub7ec\uc9c4 \ub85c\ubd07\uc5d0 \ub2e4\uac00\uac00 <highlight>E</highlight>\ub97c \uae38\uac8c \ub20c\ub7ec. \uc804\ub825\uc744 \ud68c\uc218\ud560 \uc218 \uc788\uc5b4."
+      controlHints: []
+  - area: 2
+    goal: 3
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\uc804\ub825\uc774 \uc5c6\uc5b4. \ud1b5\ub85c\uc5d0 \ub0a8\uc740 \ub85c\ubd07 \uc794\ud574\ub97c \ud655\uc778\ud574."
+      controlHints: []
+  - area: 2
+    goal: 4
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\uac8c\uc774\ud2b8 \uc591\ucabd\uc5d0 \ud3ec\ud0d1\uc774 \uc788\uc5b4. \uc624\ub978\ucabd \ub2e8\uc790\uc5d0 <highlight>\uc804\ub825 \ud55c \uce78</highlight>\uc744 \ub123\uc5b4."
+      controlHints: []
+  - area: 3
+    goal: 7
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\uc2b9\uac15\uc7a5\uc5d0 \uc9c4\uc785\ud588\uad70. \uc8fc\ubcc0 \ub85c\ubd07\ubd80\ud130 \uc815\ub9ac\ud574."
+      controlHints: []
+  - area: 3
+    goal: 20
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\uc2b9\uac15\uae30\ub97c \uc4f0\ub824\uba74 1\uce35 \ub09c\uac04\uc744 \ub530\ub77c <highlight>\uc804\ub825 \uc81c\uc5b4\uc2e4</highlight>\ub85c \uac00."
+      controlHints: []
+  - area: 3
+    goal: 21
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\uc804\ub825\uc774 \ubd80\uc871\ud574. <highlight>P1 \ube44\uc0c1 \ubcf4\uae09</highlight> \ub2e8\uc790\ubd80\ud130 \ud655\uc778\ud574."
+      controlHints: []
+  - area: 3
+    goal: 22
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\uc774\uc81c <highlight>L1 \ub2e8\uc790</highlight>\uc5d0 \ubd80\uc871\ud55c \ub9cc\ud07c \ucc44\uc6cc. \ub450 \uce78\uc774\uba74 \ub3fc."
+      controlHints: []
+  - area: 3
+    goal: 23
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\uc2b9\uac15\uae30\uc5d0 \uc804\ub825\uc774 \ub4e4\uc5b4\uc654\uc5b4. \ubc16\uc73c\ub85c \ub098\uac00\uc11c <highlight>L1 \uc2b9\uac15\uc7a5</highlight>\uc73c\ub85c \uac00."
+      controlHints: []
+  - area: 3
+    goal: 29
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\uadf8\ub798, \uc810\uac80 \uacc4\ub2e8\ub3c4 \uc704\uce35\uc73c\ub85c \uc774\uc5b4\uc838. \uadf8\ub300\ub85c \uc62c\ub77c\uac00."
+      controlHints: []
+  - area: 3
+    goal: 28
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\uc0c1\ubd80 \uc815\ube44 \ud1b5\ub85c \ub05d\uc774 <highlight>\uc911\uc559 \uad00\uc81c\ud0d1</highlight>\uc774\uc57c."
+      controlHints: []
+  - area: 4
+    goal: 9
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\uad00\uc81c\ud0d1\uc5d0 \ub3c4\ucc29\ud588\uad70. \ub0a8\uc740 \ucd94\uc801 \ub85c\ubd07\uc744 \uc815\ub9ac\ud574."
+      controlHints: []
+  - area: 4
+    goal: 3
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\uc1a1\uc804\uc5d0 \uc4f8 \uc804\ub825\uc774 \ud55c \uce78 \ud544\uc694\ud574. \uc8fc\ubcc0 \uc794\ud574\ub97c \ud655\uc778\ud574."
+      controlHints: []
+  - area: 4
+    goal: 11
+    delay: 0.35
+    duration: 4.5
+    line:
+      text: "\uacbd\ube44 \ub85c\ubd07 \uc815\uc9c0 \ud655\uc778. <highlight>\uc1a1\uc804 \uc7a5\uce58</highlight>\uc5d0 \ud55c \uce78\ub9cc \ub123\uc73c\uba74 \ub05d\uc774\uc57c."
+      controlHints: []

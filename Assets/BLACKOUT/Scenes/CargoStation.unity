@@ -60895,6 +60895,7 @@ GameObject:
   - component: {fileID: 1755391132}
   - component: {fileID: 1755391134}
   - component: {fileID: 1755391135}
+  - component: {fileID: 1755391136}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -60937,6 +60938,24 @@ Canvas:
   m_CorrespondingSourceObject: {fileID: 7730189203822185801, guid: b5b3623f157e66e409d92486ca3d127d, type: 3}
   m_PrefabInstance: {fileID: 1365305395}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1755391136
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1755391129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4e8958fffd14eb48f7fa29ae5f52ffe, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.UI.GuardianRadioPresenter
+  game: {fileID: 1755391130}
+  progress: {fileID: 1269388041}
+  sequence: {fileID: 11400000, guid: 33edf28a4a9d41d6b45a6398ee68ef53, type: 2}
+  radioPrefab: {fileID: 5644360402300985960, guid: 3539d82c313aa444c91281f2a3ddd6d4, type: 3}
+  duration: 5
+  guide: {fileID: 11400000, guid: 54849f14306f43fd9cba20ef91b448be, type: 2}
 --- !u!114 &1755391134
 MonoBehaviour:
   m_ObjectHideFlags: 0
