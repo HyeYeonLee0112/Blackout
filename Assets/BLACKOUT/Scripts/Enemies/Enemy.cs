@@ -29,6 +29,7 @@ namespace Blackout.Enemies
         private NavMeshAgent _agent;
         private TrackerLocomotion _locomotion;
         private PatrolRoute _route;
+        private TrackerBoundary _boundary;
         private int _pointIndex = 1;
         private int _direction = 1;
         private Vector3 _lastKnown;
@@ -36,6 +37,8 @@ namespace Blackout.Enemies
         private float _deadline;
         private float _nextPath;
 
+        // 에디터가 플레이 중 스크립트를 다시 불러온 경우에도 이동형만 경계 상태를 준비한다
+        private TrackerBoundary Boundary => _boundary ??= new TrackerBoundary(_agent);
         public Phase State { get; private set; }
         public int Health => health;
         internal bool InCombat => State == Phase.Chase || State == Phase.Search
@@ -108,6 +111,17 @@ namespace Blackout.Enemies
             Vector3 delta = target - view.Origin;
             float distance = delta.magnitude;
             bool visible = distance <= sight && CanSee(delta, distance);
+            if (Mobile && Boundary.WaitingForEntry)
+            {
+                if (!Boundary.CheckEntry(_player.transform.position))
+                {
+                    Move(false);
+                    return;
+                }
+
+                _nextPath = 0f;
+            }
+
             if (visible)
                 RememberPlayer();
 
@@ -208,7 +222,8 @@ namespace Blackout.Enemies
         // 시야 검사에서 자기 자신의 충돌 영역은 시작점을 내부에 두어 제외한다
         private bool CanSee(Vector3 delta, float distance)
         {
-            bool useFrontView = Mobile && State == Phase.Patrol && distance > 3f;
+            bool patrolling = Mobile && State == Phase.Patrol;
+            bool useFrontView = patrolling && !Boundary.WaitingForEntry && distance > 3f;
             if (useFrontView && Vector3.Dot(transform.forward, delta.normalized) < 0.25f)
                 return false;
 
@@ -230,6 +245,9 @@ namespace Blackout.Enemies
         // 시야나 소리가 끊기면 3초 동안 마지막 위치를 조사한다
         private void RememberPlayer()
         {
+            if (Mobile && Boundary.WaitingForEntry)
+                return;
+
             _lastKnown = _player.transform.position;
             _searchUntil = Time.time + 3f;
         }
@@ -249,6 +267,13 @@ namespace Blackout.Enemies
 
             _nextPath = Time.time + 0.2f;
             Vector3 destination = _lastKnown;
+            // 경계에 닿은 프레임에 순찰 경로를 요청해 정지하거나 다시 수색하지 않는다
+            if (State != Phase.Patrol && Boundary.ReachedBoundary(_lastKnown, out destination))
+            {
+                _searchUntil = 0f;
+                SetPhase(Phase.Patrol);
+            }
+
             if (State == Phase.Patrol)
                 destination = _route.GetDestination(transform.position, ref _pointIndex, ref _direction);
 
