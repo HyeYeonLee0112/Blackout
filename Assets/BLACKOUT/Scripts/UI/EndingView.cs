@@ -5,51 +5,45 @@ using UnityEngine.UI;
 
 namespace Blackout.UI
 {
-    // 도시 전경을 먼저 보여준 뒤 송전 결과와 다음 조작을 표시한다
+    // 검은 배경에서 복구된 도시 일러스트를 먼저 밝히고 결과와 메뉴를 이어서 보여 준다.
     public sealed class EndingView : MonoBehaviour
     {
-        [SerializeField] private Camera cityCamera;
-        [SerializeField] private Image curtain;
         [SerializeField] private CanvasGroup result;
+        [SerializeField] private CanvasGroup content;
+        [SerializeField, Min(0.1f)] private float revealSeconds = 1.8f;
+        [SerializeField, Min(0.1f)] private float menuSeconds = 0.85f;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button quitButton;
 
-        // 전환 중 화면에 보이지 않는 버튼이 입력을 받지 않도록 한다
-        public void Show(GameManager game, Renderer cityWindows)
+        public void Show(GameManager game)
         {
-            result.alpha = 0f;
-            result.interactable = false;
-            result.blocksRaycasts = false;
             restartButton.onClick.AddListener(game.Restart);
             quitButton.onClick.AddListener(game.QuitGame);
-            StartCoroutine(RevealCity(cityWindows));
+            result.interactable = false;
+            result.blocksRaycasts = false;
+            result.alpha = 0f;
+            content.alpha = 0f;
+            StartCoroutine(Reveal());
         }
 
-        // 클리어로 게임 시간이 멈춰도 카메라 이동과 화면 전환은 계속 진행한다
-        private IEnumerator RevealCity(Renderer cityWindows)
+        private IEnumerator Reveal()
         {
-            const float duration = 4f;
-            float startFov = cityCamera.fieldOfView;
+            yield return FadeIn(result, revealSeconds);
+            yield return FadeIn(content, menuSeconds);
+            result.interactable = true;
+            result.blocksRaycasts = true;
+            restartButton.Select();
+        }
+
+        // 클리어 시 게임 시간은 멈추므로 화면 전환에는 실제 경과 시간을 쓴다.
+        private static IEnumerator FadeIn(CanvasGroup group, float duration)
+        {
             float elapsed = 0f;
-            // 건물의 어두운 윤곽이 드러난 다음 창문에 불이 들어온다
-            cityWindows.enabled = false;
             while (elapsed < duration)
             {
-                elapsed = Mathf.Min(duration, elapsed + Time.unscaledDeltaTime);
-                float progress = Mathf.SmoothStep(0f, 1f, elapsed / duration);
-                cityCamera.fieldOfView = Mathf.Lerp(startFov, startFov - 8f, progress);
-                curtain.color = Color.black * (1f - Mathf.InverseLerp(0.1f, 1.1f, elapsed));
-                if (elapsed >= 1.25f && !cityWindows.enabled)
-                    cityWindows.enabled = true;
-
-                result.alpha = Mathf.InverseLerp(1.5f, 2.2f, elapsed);
-                if (!result.interactable && result.alpha >= 1f)
-                {
-                    result.interactable = true;
-                    result.blocksRaycasts = true;
-                    restartButton.Select();
-                }
                 yield return null;
+                elapsed += Time.unscaledDeltaTime;
+                group.alpha = Mathf.SmoothStep(0f, 1f, elapsed / duration);
             }
         }
     }

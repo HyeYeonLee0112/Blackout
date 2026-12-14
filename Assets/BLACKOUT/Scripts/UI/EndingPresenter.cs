@@ -4,13 +4,12 @@ using UnityEngine;
 
 namespace Blackout.UI
 {
-    // 송전이 끝난 시점의 플레이 결과를 도시 전경과 함께 한 번만 표시한다
+    // 송전이 끝난 시점의 플레이 결과를 성공 일러스트와 함께 한 번만 표시한다
     [RequireComponent(typeof(GameManager))]
     public sealed class EndingPresenter : MonoBehaviour
     {
         [SerializeField] private Player player;
         [SerializeField] private Canvas hud;
-        [SerializeField] private Renderer cityWindows;
         [SerializeField] private EndingView endingPrefab;
 
         private GameManager _game;
@@ -45,7 +44,7 @@ namespace Blackout.UI
             firstPerson.gameObject.SetActive(false);
             hud.enabled = false;
             _ending = Instantiate(endingPrefab);
-            _ending.Show(_game, cityWindows);
+            _ending.Show(_game);
         }
     }
 }

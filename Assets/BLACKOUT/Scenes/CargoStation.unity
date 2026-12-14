@@ -60932,7 +60932,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.UI.EndingPresenter
   player: {fileID: 142483689}
   hud: {fileID: 1755391133}
-  cityWindows: {fileID: 85249427}
   endingPrefab: {fileID: 7103551655337678404, guid: a84e0f473a9c4414fa2c0d4af55d3aa8, type: 3}
 --- !u!223 &1755391133 stripped
 Canvas:
