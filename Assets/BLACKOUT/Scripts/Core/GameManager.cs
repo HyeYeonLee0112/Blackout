@@ -22,6 +22,7 @@ namespace Blackout.Core
         private static RestartMode? _pendingRestart;
         private bool _mainMenuRegistered;
         private GameState _settingsOrigin;
+        private AudioSource _music;
         private bool _canResumeWithClick;
         private int _resumeFrame = -1;
         private GameSettings _settings;
@@ -51,6 +52,10 @@ namespace Blackout.Core
         // 플레이어가 첫 입력을 읽기 전에 저장값을 적용한다
         private void Awake()
         {
+            _music = GetComponent<AudioSource>();
+            if (_music != null)
+                _music.ignoreListenerPause = true;
+
             _originalVolume = AudioListener.volume;
             AudioListener.volume = Settings.Volume;
         }
@@ -370,12 +375,27 @@ namespace Blackout.Core
             ChangeState(GameState.Paused);
         }
 
+        // 시작 화면과 무전 브리핑에는 음악만 남기고, 일시정지 시에는 재생 위치를 보존한다.
+        private void UpdateMusic(GameState state)
+        {
+            if (_music == null)
+                return;
+
+            bool inMenu = state == GameState.MainMenu
+                || (state == GameState.Settings && _settingsOrigin == GameState.MainMenu);
+            if (inMenu || state == GameState.Briefing || state == GameState.Playing)
+                _music.UnPause();
+            else
+                _music.Pause();
+        }
+
         // nextState에 맞게 시간과 소리, 커서를 적용한 후 구독자에게 한 번 알린다
         private void ChangeState(GameState nextState)
         {
             CurrentState = nextState;
             Time.timeScale = IsPlaying ? 1f : 0f;
             AudioListener.pause = !IsPlaying;
+            UpdateMusic(nextState);
             GameCursor.SetLocked(IsPlaying && Time.frameCount != _resumeFrame);
             StateChanged?.Invoke(CurrentState);
         }

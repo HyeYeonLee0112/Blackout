@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: aea02397d2a9f9044a2f9825f51d159f
+AudioImporter:
+  externalObjects: {}
+  serializedVersion: 8
+  defaultSettings:
+    serializedVersion: 2
+    loadType: 2
+    sampleRateSetting: 0
+    sampleRateOverride: 44100
+    compressionFormat: 1
+    quality: 0.8
+    conversionMode: 0
+    preloadAudioData: 0
+  platformSettingOverrides: {}
+  forceToMono: 0
+  normalize: 1
+  loadInBackground: 0
+  ambisonic: 0
+  3D: 1
+  userData: Pondering the Cosmos by Ruskerdax | CC0 | https://opengameart.org/content/pondering-the-cosmos
+  assetBundleName: 
+  assetBundleVariant: 
