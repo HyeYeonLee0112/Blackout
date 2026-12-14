@@ -47,6 +47,14 @@ namespace Blackout.Players
         public event Action<MaterialBundle> Collected;
         public event Action Changed;
 
+        // 수색 알림을 보내지 않고 저장한 수량으로 교체한다
+        internal void Restore(MaterialBundle materials, int kits)
+        {
+            Stock = materials;
+            RepairKits = kits;
+            Changed?.Invoke();
+        }
+
         // 한 묶음을 전부 받을 수 있는지 먼저 검사하고 공구와 배선은 남긴다
         internal bool TryCraft(Recipe recipe, Player player, out string reason)
         {

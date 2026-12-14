@@ -23,7 +23,7 @@ namespace Blackout.Players
         public const double ChargeSeconds = 1.0;
 
         private const int InitialPower = 2;
-        private readonly PowerStorage _power = new PowerStorage(MaxPower, InitialPower);
+        private PowerStorage _power = new PowerStorage(MaxPower, InitialPower);
         private bool _isTransferring;
 
         // 게임 시간으로 기록한 누름 시각이다. null이면 해제 입력을 받아도 실행할 동작이 없다
@@ -42,6 +42,16 @@ namespace Blackout.Players
         public event Action<AttackKind> AttackPerformed;
         // 실행하지 못한 종류를 HUD에 전달한다. 자원은 차감하지 않고 판정도 요청하지 않는다
         public event Action<AttackKind> ResourceShortage;
+
+        // 획득량을 더하지 않고 저장값으로 교체한 뒤 HUD와 발광을 갱신한다
+        internal void Restore(int ammo, int power, WeaponMode mode)
+        {
+            Ammo = ammo;
+            _power = new PowerStorage(MaxPower, power);
+            Mode = mode;
+            ModeChanged?.Invoke(Mode);
+            Changed?.Invoke();
+        }
 
         // 자원은 그대로 두고 선택한 모드만 바꾼다
         public void ToggleMode()

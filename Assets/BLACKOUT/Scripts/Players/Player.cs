@@ -47,6 +47,32 @@ namespace Blackout.Players
 
         // 변경과 실패 처리를 확정한 뒤 실제 증감량을 HUD에 전달한다
         public event Action<int> DurabilityChanged;
+        public event Action<string> CheckpointNotice;
+
+        internal bool CanSavePosition => !IsDead && _movement.IsGrounded;
+
+        // 씬을 다시 불러올 때 이전 플레이어의 참조 대신 값만 전달한다
+        internal readonly struct Snapshot
+        {
+            internal readonly Vector3 Position;
+            internal readonly float Yaw, Pitch;
+            internal readonly int Damage, Ammo, Power, Kits;
+            internal readonly WeaponMode Mode;
+            internal readonly MaterialBundle Materials;
+
+            internal Snapshot(Player player)
+            {
+                Position = player.transform.position;
+                Yaw = player.transform.eulerAngles.y;
+                Pitch = player._look.CurrentPitch;
+                Damage = player._damageTaken;
+                Ammo = player.Equipment.Ammo;
+                Power = player.Equipment.Power;
+                Mode = player.Equipment.Mode;
+                Materials = player.Inventory.Stock;
+                Kits = player.Inventory.RepairKits;
+            }
+        }
 
         // 공용 프리팹 루트에 있는 시점과 이동 컴포넌트를 한 번만 찾는다
         private void Awake()
@@ -185,6 +211,19 @@ namespace Blackout.Players
             Equipment.CancelAttack();
             _interaction.ResetInteraction();
         }
+
+        // 새 씬의 시작 위치를 덮어쓴다. 피해나 수색 보상 이벤트는 재생하지 않는다
+        internal void Restore(Snapshot saved)
+        {
+            _movement.SetStartPose(saved.Position, saved.Yaw);
+            _look.SetPitch(saved.Pitch);
+            _damageTaken = saved.Damage;
+            Inventory.Restore(saved.Materials, saved.Kits);
+            Equipment.Restore(saved.Ammo, saved.Power, saved.Mode);
+            DurabilityChanged?.Invoke(0);
+        }
+
+        internal void NotifyCheckpoint(string message) => CheckpointNotice?.Invoke(message);
 
         // 닫기 버튼과 키보드가 같은 상태 전환을 사용한다
         public void CloseInventory() => gameManager?.CloseInventory();
