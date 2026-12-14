@@ -93610,6 +93610,13 @@ MonoBehaviour:
   leftCircuit: {fileID: 1537901734}
   rightCircuit: {fileID: 1547160430}
   coolingCircuit: {fileID: 736244037}
+  guardianPrefab: {fileID: 361122490732439227, guid: ea50574618b832646828f398a2e97aee, type: 3}
+  guardianAnchor: {fileID: 2016732458}
+  coolingActive: {fileID: 120213214}
+  coolingIdle: {fileID: 674519870}
+  towerAlerts:
+  - {fileID: 1731807838}
+  - {fileID: 1039286901}
   tower: {fileID: 1849773006}
   corridorEntry: {fileID: 1949541398}
   checkpointEntry: {fileID: 2063362048}

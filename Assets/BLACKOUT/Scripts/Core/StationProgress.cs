@@ -12,7 +12,8 @@ namespace Blackout.Core
     public enum StationGoal
     {
         EnterCorridor, ClearCorridor, ReachGate, RecoverPower, SupplyGate, CrossGate,
-        ReachLift, ClearLift, ClimbStairs, ClearTower, ReachConsole, SupplyConsole, Restored
+        ReachLift, ClearLift, ClimbStairs, ClearTower, ReachConsole, SupplyConsole, Restored,
+        Guard, Cool, ResetCooler, OpeningCore, RearCore, Shutdown
     }
 
     // 최종 송전 장치에서 진행 상태를 관리한다. 구역을 되돌아가도 완료한 단계는 유지한다
@@ -26,11 +27,11 @@ namespace Blackout.Core
         [SerializeField] private GameObject onlineGrid;
         [SerializeField] private GameObject offlineGrid;
         [SerializeField] private SecurityGateSocket gate;
+        [SerializeField] private FacilityPower coolingCircuit;
 #if UNITY_EDITOR
         [Header("QA 환경 초기화")]
         [SerializeField] private FacilityPower leftCircuit;
         [SerializeField] private FacilityPower rightCircuit;
-        [SerializeField] private FacilityPower coolingCircuit;
         [SerializeField] private Blackout.Environment.BlackoutControlTowerPreview tower;
 #endif
         [SerializeField] private Transform corridorEntry;
@@ -39,6 +40,13 @@ namespace Blackout.Core
         [SerializeField] private PatrolRoute[] liftRoutes;
         [SerializeField] private PatrolRoute[] towerRoutes;
 
+        [SerializeField] private TowerGuardian guardianPrefab;
+        [SerializeField] private Transform guardianAnchor;
+        [SerializeField] private GameObject coolingActive;
+        [SerializeField] private GameObject coolingIdle;
+        [SerializeField] private GameObject[] towerAlerts;
+
+        private TowerGuardian _guardian;
         private FacilityPower _console;
         private bool _enteredCorridor;
 
@@ -50,6 +58,8 @@ namespace Blackout.Core
         private void Awake()
         {
             _console = GetComponent<FacilityPower>();
+            _guardian = Instantiate(guardianPrefab, guardianAnchor.position, Quaternion.Euler(0f, -90f, 0f), guardianAnchor);
+            _guardian.Initialize(gameManager, player, coolingCircuit);
         }
 
         // 최종 단자가 실제로 전력을 받은 순간에만 결과를 확정한다
@@ -112,6 +122,8 @@ namespace Blackout.Core
         // 화면 표시와 무관하게 도시 전력망을 켜고 게임 진행을 멈춘다
         private void CompleteTransmission()
         {
+            if (!_guardian.Defeated)
+                return;
             if (!_console.IsPowered || !gameManager.IsPlaying)
                 return;
 
@@ -127,6 +139,7 @@ namespace Blackout.Core
             if (Area != StationArea.LoadingBay)
                 _enteredCorridor = true;
 
+            UpdateCooling();
             Remaining = 0;
             Goal = GetGoal();
             if (!gameManager.IsPlaying)
@@ -165,7 +178,10 @@ namespace Blackout.Core
                 return "보안 검문소 통과 필요";
 
             int remaining = PatrolRoute.CountRemaining(liftRoutes) + PatrolRoute.CountRemaining(towerRoutes);
-            return remaining > 0 ? $"추적 로봇 {remaining}대 남음" : null;
+            if (remaining > 0)
+                return $"추적 로봇 {remaining}대 남음";
+
+            return _guardian.Defeated ? null : "관제탑 경비 로봇 작동 중";
         }
 
         // 화물역 진행 축의 월드 좌표 x를 씬에 배치한 구역 경계와 비교한다
@@ -186,7 +202,7 @@ namespace Blackout.Core
         // 적이 다른 구역으로 이동해도 처음 배정된 경로를 기준으로 남은 수를 계산한다
         private StationGoal GetGoal()
         {
-            if (_console.IsPowered)
+            if (_console.IsPowered && _guardian.Defeated)
                 return StationGoal.Restored;
             if (!gate.HasPassed)
                 return GetGateGoal();
@@ -199,10 +215,60 @@ namespace Blackout.Core
             if (Remaining > 0)
                 return Area == StationArea.Tower ? StationGoal.ClearTower : StationGoal.ClimbStairs;
 
+            if (!_guardian.Defeated)
+                return GetGuardianGoal();
+
             if (player.Equipment.Power == 0)
                 return StationGoal.RecoverPower;
 
             return Area == StationArea.Tower ? StationGoal.SupplyConsole : StationGoal.ReachConsole;
+        }
+
+        // 전력은 그대로 남지만 실제 냉각 흐름은 덮개가 열려 있는 동안에만 표시한다
+        private void UpdateCooling()
+        {
+            bool active = _guardian.State == TowerGuardian.Phase.Opening
+                || _guardian.State == TowerGuardian.Phase.Exposed;
+            if (coolingActive.activeSelf != active)
+                coolingActive.SetActive(active);
+            if (coolingIdle.activeSelf == _guardian.CoolingUnlocked)
+                coolingIdle.SetActive(!_guardian.CoolingUnlocked);
+
+            if (_guardian.Health > 0)
+                return;
+
+            foreach (GameObject alert in towerAlerts)
+            {
+                if (alert.activeSelf)
+                    alert.SetActive(false);
+            }
+        }
+
+        private StationGoal GetGuardianGoal()
+        {
+            if (Area != StationArea.Tower)
+                return StationGoal.ClimbStairs;
+
+            if (gameManager.IsPlaying)
+                _guardian.Wake();
+
+            Remaining = _guardian.Percent;
+            if (_guardian.Health == 0)
+                return StationGoal.Shutdown;
+            if (!_guardian.CoolingUnlocked)
+                return StationGoal.Guard;
+            if (_guardian.State == TowerGuardian.Phase.Exposed)
+            {
+                Remaining = _guardian.SecondsLeft;
+                return StationGoal.RearCore;
+            }
+            if (_guardian.State == TowerGuardian.Phase.Opening)
+                return StationGoal.OpeningCore;
+            if (coolingCircuit.IsPowered)
+                return StationGoal.ResetCooler;
+
+            Remaining = coolingCircuit.Amount;
+            return StationGoal.Cool;
         }
 
         // 문이 열려도 통과 전에 전력을 회수하면 다시 주입할 방법을 안내한다
