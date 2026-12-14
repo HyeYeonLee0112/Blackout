@@ -8,6 +8,7 @@ namespace Blackout.Core
         Paused,
         Failed,
         Cleared,
-        Restarting
+        Restarting,
+        Inventory
     }
 }

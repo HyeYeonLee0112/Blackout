@@ -33,7 +33,7 @@ namespace Blackout.Players
 
         public EquipmentState Equipment { get; } = new EquipmentState();
         public MaterialInventory Inventory { get; } = new MaterialInventory();
-        public bool IsInventoryOpen { get; private set; }
+        public bool IsInventoryOpen => gameManager != null && gameManager.CurrentState == GameState.Inventory;
         public WeaponMode CurrentWeaponMode => Equipment.Mode;
 
         public int MaxDurability => survivalSettings.MaxDurability;
@@ -106,9 +106,12 @@ namespace Blackout.Players
 
             if (canReadInput)
             {
-                // 보관함은 플레이를 멈추지 않는 조회용 패널이다
-                if (Input.GetKeyDown(KeyCode.Tab))
-                    IsInventoryOpen = !IsInventoryOpen;
+                // 보관함을 연 프레임에는 이동과 상호작용을 처리하지 않는다
+                if (gameManager != null && Input.GetKeyDown(KeyCode.Tab))
+                {
+                    gameManager.OpenInventory();
+                    return;
+                }
 
                 Vector2 mouseDelta = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
                 if (_look.isActiveAndEnabled)
@@ -181,6 +184,9 @@ namespace Blackout.Players
             Equipment.CancelAttack();
             _interaction.ResetInteraction();
         }
+
+        // 닫기 버튼과 키보드가 같은 상태 전환을 사용한다
+        public void CloseInventory() => gameManager?.CloseInventory();
 
         // 남은 내구도 안에서만 피해를 반영하고 실제로 감소한 경우에만 true를 반환한다
         public bool TryTakeDamage(int amount)

@@ -58,6 +58,13 @@ namespace Blackout.Core
             if (!Application.isFocused || CurrentState == GameState.Restarting)
                 return;
 
+            if (CurrentState == GameState.Inventory)
+            {
+                if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.Escape))
+                    CloseInventory();
+                return;
+            }
+
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 if (IsPlaying)
@@ -86,6 +93,23 @@ namespace Blackout.Core
                 _resumeFrame = Time.frameCount;
                 GameCursor.SetLocked(true);
             }
+        }
+
+        // 조합 중에는 시간과 플레이어 입력을 멈추고 마우스를 풀어 준다
+        internal void OpenInventory()
+        {
+            if (IsPlaying)
+                ChangeState(GameState.Inventory);
+        }
+
+        // 닫기 클릭을 게임 입력으로 다시 처리하지 않는다
+        internal void CloseInventory()
+        {
+            if (CurrentState != GameState.Inventory)
+                return;
+
+            _resumeFrame = Time.frameCount;
+            ChangeState(GameState.Playing);
         }
 
         // 정지 또는 재시작 중에 씬을 떠날 때 전역 시간과 오디오 설정을 복구한다
