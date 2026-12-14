@@ -144,7 +144,8 @@ namespace Blackout.Players
                 return;
 
             // 누른 시간을 먼저 판별하고 시작 시각을 지운다. 전력이 부족해도 같은 해제 입력을 다시 처리하지 않는다
-            bool charged = now - _pulseStartTime.Value >= ChargeSeconds;
+            // 정확히 완료 시각에 놓아도 경과 시간의 뺄셈 오차로 기본 펄스가 나가지 않게 한다
+            bool charged = now >= _pulseStartTime.Value + ChargeSeconds;
             CancelAttack();
             int cost = charged ? ChargedPulseCost : BasicPulseCost;
             AttackKind kind = charged ? AttackKind.ChargedPulse : AttackKind.Pulse;
