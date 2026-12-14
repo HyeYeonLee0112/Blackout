@@ -35,7 +35,7 @@ namespace Blackout.Enemies
         private Vector3 _cooler;
         private Material _lastLight;
 
-        internal void Initialize(TowerGuardian owner)
+        internal void Initialize(TowerGuardian owner, float waveRadius)
         {
             foreach (GuardianWeakPoint vent in vents)
                 vent.Bind(owner);
@@ -45,18 +45,17 @@ namespace Blackout.Enemies
             pulse.gameObject.SetActive(false);
             motion.Initialize(chassis);
 
-            // 예고선과 피해 판정에 같은 반지름과 각도를 사용한다
-            const int segments = 30;
-            sector.positionCount = segments + 3;
+            // 예고 원을 바닥에 닫힌 선으로 그린다. 기존 전방 부채꼴의 중심선은 사용하지 않는다.
+            const int segments = 72;
+            sector.loop = true;
+            sector.positionCount = segments;
             Vector3 floor = Vector3.up * 0.085f;
-            sector.SetPosition(0, floor);
-            for (int i = 0; i <= segments; i++)
+            for (int i = 0; i < segments; i++)
             {
-                float angle = TowerGuardian.Arc * ((float)i / segments - 0.5f);
+                float angle = 360f * i / segments;
                 Vector3 point = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
-                sector.SetPosition(i + 1, floor + point * TowerGuardian.Radius);
+                sector.SetPosition(i, floor + point * waveRadius);
             }
-            sector.SetPosition(segments + 2, floor);
         }
 
         internal void Begin(Phase state, Vector3 cooler)
@@ -68,6 +67,10 @@ namespace Blackout.Enemies
             core.SetOpen(state == Phase.Exposed);
             foreach (GuardianWeakPoint vent in vents)
                 vent.SetOpen(false);
+
+            // 냉각으로 공격이 중단된 뒤에는 이전 펄스가 약점 공략을 방해하지 않는다.
+            if (state == Phase.Opening)
+                pulse.gameObject.SetActive(false);
 
             if (state != Phase.Collapse)
                 return;
@@ -144,10 +147,12 @@ namespace Blackout.Enemies
         private Vector3 Origin => emitter.position;
 
         // 탄은 한 번 정한 방향으로만 날아가며 다음 공격 전에 수명이 끝난다
-        internal void Launch(Vector3 aim)
+        internal bool HasPulse => pulse.gameObject.activeSelf;
+
+        internal void Launch(Vector3 aim, float speed)
         {
             pulse.position = Origin;
-            _velocity = (aim - pulse.position).normalized * 8f;
+            _velocity = (aim - pulse.position).normalized * speed;
             _flight = 4f;
             pulse.gameObject.SetActive(true);
         }

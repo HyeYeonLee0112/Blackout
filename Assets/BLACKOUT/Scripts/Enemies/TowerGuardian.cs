@@ -14,18 +14,13 @@ namespace Blackout.Enemies
             Standby, Advance, Aim, Recoil, Raise, Recover, Overheat, Opening, Exposed, Closing, Restart, Collapse, Dead
         }
 
-        private const float AimSeconds = 1.2f;
-        private const float LockSeconds = 0.35f;
-        private const float ExposureSeconds = 8f;
-        internal const float Arc = 70f;
-        internal const float Radius = 7f;
+        private const float BodyRadius = 1.05f;
+        private const float FacingTolerance = 30f;
 
         [SerializeField] private GuardianRig rig;
-        [SerializeField, Min(4)] private int maxHealth = 120;
-        [SerializeField, Min(1)] private int pulseDamage = 16;
-        [SerializeField, Min(1)] private int impactDamage = 24;
-        [SerializeField, Min(0.1f)] private float speed = 1.8f;
+        [SerializeField] private GuardianBalance balance;
 
+        private readonly Collider[] _obstacles = new Collider[12];
         private readonly SurfaceQuery _sight = new SurfaceQuery();
         private Player _player;
         private GameManager _game;
@@ -34,16 +29,18 @@ namespace Blackout.Enemies
         private Vector3 _aim;
         private float _elapsed;
         private float _duration;
-        private bool _slamNext;
+        private bool _waveUsed;
         private bool _powered;
+
+        private GuardianBalance.Tempo Tempo => balance.GetTempo(Health);
 
         public Phase State { get; private set; }
         public int Health { get; private set; }
         internal Vector3 PlayerPosition => _player.transform.position;
-        public int Percent => Mathf.CeilToInt(100f * Health / maxHealth);
+        public int Percent => Mathf.CeilToInt(100f * Health / balance.MaxHealth);
         public bool Defeated => State == Phase.Dead;
-        public bool CoolingUnlocked => Health <= maxHealth / 2 && State != Phase.Overheat;
-        public int SecondsLeft => Mathf.CeilToInt(Mathf.Max(0f, ExposureSeconds - _elapsed));
+        public bool CoolingUnlocked => Health <= balance.MaxHealth / 2 && State != Phase.Overheat;
+        public int SecondsLeft => Mathf.CeilToInt(Mathf.Max(0f, balance.ExposureSeconds - _elapsed));
         private bool VentOpen => State == Phase.Recoil || State == Phase.Recover;
         private Vector3 Target => _player.transform.position + Vector3.up;
 
@@ -53,11 +50,11 @@ namespace Blackout.Enemies
             _player = player;
             _cooler = cooler;
             _home = transform.position;
-            Health = maxHealth;
+            Health = balance.MaxHealth;
             _powered = cooler.IsPowered;
             cooler.Changed += OnPowerChanged;
             cooler.SetGuardian(this);
-            rig.Initialize(this);
+            rig.Initialize(this, balance.WaveRadius);
             Enter(Phase.Standby, 0f);
         }
 
@@ -70,7 +67,7 @@ namespace Blackout.Enemies
         internal void Wake()
         {
             if (State == Phase.Standby)
-                Enter(Phase.Advance, 1.5f);
+                BeginAdvance();
         }
 
         private void Update()
@@ -79,11 +76,11 @@ namespace Blackout.Enemies
                 return;
 
             float delta = Time.deltaTime;
-            rig.TickPulse(_player, pulseDamage, delta);
+            rig.TickPulse(_player, balance.PulseDamage, delta);
             _elapsed += delta;
             if (State == Phase.Advance)
                 Advance(delta);
-            if (State == Phase.Aim && _elapsed < AimSeconds - LockSeconds)
+            if (State == Phase.Aim && _elapsed < balance.AimTime - balance.LockTime)
                 _aim = Target;
 
             if (_duration > 0f && _elapsed >= _duration)
@@ -93,24 +90,65 @@ namespace Blackout.Enemies
             rig.Animate(State, progress, _aim, VentOpen && !CoolingUnlocked);
         }
 
-        // 관제탑 중앙 설비와 뒤쪽 송전석 사이의 빈 작업 구역 안에서만 전진한다
+        // 거리가 멀 때는 전진 시간을 더 주되 경계에서 무한히 걷지 않는다.
+        private void BeginAdvance()
+        {
+            float distance = Vector3.Distance(_player.transform.position, transform.position);
+            float duration = distance > balance.WaveRadius ? Tempo.Pursuit : Tempo.Advance;
+            Enter(Phase.Advance, duration);
+        }
+
         private void Advance(float delta)
         {
             Vector3 direction = _player.transform.position - transform.position;
             direction.y = 0f;
+            rig.Step(0f);
             if (direction.sqrMagnitude < 0.01f)
                 return;
 
             Quaternion facing = Quaternion.LookRotation(direction);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, 150f * delta);
-            Vector3 next = transform.position;
-            if (direction.magnitude > 4f && Quaternion.Angle(transform.rotation, facing) < 30f)
-            {
-                next += transform.forward * (speed * delta);
-                next = _home + Vector3.ClampMagnitude(next - _home, 3.5f);
-            }
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, facing, balance.TurnSpeed * delta);
+            float gap = direction.magnitude - balance.StopDistance;
+            if (gap <= 0f || Quaternion.Angle(transform.rotation, facing) >= FacingTolerance)
+                return;
+
+            float step = Mathf.Min(gap, Tempo.Speed * delta);
+            Vector3 next = transform.position + direction.normalized * step;
+            next = _home + Vector3.ClampMagnitude(next - _home, balance.TerritoryRadius);
+            if (!CanOccupy(next))
+                return;
+
             rig.Step(Vector3.Distance(next, transform.position));
             transform.position = next;
+        }
+
+        // 냉각기 양옆의 조작 동선과 보스 뒤로 돌아갈 공간을 남긴다.
+        private bool CanOccupy(Vector3 next)
+        {
+            Vector3 offset = next - _cooler.transform.position;
+            offset.y = 0f;
+            if (offset.magnitude < balance.CoolerClearance)
+                return false;
+
+            Vector3 bottom = next + Vector3.up * (BodyRadius + 0.08f);
+            Vector3 top = next + Vector3.up * 2.1f;
+            int count = Physics.OverlapCapsuleNonAlloc(bottom, top, BodyRadius, _obstacles,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (!_obstacles[i].transform.IsChildOf(transform))
+                    return false;
+
+            return true;
+        }
+
+        private bool InWaveRange()
+        {
+            Vector3 offset = _player.transform.position - transform.position;
+            if (Mathf.Abs(offset.y) > 1.8f)
+                return false;
+
+            offset.y = 0f;
+            return offset.magnitude <= balance.WaveRadius;
         }
 
         private void FinishPhase()
@@ -119,29 +157,33 @@ namespace Blackout.Enemies
             {
                 case Phase.Advance:
                     _aim = Target;
-                    if (_slamNext)
-                        Enter(Phase.Raise, 1.5f);
+                    // 충격파는 근처에 대상이 있을 때만 쓰고 연속 사용하지 않는다.
+                    if (!_waveUsed && InWaveRange())
+                        Enter(Phase.Raise, balance.WaveWarning);
                     else
-                        Enter(Phase.Aim, AimSeconds);
+                        Enter(Phase.Aim, balance.AimTime);
                     break;
                 case Phase.Aim:
-                    rig.Launch(_aim);
-                    _slamNext = true;
-                    Enter(Phase.Recoil, 1.6f);
+                    if (rig.HasPulse)
+                        return;
+
+                    rig.Launch(_aim, balance.PulseSpeed);
+                    _waveUsed = false;
+                    Enter(Phase.Recoil, Tempo.Recoil);
                     break;
                 case Phase.Raise:
-                    Impact();
-                    _slamNext = false;
-                    Enter(Phase.Recover, 2f);
+                    Shockwave();
+                    _waveUsed = true;
+                    Enter(Phase.Recover, balance.WaveRecovery);
                     break;
                 case Phase.Overheat:
                     if (_cooler.IsPowered)
                         Enter(Phase.Opening, 0.55f);
                     else
-                        Enter(Phase.Advance, 1.5f);
+                        BeginAdvance();
                     break;
                 case Phase.Opening:
-                    Enter(Phase.Exposed, ExposureSeconds);
+                    Enter(Phase.Exposed, balance.ExposureSeconds);
                     break;
                 case Phase.Exposed:
                     Enter(Phase.Closing, 0.5f);
@@ -153,19 +195,15 @@ namespace Blackout.Enemies
                     Enter(Phase.Dead, 0f);
                     break;
                 default:
-                    Enter(Phase.Advance, 1.5f);
+                    BeginAdvance();
                     break;
             }
         }
 
-        // 예고한 부채꼴 안에서 바닥 높이가 맞고 엄폐물이 없는 플레이어만 한 번 판정한다
-        private void Impact()
+        // 준비 동작이 끝날 때 원 안에 남아 있는 경우만 한 번 판정한다. 높이와 엄폐를 존중한다.
+        private void Shockwave()
         {
-            Vector3 offset = Target - (transform.position + Vector3.up);
-            if (Mathf.Abs(offset.y) > 1.8f)
-                return;
-            offset.y = 0f;
-            if (offset.magnitude > Radius || Vector3.Angle(transform.forward, offset) > Arc * 0.5f)
+            if (!InWaveRange())
                 return;
 
             Vector3 origin = transform.position + Vector3.up;
@@ -174,7 +212,7 @@ namespace Blackout.Enemies
                 if (!hit.transform.IsChildOf(_player.transform))
                     return;
             }
-            _player.TryTakeDamage(impactDamage);
+            _player.TryTakeDamage(balance.WaveDamage);
         }
 
         // 냉각 전력은 소모하지 않는다. 만료 후에는 회수했다 다시 채워야 열린다
@@ -205,7 +243,7 @@ namespace Blackout.Enemies
             if (amount <= 0)
                 return false;
 
-            int half = maxHealth / 2;
+            int half = balance.MaxHealth / 2;
             if (Health > half)
             {
                 int damage = rear && VentOpen ? amount : Mathf.Max(1, amount / 2);
@@ -230,7 +268,7 @@ namespace Blackout.Enemies
         // 첫 구간의 초과 피해를 버리고 덮개를 닫는다. 중간에 전력을 뽑아도 구간은 건너뛰지 않는다
         private void DamageCore(int amount)
         {
-            int threshold = maxHealth / 4;
+            int threshold = balance.MaxHealth / 4;
             if (Health > threshold)
             {
                 Health = Mathf.Max(threshold, Health - amount);

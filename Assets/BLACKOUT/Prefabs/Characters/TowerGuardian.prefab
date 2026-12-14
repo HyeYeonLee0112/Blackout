@@ -4313,10 +4313,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Enemies.TowerGuardian
   rig: {fileID: 4359783367384113371}
-  maxHealth: 120
-  pulseDamage: 16
-  impactDamage: 24
-  speed: 1.8
+  balance: {fileID: 11400000, guid: 8d44c092e11d48f385f5a4dacb315320, type: 2}
 --- !u!114 &2880112688764800118
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -54,7 +54,7 @@ namespace Blackout.Interactions
                 return "시설 사용 불가";
 
             if (_guardian != null && !_guardian.CoolingUnlocked)
-                return "경비 로봇 과열 필요";
+                return _guardian.Percent > 50 ? "경비 로봇 체력 50% 이하 필요" : "과열 중 · 잠시 대기";
             if (_guardian != null && _guardian.Health == 0)
                 return "냉각 완료";
 
