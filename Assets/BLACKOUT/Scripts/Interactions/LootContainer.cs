@@ -53,6 +53,9 @@ namespace Blackout.Interactions
         // 첫 정비 화물에는 공구를 넣고 각 종류의 기본 재료에 추첨 보상을 더해 반환한다
         private MaterialBundle RollLoot(bool needsTool)
         {
+            // 정비 화물 4개와 보안 화물 2개를 모두 수색하면 일반탄 8묶음분을 확보한다
+            const int baseMetal = 4;
+            const int baseAmmoParts = 4;
             const int reinforcementChance = 50;
             const int wiringChance = 30;
             const int extraAmmoChance = 40;
@@ -60,18 +63,18 @@ namespace Blackout.Interactions
             if (cargoType == CargoType.Security)
             {
                 if (roll < extraAmmoChance)
-                    return new MaterialBundle(ammoParts: 2);
+                    return new MaterialBundle(ammoParts: baseAmmoParts + 1);
 
-                return new MaterialBundle(ammoParts: 1, metal: 1);
+                return new MaterialBundle(ammoParts: baseAmmoParts, metal: 1);
             }
 
             int tool = needsTool ? 1 : 0;
             if (roll < reinforcementChance)
-                return new MaterialBundle(metal: 1, fabric: 2, tool: tool);
+                return new MaterialBundle(metal: baseMetal, fabric: 2, tool: tool);
             if (roll < reinforcementChance + wiringChance)
-                return new MaterialBundle(metal: 1, wire: 1, tool: tool);
+                return new MaterialBundle(metal: baseMetal, wire: 1, tool: tool);
 
-            return new MaterialBundle(metal: 3, tool: tool);
+            return new MaterialBundle(metal: baseMetal + 2, tool: tool);
         }
     }
 }
