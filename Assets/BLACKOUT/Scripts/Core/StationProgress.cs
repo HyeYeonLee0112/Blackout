@@ -23,6 +23,8 @@ namespace Blackout.Core
     {
         [SerializeField] private Player player;
         [SerializeField] private GameManager gameManager;
+        [SerializeField] private GameObject onlineGrid;
+        [SerializeField] private GameObject offlineGrid;
         [SerializeField] private SecurityGateSocket gate;
 #if UNITY_EDITOR
         [Header("QA 환경 초기화")]
@@ -107,12 +109,14 @@ namespace Blackout.Core
             _console.Changed -= CompleteTransmission;
         }
 
-        // 최종 단자가 완충된 시점에만 게임을 끝낸다
+        // 화면 표시와 무관하게 도시 전력망을 켜고 게임 진행을 멈춘다
         private void CompleteTransmission()
         {
             if (!_console.IsPowered || !gameManager.IsPlaying)
                 return;
 
+            offlineGrid.SetActive(false);
+            onlineGrid.SetActive(true);
             gameManager.ClearGame();
         }
 

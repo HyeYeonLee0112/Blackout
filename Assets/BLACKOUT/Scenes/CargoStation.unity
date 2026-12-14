@@ -19232,7 +19232,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &566804077
 Transform:
   m_ObjectHideFlags: 0
@@ -60894,6 +60894,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1755391131}
   - component: {fileID: 1755391130}
+  - component: {fileID: 1755391132}
   - component: {fileID: 1755391134}
   m_Layer: 0
   m_Name: GameManager
@@ -60916,6 +60917,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Core.GameManager
   testPreset: {fileID: 0}
   spawnPointsRoot: {fileID: 1220721300}
+--- !u!114 &1755391132
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1755391129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b64ac09aaa60d148bb1e0082b0cbff9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.UI.EndingPresenter
+  player: {fileID: 142483689}
+  hud: {fileID: 1755391133}
+  cityWindows: {fileID: 85249427}
+  endingPrefab: {fileID: 7103551655337678404, guid: a84e0f473a9c4414fa2c0d4af55d3aa8, type: 3}
 --- !u!223 &1755391133 stripped
 Canvas:
   m_CorrespondingSourceObject: {fileID: 7730189203822185801, guid: b5b3623f157e66e409d92486ca3d127d, type: 3}
@@ -93587,6 +93604,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Core.StationProgress
   player: {fileID: 142483689}
   gameManager: {fileID: 1755391130}
+  onlineGrid: {fileID: 386260097}
+  offlineGrid: {fileID: 610828007}
   gate: {fileID: 801097746}
   leftCircuit: {fileID: 1537901734}
   rightCircuit: {fileID: 1547160430}
