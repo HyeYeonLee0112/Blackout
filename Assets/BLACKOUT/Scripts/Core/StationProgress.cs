@@ -13,7 +13,7 @@ namespace Blackout.Core
     {
         EnterCorridor, ClearCorridor, ReachGate, RecoverPower, SupplyGate, CrossGate,
         ReachLift, ClearLift, ClimbStairs, ClearTower, ReachConsole, SupplyConsole, Restored,
-        Guard, Cool, ResetCooler, OpeningCore, RearCore, Shutdown
+        Guard, Cool, ResetCooler, OpeningCore, RearCore, Shutdown, PrepareGuardian
     }
 
     // 최종 송전 장치에서 진행 상태를 관리한다. 구역을 되돌아가도 완료한 단계는 유지한다
@@ -153,11 +153,21 @@ namespace Blackout.Core
             }
 
             Checkpoint.TrySave(GetStage(), _enteredCorridor, Area);
+
+            // 포탑 교전이나 점프가 끝나 저장 가능한 프레임에만 보스를 깨운다
+            if (Goal == StationGoal.PrepareGuardian && Checkpoint.HasGuardianCheckpoint)
+            {
+                _guardian.Wake();
+                Goal = GetGuardianGoal();
+            }
         }
 
         // 위치만으로 진행을 건너뛰지 않도록 실제 구역 해금 조건을 따른다
         private StationCheckpoint.Stage GetStage()
         {
+            if (Goal == StationGoal.PrepareGuardian)
+                return StationCheckpoint.Stage.BeforeGuardian;
+
             if (gate.HasPassed)
             {
                 return PatrolRoute.CountRemaining(liftRoutes) == 0
@@ -249,8 +259,8 @@ namespace Blackout.Core
             if (Area != StationArea.Tower)
                 return StationGoal.ClimbStairs;
 
-            if (gameManager.IsPlaying)
-                _guardian.Wake();
+            if (_guardian.State == TowerGuardian.Phase.Standby)
+                return StationGoal.PrepareGuardian;
 
             Remaining = _guardian.Percent;
             if (_guardian.Health == 0)

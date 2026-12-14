@@ -75,6 +75,7 @@ namespace Blackout.UI
                 StationGoal.ClearLift => $"로봇 제거 · {remaining}대 남음",
                 StationGoal.ClimbStairs => "관제탑 진입",
                 StationGoal.ClearTower => $"로봇 제거 · {remaining}대 남음",
+                StationGoal.PrepareGuardian => "교전에서 벗어나 안전 확보",
                 StationGoal.Guard => $"경비 로봇 제압 · {remaining}%",
                 StationGoal.Cool => $"중앙 냉각기 충전 · {remaining}/2",
                 StationGoal.ResetCooler => "냉각 전력 회수 후 재주입",

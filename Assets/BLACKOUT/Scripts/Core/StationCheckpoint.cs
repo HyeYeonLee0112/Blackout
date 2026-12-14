@@ -11,7 +11,8 @@ namespace Blackout.Core
     internal sealed class StationCheckpoint
     {
         internal enum RestartMode { Fresh, Retry, Continue }
-        internal enum Stage { None, CorridorClear, GatePassed, LiftClear }
+        // 저장 파일에는 숫자로 기록하므로 새 단계는 마지막에 추가한다
+        internal enum Stage { None, CorridorClear, GatePassed, LiftClear, BeforeGuardian }
 
         [Serializable]
         internal sealed class Snapshot
@@ -37,6 +38,7 @@ namespace Blackout.Core
 
         internal bool CanContinue => _resume != null;
         internal StationArea? LastArea => _latest?.Area;
+        internal bool HasGuardianCheckpoint => _latest?.Stage == Stage.BeforeGuardian;
         private readonly Player _player;
         private readonly SecurityGateSocket _gate;
         private readonly Enemy[] _enemies;
@@ -171,7 +173,7 @@ namespace Blackout.Core
         private bool MatchesScene(Snapshot saved)
         {
             return saved != null && saved.Layout == _layout
-                && saved.Stage > Stage.None && saved.Stage <= Stage.LiftClear
+                && saved.Stage > Stage.None && saved.Stage <= Stage.BeforeGuardian
                 && Enum.IsDefined(typeof(StationArea), saved.Area)
                 && saved.Player.Damage >= 0 && saved.Player.Damage < _player.MaxDurability
                 && saved.Enemies?.Length == _enemies.Length && saved.Power?.Length == _facilities.Length
