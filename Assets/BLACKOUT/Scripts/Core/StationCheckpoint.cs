@@ -66,7 +66,7 @@ namespace Blackout.Core
             if (_useFile && player.Game != null && player.Game.CurrentState == GameState.MainMenu)
             {
                 Snapshot saved = CheckpointStore.Load();
-                RestoreLegacyDoorLayout(saved);
+                RestoreLegacyLayout(saved);
                 if (MatchesScene(saved))
                     _resume = saved;
             }
@@ -148,6 +148,8 @@ namespace Blackout.Core
                 _enemies[i].Restore(saved.Enemies[i]);
 
             _player.Restore(saved.Player);
+            foreach (FreightLift lift in _lifts)
+                lift.RefundLegacyPower(_player.Equipment);
             _latest = saved;
             _player.NotifyCheckpoint("체크포인트 복원됨", saved.Area);
             enteredCorridor = saved.EnteredCorridor;
@@ -182,25 +184,49 @@ namespace Blackout.Core
                 && saved.Upper?.Length == _lifts.Length;
         }
 
-        // 첫 펄스 문이 없던 기록은 나머지 배치가 모두 같을 때만 닫힌 문 한 개를 추가해 읽는다
-        private void RestoreLegacyDoorLayout(Snapshot saved)
+        // 기존 대상 경로와 순서가 일치할 때만 새 시설, 적, 보급 상자를 초기 상태로 추가한다
+        private void RestoreLegacyLayout(Snapshot saved)
         {
-            if (_doors.Length != 1 || saved?.Open?.Length != 0)
+            if (saved?.Enemies == null || saved.Open == null)
                 return;
-            if (saved.Layout != GetLayout(includeDoors: false))
+            bool addDoor = _doors.Length == 1 && saved.Open.Length == 0;
+            bool addUnit = saved.Enemies.Length + 1 == _enemies.Length && _enemies[^1].IsGateUnit;
+            int previousCount = saved.Searched?.Length ?? 0;
+            bool addSupplies = previousCount > 0 && previousCount < _containers.Length;
+            if (!addSupplies && !(addDoor || addUnit))
                 return;
 
-            saved.Open = new bool[1];
+            // 새 보급 상자는 기존 화물 뒤에만 배치한다. 중간 삽입이나 삭제로 인덱스가 바뀐 기록은 받지 않는다.
+            int count = addSupplies ? previousCount : _containers.Length;
+            for (int i = count; i < _containers.Length; i++)
+                if (!_containers[i].IsSmallSupply)
+                    return;
+
+            if (saved.Layout != GetLayout(!addDoor, addUnit, count))
+                return;
+
+            if (addUnit)
+            {
+                Array.Resize(ref saved.Enemies, _enemies.Length);
+                saved.Enemies[^1] = new Enemy.Snapshot(_enemies[^1]);
+                for (int i = 0; i < _enemies.Length; i++)
+                    if (_enemies[i].IsGateUnit)
+                        saved.Enemies[i].Position = _enemies[i].transform.position;
+            }
+            if (addSupplies)
+                Array.Resize(ref saved.Searched, _containers.Length);
+            if (addDoor)
+                saved.Open = new bool[1];
             saved.Layout = _layout;
         }
 
         // 배열 길이가 같아도 대상 순서가 바뀌면 이전 전력이나 보상을 다른 곳에 넣지 않는다
-        private string GetLayout(bool includeDoors = true)
+        private string GetLayout(bool includeDoors = true, bool omitLastEnemy = false, int? containerCount = null)
         {
             var names = new System.Text.StringBuilder();
-            AppendPaths(_enemies);
+            AppendPaths(omitLastEnemy ? _enemies[..^1] : _enemies);
             AppendPaths(_facilities);
-            AppendPaths(_containers);
+            AppendPaths(containerCount.HasValue ? _containers[..containerCount.Value] : _containers);
             if (includeDoors)
                 AppendPaths(_doors);
             AppendPaths(_lifts);

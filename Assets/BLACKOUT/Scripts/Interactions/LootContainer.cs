@@ -3,25 +3,34 @@ using UnityEngine;
 
 namespace Blackout.Interactions
 {
-    // 지상 컨테이너마다 완료 여부를 저장한다. 수색 도중 시선을 돌리면 추첨도 지급도 하지 않는다
+    // 화물과 보급 상자마다 완료 여부를 저장한다. 수색 도중 시선을 돌리면 추첨도 지급도 하지 않는다
     [DisallowMultipleComponent]
     public sealed class LootContainer : MonoBehaviour, IInteractable
     {
-        private enum CargoType { Maintenance, Security }
+        private enum CargoType { Maintenance, Security, SmallSupply }
 
         [SerializeField] private Player player;
         [SerializeField] private CargoType cargoType;
         [SerializeField] private TextMesh label;
+        [SerializeField] private GameObject supplyMarker;
         [SerializeField, Min(0.1f)] private float searchSeconds = 1.5f;
 
         private bool _searched;
 
         internal bool Searched => _searched;
+        internal bool IsSmallSupply => cargoType == CargoType.SmallSupply;
 
         // 이미 수색한 상자는 표시만 복원하고 보상을 다시 뽑지 않는다
         internal void MarkSearched()
         {
             _searched = true;
+            // 작은 상자는 원거리 문구를 늘리지 않고 뚜껑의 표시등만 끈다.
+            if (IsSmallSupply)
+            {
+                supplyMarker.SetActive(false);
+                return;
+            }
+
             label.text = "수색 완료";
             label.color = Color.gray;
         }
@@ -32,7 +41,12 @@ namespace Blackout.Interactions
             if (_searched)
                 return default;
 
-            string action = cargoType == CargoType.Maintenance ? "정비 자재 수색" : "보안 물자 수색";
+            string action = cargoType switch
+            {
+                CargoType.SmallSupply => "소형 보급 상자 수색",
+                CargoType.Security => "보안 물자 수색",
+                _ => "정비 자재 수색"
+            };
             return new InteractionInfo(action, searchSeconds);
         }
 
@@ -53,6 +67,17 @@ namespace Blackout.Interactions
         // 첫 정비 화물에는 공구를 넣고 각 종류의 기본 재료에 추첨 보상을 더해 반환한다
         private MaterialBundle RollLoot(bool needsTool)
         {
+            // 보조 파밍은 현재 조합법에 쓰이는 재료 한 개만 준다. 공구는 정비 화물에서 확보한다.
+            if (IsSmallSupply)
+            {
+                return Random.Range(0, 3) switch
+                {
+                    0 => new MaterialBundle(metal: 1),
+                    1 => new MaterialBundle(fabric: 1),
+                    _ => new MaterialBundle(ammoParts: 1)
+                };
+            }
+
             // 정비 화물 4개와 보안 화물 2개를 모두 수색하면 일반탄 8묶음분을 확보한다
             const int baseMetal = 4;
             const int baseAmmoParts = 4;
