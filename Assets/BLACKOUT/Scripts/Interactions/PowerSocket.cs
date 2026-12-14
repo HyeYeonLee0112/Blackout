@@ -8,10 +8,38 @@ namespace Blackout.Interactions
     public sealed class PowerSocket : MonoBehaviour, IInteractable
     {
         private const float RecoverySeconds = 1f;
+        private const float ReserveSeconds = 3f;
 
         [SerializeField] private Player player;
         [SerializeField] private FacilityPower facility;
         [SerializeField] private bool activatesSecurity;
+        [Tooltip("비상 보급 시 회수 가능한 전력을 합산할 시설. 비워 두면 보급하지 않는다.")]
+        [SerializeField] private FacilityPower[] reserveSources = System.Array.Empty<FacilityPower>();
+
+        // 빈 정비 단자에서만 보급한다. 이미 넣어 둔 전력은 기존 회수 동작을 우선한다
+        private bool GetReserve(out int ammo, out int power)
+        {
+            ammo = 0;
+            power = 0;
+            if (reserveSources.Length == 0 || facility.Amount != 0 || !facility.isActiveAndEnabled)
+                return false;
+
+            EquipmentState equipment = player.Equipment;
+            if (equipment.Ammo == 0)
+            {
+                Recipe recipe = Recipe.For(Supply.Ammo);
+                if (recipe.GetCraftBlock(player) != null)
+                    ammo = recipe.Amount;
+            }
+
+            // 냉각기와 승강기에 필요한 두 칸 중 같은 구역에서 회수할 수 없는 양만 채운다
+            int available = equipment.Power;
+            foreach (FacilityPower source in reserveSources)
+                available += source.Amount;
+
+            power = Mathf.Max(0, 2 - available);
+            return ammo > 0 || power > 0;
+        }
 
         // 짧은 입력으로 한 칸을 넣을 수 있는지 확인하고 불가능하면 사유를 돌려준다
         internal InteractionInfo GetSupplyInfo()
@@ -19,9 +47,19 @@ namespace Blackout.Interactions
             return new InteractionInfo("전력 주입", blockedReason: facility.GetSupplyBlockReason(player.Equipment));
         }
 
-        // 길게 누를 때 적용할 회수 시간과 차단 사유를 반환한다
+        // 길게 누르면 단자에 남은 전력을 회수하고 빈 정비 단자에서는 비상 보급을 받는다
         public InteractionInfo GetInteractionInfo()
         {
+            if (GetReserve(out int ammo, out int power))
+            {
+                string action = "탄약·전력 보급";
+                if (ammo == 0)
+                    action = "비상 전력 보급";
+                else if (power == 0)
+                    action = "비상 탄약 보급";
+                return new InteractionInfo(action, ReserveSeconds, hint: "3초간 길게 누르기");
+            }
+
             string reason = facility.GetRecoveryBlockReason(player.Equipment);
             return new InteractionInfo("전력 회수", RecoverySeconds, reason, "1초간 길게 누르기");
         }
@@ -31,6 +69,13 @@ namespace Blackout.Interactions
         {
             InteractionInfo supply = GetSupplyInfo();
             InteractionInfo recovery = GetInteractionInfo();
+            if (recovery.CanInteract && facility.Amount == 0)
+            {
+                if (!supply.CanInteract)
+                    return recovery;
+                return new InteractionInfo(supply.ActionName, hint: "짧게 주입 · 3초간 눌러 보급");
+            }
+
             if (facility.IsPowered)
             {
                 if (!recovery.CanInteract)
@@ -61,9 +106,19 @@ namespace Blackout.Interactions
             return facility.TrySupply(player.Equipment);
         }
 
-        // 회수 시간이 끝나면 한 칸만 가져온다. 실패 시 false와 함께 차단 사유를 전달한다
+        // 누르고 있는 동안 자원량이 바뀔 수 있으므로 완료 시점에 다시 확인한다
         public bool TryInteract(out string failureReason)
         {
+            if (GetReserve(out int ammo, out int power))
+            {
+                if (ammo > 0)
+                    player.Equipment.AddAmmo(ammo);
+                if (power > 0)
+                    player.Equipment.AddPower(power);
+                failureReason = null;
+                return true;
+            }
+
             bool recovered = facility.TryRecover(player.Equipment);
             failureReason = recovered ? null : facility.GetRecoveryBlockReason(player.Equipment);
             return recovered;

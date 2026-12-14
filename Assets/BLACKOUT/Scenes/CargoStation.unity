@@ -93788,6 +93788,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.PowerSocket
   player: {fileID: 142483689}
   facility: {fileID: 885935919}
+  reserveSources:
+  - {fileID: 6730115074925369350}
+  - {fileID: 3040739453828926902}
+  - {fileID: 885935919}
+  - {fileID: 801097750}
 --- !u!1 &1005080957 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2918231117940735821, guid: 491912ed1b159204fa4ff056a2b862c5, type: 3}
@@ -93807,6 +93812,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.PowerSocket
   player: {fileID: 142483689}
   facility: {fileID: 1286299016}
+  reserveSources:
+  - {fileID: 1286299016}
+  - {fileID: 1695203833}
 --- !u!114 &1537901735
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -93821,6 +93829,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.PowerSocket
   player: {fileID: 142483689}
   facility: {fileID: 1537901734}
+  reserveSources:
+  - {fileID: 1537901734}
+  - {fileID: 1547160430}
+  - {fileID: 736244037}
   activatesSecurity: 1
 --- !u!114 &1539736340
 MonoBehaviour:
@@ -93850,6 +93862,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.PowerSocket
   player: {fileID: 142483689}
   facility: {fileID: 1547160430}
+  reserveSources:
+  - {fileID: 1537901734}
+  - {fileID: 1547160430}
+  - {fileID: 736244037}
   activatesSecurity: 1
 --- !u!114 &1695203835
 MonoBehaviour:
@@ -93893,6 +93909,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Interactions.PowerSocket
   player: {fileID: 142483689}
   facility: {fileID: 6730115074925369350}
+  reserveSources:
+  - {fileID: 6730115074925369350}
+  - {fileID: 3040739453828926902}
+  - {fileID: 885935919}
+  - {fileID: 801097750}
 --- !u!1001 &408109136
 PrefabInstance:
   m_ObjectHideFlags: 0
