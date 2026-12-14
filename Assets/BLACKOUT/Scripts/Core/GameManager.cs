@@ -102,10 +102,6 @@ namespace Blackout.Core
             if (!Application.isFocused || CurrentState == GameState.Restarting)
                 return;
 
-            // 닫기 키를 처리한 프레임이 끝난 뒤 플레이어가 입력을 읽기 전에 잠근다
-            if (IsPlaying && Time.frameCount == _resumeFrame + 1)
-                GameCursor.SetLocked(true);
-
             if (Input.GetKeyDown(KeyCode.Escape))
             {
                 HandleBack();
@@ -141,10 +137,10 @@ namespace Blackout.Core
             }
         }
 
-        // 복귀 프레임에는 에디터가 Esc를 처리할 수 있도록 잠금을 미룬다
+        // 에디터가 Esc 처리 후 잠금을 해제한 경우에도 다음 입력 전에 복구한다.
         private void LateUpdate()
         {
-            if (!IsPlaying || !Application.isFocused || Time.frameCount == _resumeFrame)
+            if (!IsPlaying || !Application.isFocused)
                 return;
 
             if (!GameCursor.IsLocked)
@@ -290,6 +286,19 @@ namespace Blackout.Core
             _canResumeWithClick = false;
             _resumeFrame = Time.frameCount;
             ChangeState(GameState.Playing);
+            StartCoroutine(RestoreCursorAfterUI());
+        }
+
+        // UI와 에디터가 닫기 입력을 마친 뒤에도 실제 포인터를 다시 숨긴다.
+        private System.Collections.IEnumerator RestoreCursorAfterUI()
+        {
+            yield return new WaitForEndOfFrame();
+            if (IsPlaying && Application.isFocused)
+                GameCursor.SetLocked(true);
+
+            yield return null;
+            if (IsPlaying && Application.isFocused)
+                GameCursor.SetLocked(true);
         }
 
         // 플레이 중에만 실패를 확정해 이미 처리한 결과를 유지한다
@@ -396,7 +405,7 @@ namespace Blackout.Core
             Time.timeScale = IsPlaying ? 1f : 0f;
             AudioListener.pause = !IsPlaying;
             UpdateMusic(nextState);
-            GameCursor.SetLocked(IsPlaying && Time.frameCount != _resumeFrame);
+            GameCursor.SetLocked(IsPlaying);
             StateChanged?.Invoke(CurrentState);
         }
     }
