@@ -30,6 +30,9 @@ namespace Blackout.Interactions
         private void OnDisable()
         {
             power.Changed -= Refresh;
+            // 씬을 내리는 동안에는 다른 루트의 출력이 이미 파괴될 수 있다
+            if (!gameObject.scene.isLoaded)
+                return;
             SetActive(false);
         }
 
@@ -43,11 +46,17 @@ namespace Blackout.Interactions
         private void SetActive(bool powered)
         {
             foreach (GameObject output in outputs)
-                output.SetActive(powered);
+            {
+                if (output != null)
+                    output.SetActive(powered);
+            }
 
             // 하역장 전구는 공유 재질을 유지하고 이 회로에 연결된 표면만 밝힌다
             foreach (Renderer bulb in bulbs)
             {
+                if (bulb == null)
+                    continue;
+
                 _properties ??= new MaterialPropertyBlock();
                 bulb.GetPropertyBlock(_properties);
                 _properties.SetColor(Emission, powered ? new Color(2.4f, 2.76f, 3f) : Color.black);

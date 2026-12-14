@@ -157,7 +157,7 @@ namespace Blackout.Interactions
                     continue;
                 }
 
-                if (IsHolding && CurrentTarget != remains)
+                if (IsHolding && !ReferenceEquals(CurrentTarget, remains))
                     continue;
 
                 float distance = (transform.position - remains.Position).sqrMagnitude;
