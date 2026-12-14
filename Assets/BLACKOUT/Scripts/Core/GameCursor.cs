@@ -5,7 +5,7 @@ namespace Blackout.Core
     // 화물역과 플레이어 단독 테스트에서 커서 잠금과 표시를 한 쌍으로 관리한다
     internal static class GameCursor
     {
-        public static bool IsLocked => Cursor.lockState == CursorLockMode.Locked;
+        public static bool IsLocked => Cursor.lockState == CursorLockMode.Locked && !Cursor.visible;
 
         // isLocked가 참이면 커서를 가운데 고정하고 숨긴다
         public static void SetLocked(bool isLocked)

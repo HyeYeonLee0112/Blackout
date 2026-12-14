@@ -118,19 +118,21 @@ namespace Blackout.Core
                 return;
             }
 
-            if (!Input.GetMouseButtonDown(0))
-                return;
-
-            if (_canResumeWithClick)
+            // 다른 창으로 전환해 일시정지된 경우에만 재개 클릭을 기다린다
+            if (_canResumeWithClick && Input.GetMouseButtonDown(0))
             {
                 Resume();
             }
-            else if (IsPlaying && !GameCursor.IsLocked)
-            {
-                // 에디터가 잠금을 해제한 경우 첫 클릭은 커서 복구에만 쓴다
-                _resumeFrame = Time.frameCount;
+        }
+
+        // 보관함을 닫은 뒤 에디터가 잠금을 풀어도 추가 클릭 없이 시점 조작을 복구한다
+        private void LateUpdate()
+        {
+            if (!IsPlaying || !Application.isFocused)
+                return;
+
+            if (!GameCursor.IsLocked)
                 GameCursor.SetLocked(true);
-            }
         }
 
         // 한 번의 Esc로 현재 화면만 닫는다. 결과 화면에서는 재시작 또는 종료를 기다린다
