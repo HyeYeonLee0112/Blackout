@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41f8a65a956942b08ad96d09e764fbd1, type: 3}
+  m_Name: TrackerBalance
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Enemies.TrackerBalance
+  maxHealth: 30
+  damage: 15
+  sight: 14
+  reach: 2.4
+  warningSeconds: 0.6
+  recoverySeconds: 1.4
+  patrolSpeed: 1.8
+  chaseSpeed: 4.5
+  dashRange: 4.8
+  dashDistance: 4.2
+  dashSpeed: 9
+  dashWarning: 0.55
+  dashCooldown: 3.5
+  dashRecovery: 0.9
+  laserDamage: 6
+  laserWarning: 0.38
+  laserDuration: 0.12
+  laserCooldown: 1.6
+  laserMaterial: {fileID: 2100000, guid: 2a9cb3d2be074762966b1a4733cff4bd, type: 2}
+  laserColor: {r: 1, g: 0.09, b: 0.035, a: 1}
+  guideSeconds: 0.15
+  afterglow: 0.2
+  beamWidth: 0.24
+  flareSize: 2.3
+  spillIntensity: 6
+  spillRange: 5.5

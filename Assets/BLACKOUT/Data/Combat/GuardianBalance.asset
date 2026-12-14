@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 69c9fdac03b34baebefa568969877c3d, type: 3}
+  m_Name: GuardianBalance
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.Enemies.GuardianBalance
+  maxHealth: 120
+  pulseDamage: 16
+  pulseSpeed: 20
+  waveDamage: 24
+  territoryRadius: 5
+  coolerClearance: 4
+  stopDistance: 2.9
+  turnSpeed: 220
+  waveRadius: 4.5
+  waveWarning: 1.1
+  waveRecovery: 1.2
+  aimTime: 0.95
+  lockTime: 0.35
+  exposureSeconds: 8
+  first:
+    speed: 2.8
+    advance: 0.95
+    pursuit: 1.75
+    recoil: 1.1
+  second:
+    speed: 3.4
+    advance: 0.8
+    pursuit: 1.5
+    recoil: 0.9
+  last:
+    speed: 3.9
+    advance: 0.65
+    pursuit: 1.3
+    recoil: 0.75
