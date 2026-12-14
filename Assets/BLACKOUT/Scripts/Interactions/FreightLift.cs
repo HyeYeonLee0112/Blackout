@@ -28,6 +28,15 @@ namespace Blackout.Interactions
         private bool _riding;
 
         public bool IsMoving { get; private set; }
+        internal bool IsUpper => _upper;
+
+        // 이동 중에는 저장하지 않으므로 정차 층만 복원한다
+        internal void Restore(bool upper)
+        {
+            _upper = upper;
+            platform.transform.position = upper ? _top : _bottom;
+            RefreshSign();
+        }
 
         // 승강판 윗면이 상부 정비 통로와 같은 높이에 도착하도록 정지 위치를 계산한다
         private void Awake()

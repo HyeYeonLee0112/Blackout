@@ -38,6 +38,27 @@ namespace Blackout.Enemies
 
         public Phase State { get; private set; }
         public int Health => health;
+        internal bool InCombat => State == Phase.Chase || State == Phase.Search
+            || State == Phase.Warning || State == Phase.Recovery;
+
+        // 안전할 때만 저장하므로 진행 중인 공격과 탐색 타이머는 필요하지 않다
+        internal readonly struct Snapshot
+        {
+            internal readonly Vector3 Position;
+            internal readonly Quaternion Rotation;
+            internal readonly int Health, Point, Direction;
+            internal readonly bool HasReward;
+
+            internal Snapshot(Enemy enemy)
+            {
+                Position = enemy.transform.position;
+                Rotation = enemy.transform.rotation;
+                Health = enemy.health;
+                Point = enemy._pointIndex;
+                Direction = enemy._direction;
+                HasReward = Health == 0 && enemy.reward.enabled;
+            }
+        }
         private bool Mobile => _agent != null;
         private bool Powered => Mobile || (_power != null && _power.activeInHierarchy);
 
@@ -138,24 +159,49 @@ namespace Blackout.Enemies
                 return true;
             }
 
+            DisableUnit(false);
+            reward.Activate(_player, Mobile);
+            return true;
+        }
+
+        // 새로 생성된 적을 저장 위치로 옮긴다. 이미 회수한 잔해는 등록하지 않는다
+        internal void Restore(Snapshot saved)
+        {
+            health = saved.Health;
+            _pointIndex = saved.Point;
+            _direction = saved.Direction;
+            if (Mobile)
+                _agent.Warp(saved.Position);
+            transform.SetPositionAndRotation(saved.Position, saved.Rotation);
+            if (health > 0)
+            {
+                SetPhase(Powered ? Phase.Patrol : Phase.Offline);
+                return;
+            }
+
+            DisableUnit(true);
+            if (saved.HasReward)
+                reward.Activate(_player, Mobile);
+        }
+
+        // 복원 시 사망 연출은 건너뛰고 잔해의 최종 자세만 적용한다
+        private void DisableUnit(bool restoring)
+        {
             SetPhase(Phase.Dead);
             // 잔해가 통행과 전력 회수를 막지 않도록 본체의 충돌만 제거한다
             GetComponent<Collider>().enabled = false;
             if (Mobile)
             {
                 _player.Equipment.AttackPerformed -= HearNoise;
-                _locomotion.Collapse();
+                _locomotion.Collapse(restoring);
                 _agent.enabled = false;
             }
             else
             {
-                view.PowerDown(_mount, _power);
+                view.PowerDown(_mount, _power, restoring);
             }
 
-            // 적 오브젝트는 씬이 끝날 때까지 남는다. 체력이 0이므로 보상은 한 번만 생성한다
             enabled = false;
-            reward.Activate(_player, Mobile);
-            return true;
         }
 
         // 시야 검사에서 자기 자신의 충돌 영역은 시작점을 내부에 두어 제외한다

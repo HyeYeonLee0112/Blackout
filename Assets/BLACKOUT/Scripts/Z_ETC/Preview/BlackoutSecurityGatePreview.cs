@@ -68,6 +68,15 @@ namespace Blackout.Environment
             _keepPassageOpen = true;
         }
 
+        // 재시도 직후 문과 통로 충돌 상태가 같은 프레임에 일치해야 한다
+        public void Restore(bool hasPower, bool passed)
+        {
+            _keepPassageOpen = passed;
+            SetPowered(hasPower);
+            _progress = ShouldOpen ? 1f : 0f;
+            PositionDoors();
+        }
+
         // value는 회로의 전력 상태다. 문의 잠금 표시는 통과 여부도 반영한다
         public void SetPowered(bool value)
         {

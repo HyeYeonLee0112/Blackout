@@ -28,6 +28,13 @@ namespace Blackout.Interactions
         // 주입 또는 회수에 성공한 뒤 시설 동작과 표시를 갱신한다
         public event Action Changed;
 
+        // 전력을 직접 복원해 주입과 회수 비용을 다시 처리하지 않는다
+        internal void Restore(int amount)
+        {
+            _storage = new PowerStorage(requiredPower, amount);
+            Changed?.Invoke();
+        }
+
         // 보안 게이트와 최종 송전 장치에서만 해당 구역의 해금 조건을 검사한다
         private void Awake()
         {

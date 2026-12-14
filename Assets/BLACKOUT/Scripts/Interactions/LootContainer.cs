@@ -16,6 +16,16 @@ namespace Blackout.Interactions
 
         private bool _searched;
 
+        internal bool Searched => _searched;
+
+        // 이미 수색한 상자는 표시만 복원하고 보상을 다시 뽑지 않는다
+        internal void MarkSearched()
+        {
+            _searched = true;
+            label.text = "수색 완료";
+            label.color = Color.gray;
+        }
+
         // 매 프레임 조준해도 보상이 바뀌지 않도록 안내 정보만 반환한다
         public InteractionInfo GetInteractionInfo()
         {
@@ -34,9 +44,7 @@ namespace Blackout.Interactions
                 return false;
 
             // 획득 알림에서 같은 상자를 다시 요청해도 한 번만 지급한다
-            _searched = true;
-            label.text = "수색 완료";
-            label.color = Color.gray;
+            MarkSearched();
             MaterialInventory inventory = player.Inventory;
             inventory.Collect(RollLoot(inventory.Stock.Tool == 0));
             return true;

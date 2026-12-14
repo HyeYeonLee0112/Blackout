@@ -21,6 +21,16 @@ namespace Blackout.Interactions
         private bool _approachedFromEntrance;
 
         public bool HasPassed { get; private set; }
+
+        // 전력을 회수한 뒤에도 한 번 통과한 문은 열린 상태로 유지한다
+        internal void Restore(bool passed)
+        {
+            HasPassed = passed;
+            _approachedFromEntrance = false;
+            gate.Restore(_power.IsPowered, passed);
+            passage.enabled = !gate.IsOpen;
+            motor.Stop();
+        }
         internal bool IsPowered => _power.IsPowered;
         internal int Remaining => PatrolRoute.CountRemaining(requiredRoutes);
 

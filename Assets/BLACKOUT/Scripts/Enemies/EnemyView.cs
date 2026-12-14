@@ -43,18 +43,18 @@ namespace Blackout.Enemies
         }
 
         // 회로가 다시 켜지더라도 고장 난 고정형의 경고등과 표시가 살아나지 않게 한다
-        internal void PowerDown(Transform mount, GameObject powered)
+        internal void PowerDown(Transform mount, GameObject powered, bool restoring)
         {
             foreach (Renderer lamp in powered.GetComponentsInChildren<Renderer>(true))
                 lamp.enabled = false;
             foreach (Light light in powered.GetComponentsInChildren<Light>(true))
                 light.enabled = false;
 
-            StartCoroutine(Sag(mount));
+            StartCoroutine(Sag(mount, restoring));
         }
 
         // 시설마다 원점이 달라 실제 본체의 월드 중심을 축으로 아래로 기울인다
-        private IEnumerator Sag(Transform mount)
+        private IEnumerator Sag(Transform mount, bool restoring)
         {
             const float duration = 0.55f;
             Vector3 center = transform.position;
@@ -67,7 +67,7 @@ namespace Blackout.Enemies
             float elapsed = 0f;
             while (elapsed < duration)
             {
-                elapsed += Time.deltaTime;
+                elapsed += restoring ? duration : Time.deltaTime;
                 float progress = Mathf.Clamp01(elapsed / duration);
                 Quaternion rotation = Quaternion.AngleAxis(38f * progress * progress, axis);
                 mount.SetPositionAndRotation(center + rotation * offset, rotation * initial);

@@ -40,11 +40,14 @@ namespace Blackout.Enemies
         }
 
         // 보행 갱신만 끄고 모델은 남겨 한 번 쓰러진 뒤 마지막 자세를 유지한다
-        internal void Collapse()
+        internal void Collapse(bool restoring)
         {
             enabled = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            animator.CrossFadeInFixedTime(CollapseState, 0.12f, 0, 0f);
+            if (restoring)
+                animator.Play(CollapseState, 0, 1f);
+            else
+                animator.CrossFadeInFixedTime(CollapseState, 0.12f, 0, 0f);
         }
     }
 }
