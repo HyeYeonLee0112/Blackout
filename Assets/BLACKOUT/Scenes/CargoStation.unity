@@ -60894,6 +60894,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1755391131}
   - component: {fileID: 1755391130}
+  - component: {fileID: 1755391134}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -60915,6 +60916,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Blackout.Core.GameManager
   testPreset: {fileID: 0}
   spawnPointsRoot: {fileID: 1220721300}
+--- !u!223 &1755391133 stripped
+Canvas:
+  m_CorrespondingSourceObject: {fileID: 7730189203822185801, guid: b5b3623f157e66e409d92486ca3d127d, type: 3}
+  m_PrefabInstance: {fileID: 1365305395}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1755391134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1755391129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b629f63d4ffc04e4092b58a5448e0aae, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.UI.MainMenuPresenter
+  hud: {fileID: 1755391133}
+  menuPrefab: {fileID: 9214243598213688627, guid: 3dfa87fd5f846f142bc72b1c51134cc2, type: 3}
 --- !u!4 &1755391131
 Transform:
   m_ObjectHideFlags: 0
