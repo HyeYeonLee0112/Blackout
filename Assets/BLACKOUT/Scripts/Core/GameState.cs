@@ -11,6 +11,7 @@ namespace Blackout.Core
         Restarting,
         Inventory,
         Settings,
-        Quitting
+        Quitting,
+        MainMenu
     }
 }

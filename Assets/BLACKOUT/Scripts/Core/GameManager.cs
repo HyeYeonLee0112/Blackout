@@ -18,6 +18,9 @@ namespace Blackout.Core
         [SerializeField, InspectorName("시작 지점 부모")] private Transform spawnPointsRoot;
 #endif
 
+        private static bool _skipMenuOnce;
+        private bool _mainMenuRegistered;
+        private GameState _settingsOrigin;
         private bool _canResumeWithClick;
         private int _resumeFrame = -1;
         private GameSettings _settings;
@@ -39,6 +42,10 @@ namespace Blackout.Core
 
         public event Action<GameState> StateChanged;
 
+        // 에디터에서 새 플레이를 시작할 때 이전 재시작 요청을 이어받지 않는다
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetLaunch() => _skipMenuOnce = false;
+
         // 플레이어가 첫 입력을 읽기 전에 저장값을 적용한다
         private void Awake()
         {
@@ -49,6 +56,18 @@ namespace Blackout.Core
         // 다른 창에서 시작하면 화면을 클릭할 때까지 기다린다
         private void Start()
         {
+            bool showMenu = _mainMenuRegistered && !_skipMenuOnce;
+            _skipMenuOnce = false;
+#if UNITY_EDITOR
+            if (testPreset != null)
+                showMenu = false;
+#endif
+            if (showMenu)
+            {
+                ChangeState(GameState.MainMenu);
+                return;
+            }
+
             bool isFocused = Application.isFocused;
             _canResumeWithClick = !isFocused;
             ChangeState(isFocused ? GameState.Playing : GameState.Paused);
@@ -75,11 +94,12 @@ namespace Blackout.Core
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.Tab))
+            bool canToggleInventory = CurrentState == GameState.Inventory || CanReadPlayerInput;
+            if (canToggleInventory && Input.GetKeyDown(KeyCode.Tab))
             {
                 if (CurrentState == GameState.Inventory)
                     CloseInventory();
-                else if (CanReadPlayerInput)
+                else
                     OpenInventory();
                 return;
             }
@@ -92,7 +112,7 @@ namespace Blackout.Core
 
             if (Input.GetKeyDown(KeyCode.Q) && CurrentState == GameState.Cleared)
             {
-                QuitAfterEnding();
+                QuitGame();
                 return;
             }
 
@@ -159,17 +179,34 @@ namespace Blackout.Core
             GameCursor.SetLocked(false);
         }
 
-        // 창 전환으로 일시정지한 경우에도 설정을 조작하는 클릭은 게임 재개에 쓰지 않는다
-        public void OpenSettings()
+        // 시작 화면이 Awake에서 등록된 씬만 시작 입력을 기다린다
+        public void RegisterMainMenu()
         {
-            if (CurrentState != GameState.Paused)
+            if (CurrentState == GameState.Starting)
+                _mainMenuRegistered = true;
+        }
+
+        // 시작 버튼을 누른 프레임의 클릭은 플레이어에게 전달하지 않는다
+        public void StartGame()
+        {
+            if (CurrentState != GameState.MainMenu || !Application.isFocused)
                 return;
 
+            ReturnToPlay();
+        }
+
+        // 설정은 시작 화면과 일시정지에서 함께 사용한다. 중복 요청으로 복귀 지점을 덮어쓰지 않는다
+        public void OpenSettings()
+        {
+            if (CurrentState != GameState.Paused && CurrentState != GameState.MainMenu)
+                return;
+
+            _settingsOrigin = CurrentState;
             _canResumeWithClick = false;
             ChangeState(GameState.Settings);
         }
 
-        // 적용 요청이 한 번 처리되면 일시정지로 돌아가 후속 입력을 무시한다
+        // 적용이 끝나면 설정을 열었던 메뉴로 돌아가 후속 요청을 무시한다
         public void ApplySettings(float sensitivity, float volume)
         {
             if (CurrentState != GameState.Settings)
@@ -178,13 +215,13 @@ namespace Blackout.Core
             _settings = new GameSettings(sensitivity, volume);
             Settings.Save();
             AudioListener.volume = Settings.Volume;
-            ChangeState(GameState.Paused);
+            ChangeState(_settingsOrigin);
         }
 
         public void CancelSettings()
         {
             if (CurrentState == GameState.Settings)
-                ChangeState(GameState.Paused);
+                ChangeState(_settingsOrigin);
         }
 
         // 플레이 중일 때만 수동으로 일시정지한다
@@ -198,9 +235,9 @@ namespace Blackout.Core
         }
 
         // 에디터에서는 프로젝트를 열어 둔 채 플레이 모드만 끝낸다
-        public void QuitAfterEnding()
+        public void QuitGame()
         {
-            if (CurrentState != GameState.Cleared)
+            if (CurrentState != GameState.Cleared && CurrentState != GameState.MainMenu)
                 return;
 
             // 종료 요청 뒤에는 재시작과 추가 종료 요청을 받지 않는다
@@ -283,6 +320,7 @@ namespace Blackout.Core
 
             // 새 씬의 Start가 진행을 맡을 때까지 중복 로드와 재개 요청을 막는다
             Checkpoint?.PrepareRestart(CurrentState == GameState.Failed);
+            _skipMenuOnce = true;
             _canResumeWithClick = false;
             ChangeState(GameState.Restarting);
         }
