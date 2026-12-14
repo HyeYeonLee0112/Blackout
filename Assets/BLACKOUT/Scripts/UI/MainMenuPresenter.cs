@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace Blackout.UI
 {
+    [DefaultExecutionOrder(100)]
     [RequireComponent(typeof(GameManager))]
     public sealed class MainMenuPresenter : MonoBehaviour
     {
@@ -17,6 +18,13 @@ namespace Blackout.UI
         {
             _game = GetComponent<GameManager>();
             _game.RegisterMainMenu();
+        }
+
+        // 구역 관리자가 파일과 씬을 대조한 뒤 이어하기를 활성화한다
+        private void Start()
+        {
+            if (_menu != null)
+                _menu.SetContinueAvailable(_game.CanContinue);
         }
 
         private void OnEnable()
