@@ -24,12 +24,14 @@ namespace Blackout.Enemies
         [SerializeField] private LineRenderer sector;
         [SerializeField] private LineRenderer coolant;
         [SerializeField] private Transform pulse;
+        [SerializeField] private Material plasmaMaterial;
         [SerializeField] private Collider[] hull;
 
         private bool _moving;
         private float _door;
         private float _flashUntil;
         private bool _damaged;
+        private GuardianPlasmaEffect _plasma;
         private Vector3 _velocity;
         private float _flight;
         private Vector3 _cooler;
@@ -43,6 +45,8 @@ namespace Blackout.Enemies
             // 이미 발사된 탄은 본체가 이동하거나 회전하더라도 방향을 유지한다
             pulse.SetParent(transform.parent, true);
             pulse.gameObject.SetActive(false);
+            if (plasmaMaterial != null)
+                _plasma = new GuardianPlasmaEffect(pulse, plasmaMaterial);
             motion.Initialize(chassis);
 
             // 예고 원을 바닥에 닫힌 선으로 그린다. 기존 전방 부채꼴의 중심선은 사용하지 않는다.
@@ -155,6 +159,7 @@ namespace Blackout.Enemies
             _velocity = (aim - pulse.position).normalized * speed;
             _flight = 4f;
             pulse.gameObject.SetActive(true);
+            _plasma?.Play();
         }
 
         internal void TickPulse(Player player, int damage, float delta)

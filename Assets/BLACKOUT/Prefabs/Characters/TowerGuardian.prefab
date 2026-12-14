@@ -4298,6 +4298,7 @@ MonoBehaviour:
   sector: {fileID: 5826652592748646535}
   coolant: {fileID: 2088815239493752805}
   pulse: {fileID: 1479416376464497011}
+  plasmaMaterial: {fileID: 2100000, guid: cee46cb904294123b66840cd294f7f5e, type: 2}
   hull:
   - {fileID: 7700656451277904263}
 --- !u!114 &361122490732439227
