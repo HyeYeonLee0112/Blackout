@@ -133,13 +133,6 @@ namespace Blackout.Players
 
             if (canReadInput)
             {
-                // 보관함을 연 프레임에는 이동과 상호작용을 처리하지 않는다
-                if (gameManager != null && Input.GetKeyDown(KeyCode.Tab))
-                {
-                    gameManager.OpenInventory();
-                    return;
-                }
-
                 Vector2 mouseDelta = new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
                 if (_look.isActiveAndEnabled)
                 {
