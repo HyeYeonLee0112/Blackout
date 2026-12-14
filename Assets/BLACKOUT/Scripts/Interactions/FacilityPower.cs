@@ -1,5 +1,6 @@
 using System;
 using Blackout.Core;
+using Blackout.Enemies;
 using Blackout.Players;
 using UnityEngine;
 
@@ -16,7 +17,10 @@ namespace Blackout.Interactions
         private SecurityGateSocket _securityGate;
         private StationProgress _station;
         private FreightLift _lift;
+        private TowerGuardian _guardian;
         private bool _isTransferring;
+
+        internal void SetGuardian(TowerGuardian guardian) => _guardian = guardian;
 
         // 다른 부품이 먼저 켜져도 같은 저장소를 읽고 시설을 다시 켤 때 잔량을 유지한다
         private PowerStorage Storage => _storage ??= new PowerStorage(requiredPower);
@@ -35,7 +39,7 @@ namespace Blackout.Interactions
             Changed?.Invoke();
         }
 
-        // 보안 게이트와 최종 송전 장치에서만 해당 구역의 해금 조건을 검사한다
+        // 같은 오브젝트의 시설을 찾는다. 냉각기는 생성된 경비 로봇이 별도로 연결한다
         private void Awake()
         {
             _securityGate = GetComponent<SecurityGateSocket>();
@@ -48,6 +52,11 @@ namespace Blackout.Interactions
         {
             if (!isActiveAndEnabled)
                 return "시설 사용 불가";
+
+            if (_guardian != null && !_guardian.CoolingUnlocked)
+                return "경비 로봇 과열 필요";
+            if (_guardian != null && _guardian.Health == 0)
+                return "냉각 완료";
 
             if (IsPowered)
                 return "시설 전력 가득 참";
