@@ -57,7 +57,7 @@ namespace Blackout.UI
             notice.SetActive(false);
             StationArea? area = _game.Checkpoint?.LastArea;
             lastLocation.text = area.HasValue
-                ? $"마지막 체크포인트   /   {AreaName(area.Value)}"
+                ? $"마지막 체크포인트  ·  {AreaName(area.Value)}"
                 : "저장된 체크포인트 없음";
             retryButton.gameObject.SetActive(area.HasValue);
             failure.SetActive(true);
