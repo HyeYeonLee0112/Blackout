@@ -17,11 +17,15 @@ namespace Blackout.UI
         private StationGoal _goal;
         private int _remaining;
         private bool _shown;
+        private Transform _view;
+        private string _direction;
+        private int _distance;
 
         // HUD를 다시 켜면 지난 화면에 남은 값과 관계없이 한 번 갱신한다
         private void OnEnable()
         {
             _shown = false;
+            _view = Camera.main != null ? Camera.main.transform : null;
         }
 
         // 상태가 바뀔 때만 글자와 남은 수를 다시 만든다
@@ -30,11 +34,7 @@ namespace Blackout.UI
             if (progress == null)
                 return;
 
-            if (!_shown || _area != progress.Area)
-            {
-                _area = progress.Area;
-                area.text = GetAreaLabel(_area);
-            }
+            UpdateArea(progress.GuidanceTarget);
 
             bool changed = _goal != progress.Goal || _remaining != progress.Remaining;
             if (!_shown || changed)
@@ -44,6 +44,31 @@ namespace Blackout.UI
                 goal.text = GetGoalLabel(_goal, _remaining);
             }
             _shown = true;
+        }
+
+        // 현재 목표 한 곳만 구역명 옆에 표시한다. 카메라를 올려다봐도 수평 거리는 일정하다
+        private void UpdateArea(Vector3? target)
+        {
+            string direction = null;
+            int meters = 0;
+            if (target.HasValue && _view != null)
+            {
+                Vector3 offset = Vector3.ProjectOnPlane(target.Value - _view.position, Vector3.up);
+                meters = Mathf.CeilToInt(offset.magnitude);
+                Vector3 forward = Vector3.ProjectOnPlane(_view.forward, Vector3.up);
+                float angle = Vector3.SignedAngle(forward, offset, Vector3.up);
+                direction = Mathf.Abs(angle) < 30f ? "정면" :
+                    Mathf.Abs(angle) > 145f ? "뒤쪽" : angle > 0f ? "오른쪽" : "왼쪽";
+            }
+
+            if (_shown && _area == progress.Area && _direction == direction && _distance == meters)
+                return;
+
+            _area = progress.Area;
+            _direction = direction;
+            _distance = meters;
+            string label = GetAreaLabel(_area);
+            area.text = direction == null ? label : $"{label}   ·   {direction} {meters}m";
         }
 
         // 현재 구역에 대응하는 화물역 표지판 번호와 명칭을 반환한다
@@ -73,17 +98,28 @@ namespace Blackout.UI
                 StationGoal.CrossGate => "게이트 통과",
                 StationGoal.ReachLift => "승강장 진입",
                 StationGoal.ClearLift => $"로봇 제거 · {remaining}대 남음",
+                StationGoal.FindControlRoom => "전력 제어실 진입",
+                StationGoal.EmergencySupply => "P1 비상 전력 보급",
+                StationGoal.ChargeLift => $"L1 승강기 충전 · {remaining}/2",
+                StationGoal.LeaveControlRoom => "제어실 출구로 이동",
+                StationGoal.ReachPlatform => "L1 승강장으로 이동",
+                StationGoal.CallLift => "L1 승강기 호출",
+                StationGoal.BoardLift => "L1 승강기 탑승",
+                StationGoal.LiftMoving => "L1 승강기 이동 중",
+                StationGoal.AscendStairs => "점검 계단 오르기",
+                StationGoal.UpperPassage => "상부 통로로 관제탑 진입",
                 StationGoal.ClimbStairs => "관제탑 진입",
                 StationGoal.ClearTower => $"로봇 제거 · {remaining}대 남음",
                 StationGoal.PrepareGuardian => "교전에서 벗어나 안전 확보",
-                StationGoal.Guard => $"경비 로봇 제압 · {remaining}%",
+                StationGoal.Guard when remaining > 50 => "경비 로봇 체력 50%까지 낮추기",
+                StationGoal.Guard => "경비 로봇 과열 중",
                 StationGoal.Cool => $"중앙 냉각기 충전 · {remaining}/2",
                 StationGoal.ResetCooler => "냉각 전력 회수 후 재주입",
                 StationGoal.OpeningCore => "후면 코어 개방 중",
-                StationGoal.RearCore => $"후면 코어 노출 · {remaining}초",
+                StationGoal.RearCore => "후면 코어 공격",
                 StationGoal.Shutdown => "경비 로봇 정지 중",
                 StationGoal.ReachConsole => "송전 장치 접근",
-                StationGoal.SupplyConsole => "송전 장치 충전 · 1칸",
+                StationGoal.SupplyConsole => "최종 송전 · 전력 1칸 주입",
                 StationGoal.Restored => "최종 송전 완료",
                 _ => string.Empty
             };

@@ -13,8 +13,16 @@ namespace Blackout.Interactions
         [SerializeField] private Player player;
         [SerializeField] private FacilityPower facility;
         [SerializeField] private bool activatesSecurity;
+        [SerializeField] private bool reserveOnly;
         [Tooltip("비상 보급 시 회수 가능한 전력을 합산할 시설. 비워 두면 보급하지 않는다.")]
         [SerializeField] private FacilityPower[] reserveSources = System.Array.Empty<FacilityPower>();
+
+        private FreightLift _lift;
+
+        private void Awake()
+        {
+            _lift = facility.GetComponent<FreightLift>();
+        }
 
         // 빈 정비 단자에서만 보급한다. 이미 넣어 둔 전력은 기존 회수 동작을 우선한다
         private bool GetReserve(out int ammo, out int power)
@@ -44,6 +52,9 @@ namespace Blackout.Interactions
         // 짧은 입력으로 한 칸을 넣을 수 있는지 확인하고 불가능하면 사유를 돌려준다
         internal InteractionInfo GetSupplyInfo()
         {
+            if (reserveOnly)
+                return new InteractionInfo("P1 비상 보급", blockedReason: "전력 주입 불가");
+
             return new InteractionInfo("전력 주입", blockedReason: facility.GetSupplyBlockReason(player.Equipment));
         }
 
@@ -60,15 +71,25 @@ namespace Blackout.Interactions
                 return new InteractionInfo(action, ReserveSeconds, hint: "3초간 길게 누르기");
             }
 
+            if (reserveOnly && facility.Amount == 0)
+                return new InteractionInfo("P1 비상 보급", blockedReason: "보급할 자원 없음");
+
             string reason = facility.GetRecoveryBlockReason(player.Equipment);
+            if (reserveOnly)
+                return new InteractionInfo("이전 전력 반환", RecoverySeconds, reason, "1초간 길게 누르기");
             return new InteractionInfo("전력 회수", RecoverySeconds, reason, "1초간 길게 누르기");
         }
 
         // 가능한 입력을 우선 표시하고 두 동작이 모두 가능하면 회수 방법도 함께 안내한다
         internal InteractionInfo GetPrompt()
         {
+            if (reserveOnly)
+                return GetInteractionInfo();
+
             InteractionInfo supply = GetSupplyInfo();
             InteractionInfo recovery = GetInteractionInfo();
+            if (_lift != null && !facility.IsPowered)
+                return GetLiftPrompt(supply, recovery);
             if (recovery.CanInteract && facility.Amount == 0)
             {
                 if (!supply.CanInteract)
@@ -100,10 +121,29 @@ namespace Blackout.Interactions
                 hint: supply.CanInteract ? hint : null);
         }
 
+        // 부분 충전 상태에서 회수를 우선 안내하면 한 칸을 넣고 빼는 동작만 반복하게 된다.
+        private InteractionInfo GetLiftPrompt(InteractionInfo supply, InteractionInfo recovery)
+        {
+            if (supply.CanInteract)
+            {
+                int missing = facility.Capacity - facility.Amount;
+                string hint = missing > 1 ? "E 짧게 두 번 · 한 번에 한 칸" : "E 짧게 한 번 더";
+                if (player.Equipment.Power < missing)
+                    hint = "먼저 P1에서 E 3초 · 전력 보급";
+                return new InteractionInfo(supply.ActionName, hint: hint);
+            }
+
+            const string refill = "P1 비상 보급 단자에서 E 3초";
+            if (recovery.CanInteract)
+                return new InteractionInfo(recovery.ActionName, RecoverySeconds, hint: refill);
+
+            return new InteractionInfo(supply.ActionName, blockedReason: supply.BlockedReason, hint: refill);
+        }
+
         // 짧게 눌렀다 놓은 시점에 주입 조건을 다시 확인하고 이동 여부를 반환한다
         internal bool TrySupply()
         {
-            return facility.TrySupply(player.Equipment);
+            return isActiveAndEnabled && !reserveOnly && facility.TrySupply(player.Equipment);
         }
 
         // 누르고 있는 동안 자원량이 바뀔 수 있으므로 완료 시점에 다시 확인한다

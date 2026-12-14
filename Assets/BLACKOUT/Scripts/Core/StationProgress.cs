@@ -13,7 +13,9 @@ namespace Blackout.Core
     {
         EnterCorridor, ClearCorridor, ReachGate, RecoverPower, SupplyGate, CrossGate,
         ReachLift, ClearLift, ClimbStairs, ClearTower, ReachConsole, SupplyConsole, Restored,
-        Guard, Cool, ResetCooler, OpeningCore, RearCore, Shutdown, PrepareGuardian
+        Guard, Cool, ResetCooler, OpeningCore, RearCore, Shutdown, PrepareGuardian,
+        FindControlRoom, EmergencySupply, ChargeLift, LeaveControlRoom, ReachPlatform,
+        CallLift, BoardLift, LiftMoving, UpperPassage, AscendStairs
     }
 
     // 최종 송전 장치에서 진행 상태를 관리한다. 구역을 되돌아가도 완료한 단계는 유지한다
@@ -37,6 +39,7 @@ namespace Blackout.Core
         [SerializeField] private Transform corridorEntry;
         [SerializeField] private Transform checkpointEntry;
         [SerializeField] private Transform towerEntry;
+        [SerializeField] private LiftRoute liftRoute;
         [SerializeField] private PatrolRoute[] liftRoutes;
         [SerializeField] private PatrolRoute[] towerRoutes;
 
@@ -50,9 +53,11 @@ namespace Blackout.Core
         private FacilityPower _console;
         private bool _enteredCorridor;
 
+        internal TowerGuardian Guardian => _guardian;
         public StationArea Area { get; private set; }
         public StationGoal Goal { get; private set; }
         public int Remaining { get; private set; }
+        public Vector3? GuidanceTarget { get; private set; }
 
         // 최종 송전 장치의 전력 저장소를 연결한다
         private void Awake()
@@ -141,6 +146,7 @@ namespace Blackout.Core
 
             UpdateCooling();
             Remaining = 0;
+            GuidanceTarget = null;
             Goal = GetGoal();
             if (!gameManager.IsPlaying)
                 return;
@@ -216,6 +222,14 @@ namespace Blackout.Core
                 return StationGoal.Restored;
             if (!gate.HasPassed)
                 return GetGateGoal();
+
+            if (Area == StationArea.Lift)
+            {
+                StationGoal goal = liftRoute.GetGoal(player, liftRoutes, out int count);
+                Remaining = count;
+                GuidanceTarget = liftRoute.Target;
+                return goal;
+            }
 
             Remaining = PatrolRoute.CountRemaining(liftRoutes);
             if (Remaining > 0)

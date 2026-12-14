@@ -16,6 +16,8 @@ namespace Blackout.Interactions
         [SerializeField] private PlayerMovement passenger;
         [SerializeField] private TextMesh sign;
         [SerializeField] private Transform upperLanding;
+        [SerializeField] private FacilityPower retiredSocket;
+        [SerializeField] private FacilityPower emergencySupply;
         [SerializeField, Min(0.5f)] private float travelSeconds = 3f;
 
         private FacilityPower _power;
@@ -29,6 +31,23 @@ namespace Blackout.Interactions
 
         public bool IsMoving { get; private set; }
         internal bool IsUpper => _upper;
+        internal FacilityPower Circuit => _power;
+        internal Vector3 SupplyPosition => emergencySupply.transform.position;
+        internal Vector3 LowerStop => _bottom;
+        internal Vector3 UpperStop => upperLanding.position;
+        internal Vector3 CallPoint => _bottom + Vector3.left * (platform.bounds.extents.x + EdgeMargin);
+
+        // 이전 단자도 저장 순서에 남긴다. 보유 한도를 넘은 전력은 P1에서 나중에 돌려받는다
+        internal void RefundLegacyPower(EquipmentState equipment)
+        {
+            int refund = retiredSocket.Amount + emergencySupply.Amount;
+            if (refund == 0)
+                return;
+
+            int received = equipment.AddPower(refund);
+            retiredSocket.Restore(0);
+            emergencySupply.Restore(refund - received);
+        }
 
         // 이동 중에는 저장하지 않으므로 정차 층만 복원한다
         internal void Restore(bool upper)
@@ -98,7 +117,7 @@ namespace Blackout.Interactions
             if (IsMoving)
                 return new InteractionInfo("승강기", blockedReason: "승강기 이동 중");
             if (!_power.IsPowered)
-                return new InteractionInfo("승강기", blockedReason: $"L1 전력 {_power.Amount} / {_power.Capacity}", hint: "전력 제어실에서 충전");
+                return new InteractionInfo("승강기", blockedReason: $"L1 전력 {_power.Amount} / {_power.Capacity}", hint: "전력 제어실 안 오른쪽 L1");
             if (IsOnBoard())
                 return new InteractionInfo(_upper ? "하강" : "상승");
 
@@ -141,7 +160,7 @@ namespace Blackout.Interactions
         // 하부 서쪽 출입구와 상부 연결 발판에서 빈 승강판을 부른다
         private bool CanCall()
         {
-            Vector3 point = _upper ? _bottom + Vector3.left * (platform.bounds.extents.x + EdgeMargin) : upperLanding.position;
+            Vector3 point = _upper ? CallPoint : upperLanding.position;
             if (_upper && passenger.transform.position.x > platform.bounds.min.x - EdgeMargin)
                 return false;
             Vector3 delta = passenger.transform.position - point;
@@ -181,11 +200,11 @@ namespace Blackout.Interactions
         private void RefreshSign()
         {
             if (IsMoving)
-                sign.text = "L1  이동 중";
+                sign.text = "이동 중";
             else if (!_power.IsPowered)
-                sign.text = $"L1  전력  {_power.Amount} / {_power.Capacity}";
+                sign.text = $"전력  {_power.Amount} / {_power.Capacity}";
             else
-                sign.text = _upper ? "L1  2F" : "L1  1F";
+                sign.text = _upper ? "2층 대기" : "1층 대기";
         }
     }
 }
