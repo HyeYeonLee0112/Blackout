@@ -60896,6 +60896,7 @@ GameObject:
   - component: {fileID: 1755391134}
   - component: {fileID: 1755391135}
   - component: {fileID: 1755391136}
+  - component: {fileID: 1755391137}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -60938,6 +60939,23 @@ Canvas:
   m_CorrespondingSourceObject: {fileID: 7730189203822185801, guid: b5b3623f157e66e409d92486ca3d127d, type: 3}
   m_PrefabInstance: {fileID: 1365305395}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1755391137
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1755391129}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 39665ec5e8f34a83b0f70ddf242ccee1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Blackout.UI.EnemyHealthPresenter
+  game: {fileID: 1755391130}
+  progress: {fileID: 1269388041}
+  hud: {fileID: 1755391133}
+  encounter: {fileID: 4758169273001245}
+  style: {fileID: 11400000, guid: ffbe2b0203dc4ab2aa96ed6f84d365eb, type: 2}
 --- !u!114 &1755391136
 MonoBehaviour:
   m_ObjectHideFlags: 0
