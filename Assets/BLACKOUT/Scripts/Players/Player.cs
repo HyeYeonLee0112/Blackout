@@ -58,7 +58,7 @@ namespace Blackout.Players
         {
             public Vector3 Position;
             public float Yaw, Pitch;
-            public int Damage, Ammo, Power, Kits;
+            public int Damage, Ammo, Power, PowerCapacity, Kits;
             public WeaponMode Mode;
             public int Metal, Fabric, AmmoParts, Wire, Tool;
             public int WorklightProgress;
@@ -72,6 +72,7 @@ namespace Blackout.Players
                 Damage = player._damageTaken;
                 Ammo = player.Equipment.Ammo;
                 Power = player.Equipment.Power;
+                PowerCapacity = player.Equipment.PowerCapacity;
                 Mode = player.Equipment.Mode;
                 MaterialBundle stock = player.Inventory.Stock;
                 Metal = stock.Metal;
@@ -225,7 +226,7 @@ namespace Blackout.Players
             _look.SetPitch(saved.Pitch);
             _damageTaken = saved.Damage;
             Inventory.Restore(saved.Materials, saved.Kits, saved.WorklightProgress);
-            Equipment.Restore(saved.Ammo, saved.Power, saved.Mode);
+            Equipment.Restore(saved.Ammo, saved.Power, saved.Mode, saved.PowerCapacity);
             DurabilityChanged?.Invoke(0);
         }
 

@@ -81,11 +81,11 @@ namespace Blackout.Interactions
                 };
             }
 
-            // 정비 화물 4개와 보안 화물 2개를 모두 수색하면 일반탄 8묶음분을 확보한다
-            const int baseMetal = 4;
-            const int baseAmmoParts = 4;
+            // 정비 화물 4개와 보안 화물 2개를 모두 수색하면 일반탄 10묶음분을 확보한다
+            const int baseMetal = 5;
+            const int baseAmmoParts = 5;
             const int reinforcementChance = 50;
-            const int wiringChance = 30;
+            const int extraWireChance = 30;
             const int extraAmmoChance = 40;
             int roll = Random.Range(0, 100);
             if (cargoType == CargoType.Security)
@@ -96,13 +96,15 @@ namespace Blackout.Interactions
                 return new MaterialBundle(ammoParts: baseAmmoParts, metal: 1);
             }
 
+            // 정비 화물 네 곳에서 전력 셀 두 개분을 보장하고, 추가 배선이 나오면 더 일찍 확장할 수 있다.
             int tool = needsTool ? 1 : 0;
+            MaterialBundle supplies = new MaterialBundle(metal: baseMetal, wire: 1, tool: tool);
             if (roll < reinforcementChance)
-                return new MaterialBundle(metal: baseMetal, fabric: 2, tool: tool);
-            if (roll < reinforcementChance + wiringChance)
-                return new MaterialBundle(metal: baseMetal, wire: 1, tool: tool);
+                return supplies.Add(new MaterialBundle(fabric: 2));
+            if (roll < reinforcementChance + extraWireChance)
+                return supplies.Add(new MaterialBundle(wire: 1));
 
-            return new MaterialBundle(metal: baseMetal + 2, tool: tool);
+            return supplies.Add(new MaterialBundle(metal: 2));
         }
     }
 }

@@ -15,7 +15,8 @@ namespace Blackout.Players
     public sealed class EquipmentState
     {
         public const int MaxAmmo = 20;
-        public const int MaxPower = 3;
+        private const int InitialCapacity = 3;
+        public const int MaxPower = 5;
         // 기본 펄스와 문 개방에 필요한 전력 칸 수를 판정과 HUD 안내에서 함께 사용한다
         public const int BasicPulseCost = 1;
         public const int ChargedPulseCost = 2;
@@ -23,7 +24,7 @@ namespace Blackout.Players
         public const double ChargeSeconds = 1.0;
 
         private const int InitialPower = 2;
-        private PowerStorage _power = new PowerStorage(MaxPower, InitialPower);
+        private PowerStorage _power = new PowerStorage(InitialCapacity, InitialPower);
         private bool _isTransferring;
 
         // 게임 시간으로 기록한 누름 시각이다. null이면 해제 입력을 받아도 실행할 동작이 없다
@@ -32,6 +33,8 @@ namespace Blackout.Players
         public WeaponMode Mode { get; private set; } = WeaponMode.Normal;
         public int Ammo { get; private set; } = 10;
         public int Power => _power.Amount;
+        public int PowerCapacity => _power.Capacity;
+        public bool CanExpandPower => PowerCapacity < MaxPower;
         public bool IsPowerFull => _power.IsFull;
 
         // 모드나 잔량이 바뀐 뒤 HUD가 현재 값을 다시 읽도록 알린다
@@ -44,10 +47,12 @@ namespace Blackout.Players
         public event Action<AttackKind> ResourceShortage;
 
         // 획득량을 더하지 않고 저장값으로 교체한 뒤 HUD와 발광을 갱신한다
-        internal void Restore(int ammo, int power, WeaponMode mode)
+        internal void Restore(int ammo, int power, WeaponMode mode, int capacity)
         {
             Ammo = ammo;
-            _power = new PowerStorage(MaxPower, power);
+            // 이전 저장에는 슬롯 수가 없다. 이미 보유한 4~5칸은 잃지 않도록 복원한다.
+            int slots = Math.Clamp(Math.Max(capacity, power), InitialCapacity, MaxPower);
+            _power = new PowerStorage(slots, Math.Clamp(power, 0, slots));
             Mode = mode;
             ModeChanged?.Invoke(Mode);
             Changed?.Invoke();
@@ -72,6 +77,16 @@ namespace Blackout.Players
             Ammo += added;
             Changed?.Invoke();
             return added;
+        }
+
+        // 제작한 셀만 저장 공간을 늘린다. 새 칸은 전력이 채워진 상태로 장착한다.
+        internal void InstallPowerCell()
+        {
+            if (!CanExpandPower)
+                return;
+
+            _power = new PowerStorage(PowerCapacity + 1, Power + 1);
+            Changed?.Invoke();
         }
 
         // 획득한 amount칸 중 실제로 받은 수량을 반환한다. 0이면 잔량 변경을 알리지 않는다

@@ -64,7 +64,7 @@ namespace Blackout.Players
             Changed?.Invoke();
         }
 
-        // 한 묶음을 전부 받을 수 있는지 먼저 검사하고 공구와 배선은 남긴다
+        // 한 묶음을 전부 받을 수 있는지 먼저 검사한다. 범용 공구는 소모하지 않는다.
         internal bool TryCraft(Recipe recipe, Player player, out string reason)
         {
             reason = _processing ? "처리 중" : recipe.GetCraftBlock(player);
@@ -82,6 +82,9 @@ namespace Blackout.Players
                         break;
                     case Supply.Ammo:
                         player.Equipment.AddAmmo(recipe.Amount);
+                        break;
+                    case Supply.PowerCell:
+                        player.Equipment.InstallPowerCell();
                         break;
                 }
 

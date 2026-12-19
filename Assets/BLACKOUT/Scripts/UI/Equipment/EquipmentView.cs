@@ -57,7 +57,7 @@ namespace Blackout.UI
         }
 
         // 전력은 중앙에만 표시하고 오른쪽에는 선택한 모드의 잔량 또는 충전 상태를 표시한다
-        public void Show(bool isPulse, int ammo, int maxAmmo, int power)
+        public void Show(bool isPulse, int ammo, int maxAmmo, int power, int capacity)
         {
             ResetHighlight();
             ClearFeedback();
@@ -73,11 +73,22 @@ namespace Blackout.UI
             chargeLabel.text = string.Empty;
             SetBar(isPulse ? 0f : (float)ammo / maxAmmo, modeIcon.color);
 
+            ShowPower(power, capacity);
+        }
+
+        // 실제로 열린 칸의 양 끝을 기준으로 가운데를 맞춘다. 충전량이 달라져도 줄은 움직이지 않는다.
+        private void ShowPower(int power, int capacity)
+        {
+            RectTransform first = (RectTransform)fullCells[0].transform.parent;
+            RectTransform last = (RectTransform)fullCells[capacity - 1].transform.parent;
+            RectTransform row = (RectTransform)first.parent;
+            float width = last.anchoredPosition.x + last.rect.width;
+            row.anchoredPosition = new Vector2(-width * 0.5f, row.anchoredPosition.y);
+
             for (int i = 0; i < fullCells.Length; i++)
             {
-                bool filled = i < power;
-                fullCells[i].SetActive(filled);
-                emptyCells[i].SetActive(!filled);
+                fullCells[i].SetActive(i < power);
+                emptyCells[i].SetActive(i >= power && i < capacity);
             }
         }
 

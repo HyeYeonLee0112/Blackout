@@ -52,21 +52,27 @@ namespace Blackout.Core
             if (!power.IsPowered)
             {
                 remaining = power.Amount;
-                if (!inside)
-                    return Guide(StationGoal.FindControlRoom, ApproachRoom(position));
+                if (lift.NeedsReserve)
+                    return inside
+                        ? Guide(StationGoal.EmergencySupply, lift.SupplyPosition)
+                        : Guide(StationGoal.FindControlRoom, ApproachRoom(position));
 
-                if (player.Equipment.Power + power.Amount < power.Capacity)
-                    return Guide(StationGoal.EmergencySupply, lift.SupplyPosition);
-                return Guide(StationGoal.ChargeLift, lift.transform.position);
+                // 실내에서는 가까운 단자로, 밖에서는 승강판으로 안내한다.
+                if (inside)
+                    return Guide(StationGoal.ChargeLift, lift.transform.position);
             }
 
             // 제어실과 승강판 사이에 벽이 있으므로 출입구를 거쳐 되돌아간다
             if (inside)
                 return Guide(StationGoal.LeaveControlRoom, doorway + Vector3.left);
+            StationGoal approach = power.IsPowered ? StationGoal.ReachPlatform : StationGoal.ChargeAtPlatform;
             if (position.z > corridor.z && position.x > corridor.x + 1f)
-                return Guide(StationGoal.LeaveControlRoom, new Vector3(corridor.x, 0f, doorway.z));
+                return Guide(approach, new Vector3(corridor.x, 0f, doorway.z));
             if (position.z > lift.LowerStop.z + 3f)
-                return Guide(StationGoal.ReachPlatform, new Vector3(corridor.x, 0f, lift.LowerStop.z));
+                return Guide(approach, new Vector3(corridor.x, 0f, lift.LowerStop.z));
+
+            if (!power.IsPowered)
+                return Guide(StationGoal.ChargeAtPlatform, lift.IsUpper ? lift.CallPoint : lift.LowerStop);
 
             return lift.IsUpper
                 ? Guide(StationGoal.CallLift, lift.CallPoint)

@@ -21,6 +21,7 @@ namespace Blackout.Interactions
         [SerializeField, Min(0.5f)] private float travelSeconds = 3f;
 
         private FacilityPower _power;
+        private Player _player;
         private Vector3 _bottom;
         private Vector3 _top;
         private Vector3 _start;
@@ -32,6 +33,9 @@ namespace Blackout.Interactions
         public bool IsMoving { get; private set; }
         internal bool IsUpper => _upper;
         internal FacilityPower Circuit => _power;
+
+        // 제어실과 승강판은 같은 전력을 쓴다. 이미 넣은 전력은 다시 요구하지 않는다.
+        internal bool NeedsReserve => _player.Equipment.Power < _power.Capacity - _power.Amount;
         internal Vector3 SupplyPosition => emergencySupply.transform.position;
         internal Vector3 LowerStop => _bottom;
         internal Vector3 UpperStop => upperLanding.position;
@@ -61,6 +65,7 @@ namespace Blackout.Interactions
         private void Awake()
         {
             _power = GetComponent<FacilityPower>();
+            _player = passenger.GetComponent<Player>();
             _bottom = platform.transform.position;
             _top = _bottom + Vector3.up * (upperLanding.position.y - platform.bounds.max.y);
             passenger.GetComponent<PlayerInteraction>().RegisterLift(this);
@@ -117,7 +122,14 @@ namespace Blackout.Interactions
             if (IsMoving)
                 return new InteractionInfo("승강기", blockedReason: "승강기 이동 중");
             if (!_power.IsPowered)
-                return new InteractionInfo("승강기", blockedReason: $"L1 전력 {_power.Amount} / {_power.Capacity}", hint: "전력 제어실 안 오른쪽 L1");
+            {
+                string action = $"승강기 충전 {_power.Amount}/{_power.Capacity}";
+                if (NeedsReserve)
+                    return new InteractionInfo(action, blockedReason: "전력 부족", hint: "제어실 P1에서 E 3초");
+
+                return new InteractionInfo(action, blockedReason: _power.GetSupplyBlockReason(_player.Equipment),
+                    hint: "E 한 번에 한 칸");
+            }
             if (IsOnBoard())
                 return new InteractionInfo(_upper ? "하강" : "상승");
 
@@ -131,6 +143,21 @@ namespace Blackout.Interactions
             failureReason = info.BlockedReason;
             if (!isActiveAndEnabled || !info.CanInteract)
                 return false;
+
+            // 마지막 칸을 넣어도 바로 출발하지 않는다. 다음 입력으로 탑승이나 호출을 확정한다.
+            if (!_power.IsPowered)
+            {
+                if (!IsInReach())
+                {
+                    failureReason = "승강기에 접근하세요";
+                    return false;
+                }
+
+                bool charged = _power.TrySupply(_player.Equipment);
+                if (!charged)
+                    failureReason = _power.GetSupplyBlockReason(_player.Equipment);
+                return charged;
+            }
 
             _riding = IsOnBoard();
             if (_riding)

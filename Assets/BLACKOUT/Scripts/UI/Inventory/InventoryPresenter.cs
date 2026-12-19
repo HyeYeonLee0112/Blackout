@@ -122,7 +122,12 @@ namespace Blackout.UI
             if (command == InventoryCommand.Craft)
             {
                 bool success = player.TryCraft(recipe, out string reason);
-                string result = recipe.Item == Supply.Ammo ? $"{recipe.Amount}발 지급 완료" : "제작 완료";
+                string result = recipe.Item switch
+                {
+                    Supply.Ammo => $"{recipe.Amount}발 지급 완료",
+                    Supply.PowerCell => $"슬롯 확장 완료 · {player.Equipment.PowerCapacity}칸",
+                    _ => "제작 완료"
+                };
                 crafting.Notify(success ? $"{recipe.Name}  ·  {result}" : reason, success);
             }
             else if (command == InventoryCommand.Use)
@@ -151,16 +156,22 @@ namespace Blackout.UI
 
             bool showUse = recipe.Item == Supply.RepairKit;
             bool canUse = showUse && recipe.GetUseBlock(player) == null;
-            string label = showUse ? "C    제작" : $"C    {recipe.Amount}발 제작";
+            string label = recipe.Item switch
+            {
+                Supply.Ammo => $"C    {recipe.Amount}발 제작",
+                Supply.PowerCell => "C    전력 슬롯 확장",
+                _ => "C    제작"
+            };
             crafting.ShowProduct(recipe.Name, GetEffect(recipe));
             crafting.ShowActions(label, canCraft, showUse, canUse);
         }
 
-        // 일반탄은 장비에 바로 들어가므로 장비의 잔량을 표시한다
+        // 제작 즉시 장비로 들어가는 품목은 현재 잔량과 용량을 표시한다
         private string GetQuantity(Supply item) => item switch
         {
             Supply.RepairKit => $"보유  {player.Inventory.RepairKits}개",
-            Supply.Ammo => $"보유  {player.Equipment.Ammo} / {EquipmentState.MaxAmmo}발",
+            Supply.Ammo => $"{player.Equipment.Ammo} / {EquipmentState.MaxAmmo}발",
+            Supply.PowerCell => $"{player.Equipment.Power} / {player.Equipment.PowerCapacity}칸",
             _ => throw new System.ArgumentOutOfRangeException(nameof(item))
         };
 
@@ -168,6 +179,9 @@ namespace Blackout.UI
         {
             Supply.RepairKit => $"내구도  <color=#78DDE6>+{recipe.Amount}</color>    <size=85%>현재 {player.Durability} / {player.MaxDurability}</size>",
             Supply.Ammo => $"<color=#78DDE6>+{recipe.Amount}발</color>   제작 즉시 지급",
+            Supply.PowerCell => player.Equipment.CanExpandPower
+                ? $"용량 <color=#78DDE6>+1칸</color> · 전력 +1칸   <size=85%>최대 {EquipmentState.MaxPower}칸</size>"
+                : $"최대 용량 <color=#78DDE6>{EquipmentState.MaxPower}칸</color> 도달",
             _ => throw new System.ArgumentOutOfRangeException(nameof(recipe))
         };
 

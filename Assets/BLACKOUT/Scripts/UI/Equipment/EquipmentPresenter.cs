@@ -91,7 +91,7 @@ namespace Blackout.UI
         private void Refresh()
         {
             EquipmentState state = player.Equipment;
-            view.Show(state.Mode == WeaponMode.Pulse, state.Ammo, EquipmentState.MaxAmmo, state.Power);
+            view.Show(state.Mode == WeaponMode.Pulse, state.Ammo, EquipmentState.MaxAmmo, state.Power, state.PowerCapacity);
         }
     }
 }

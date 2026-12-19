@@ -15,7 +15,7 @@ namespace Blackout.Core
         ReachLift, ClearLift, ClimbStairs, ClearTower, ReachConsole, SupplyConsole, Restored,
         Guard, Cool, ResetCooler, OpeningCore, RearCore, Shutdown, PrepareGuardian,
         FindControlRoom, EmergencySupply, ChargeLift, LeaveControlRoom, ReachPlatform,
-        CallLift, BoardLift, LiftMoving, UpperPassage, AscendStairs
+        CallLift, BoardLift, LiftMoving, UpperPassage, AscendStairs, ChargeAtPlatform
     }
 
     // 최종 송전 장치에서 진행 상태를 관리한다. 구역을 되돌아가도 완료한 단계는 유지한다

@@ -18,10 +18,13 @@ namespace Blackout.Interactions
         [SerializeField] private FacilityPower[] reserveSources = System.Array.Empty<FacilityPower>();
 
         private FreightLift _lift;
+        private FacilityPower _reserveLift;
 
         private void Awake()
         {
             _lift = facility.GetComponent<FreightLift>();
+            if (reserveOnly)
+                _reserveLift = System.Array.Find(reserveSources, source => source != null && source.TryGetComponent<FreightLift>(out _));
         }
 
         // 빈 정비 단자에서만 보급한다. 이미 넣어 둔 전력은 기존 회수 동작을 우선한다
@@ -45,7 +48,8 @@ namespace Blackout.Interactions
             foreach (FacilityPower source in reserveSources)
                 available += source.Amount;
 
-            power = Mathf.Max(0, 2 - available);
+            int target = _reserveLift != null ? _reserveLift.Capacity : 2;
+            power = Mathf.Max(0, target - available);
             return ammo > 0 || power > 0;
         }
 
@@ -68,16 +72,31 @@ namespace Blackout.Interactions
                     action = "비상 전력 보급";
                 else if (power == 0)
                     action = "비상 탄약 보급";
+                if (reserveOnly && power > 0)
+                    action = ammo == 0 ? "전력 부족 · 비상 보급" : "탄약·전력 부족 · 비상 보급";
+
                 return new InteractionInfo(action, ReserveSeconds, hint: "3초간 길게 누르기");
             }
 
             if (reserveOnly && facility.Amount == 0)
-                return new InteractionInfo("P1 비상 보급", blockedReason: "보급할 자원 없음");
+                return GetReserveStatus();
 
             string reason = facility.GetRecoveryBlockReason(player.Equipment);
             if (reserveOnly)
                 return new InteractionInfo("이전 전력 반환", RecoverySeconds, reason, "1초간 길게 누르기");
             return new InteractionInfo("전력 회수", RecoverySeconds, reason, "1초간 길게 누르기");
+        }
+
+        // P1은 비상 보급 전용이다. 필요한 전력을 확보한 뒤에는 실제 충전 위치를 알려 준다.
+        private InteractionInfo GetReserveStatus()
+        {
+            const string action = "P1 비상 보급";
+            if (_reserveLift == null || !facility.isActiveAndEnabled)
+                return new InteractionInfo(action, blockedReason: "보급 단자 사용 불가");
+            if (_reserveLift.IsPowered)
+                return new InteractionInfo(action, blockedReason: "승강기 충전 완료", hint: "L1 승강장으로 이동");
+
+            return new InteractionInfo(action, blockedReason: "휴대 전력 충분", hint: "옆 L1 또는 승강판에서 충전");
         }
 
         // 가능한 입력을 우선 표시하고 두 동작이 모두 가능하면 회수 방법도 함께 안내한다
@@ -88,7 +107,7 @@ namespace Blackout.Interactions
 
             InteractionInfo supply = GetSupplyInfo();
             InteractionInfo recovery = GetInteractionInfo();
-            if (_lift != null && !facility.IsPowered)
+            if (_lift != null)
                 return GetLiftPrompt(supply, recovery);
             if (recovery.CanInteract && facility.Amount == 0)
             {
@@ -124,20 +143,27 @@ namespace Blackout.Interactions
         // 부분 충전 상태에서 회수를 우선 안내하면 한 칸을 넣고 빼는 동작만 반복하게 된다.
         private InteractionInfo GetLiftPrompt(InteractionInfo supply, InteractionInfo recovery)
         {
+            if (facility.IsPowered)
+            {
+                string next = recovery.CanInteract ? "L1 승강장으로 이동 · 1초간 눌러 회수" : "L1 승강장으로 이동";
+                return new InteractionInfo("승강기 충전 완료", RecoverySeconds, recovery.BlockedReason, next);
+            }
+
             if (supply.CanInteract)
             {
                 int missing = facility.Capacity - facility.Amount;
                 string hint = missing > 1 ? "E 짧게 두 번 · 한 번에 한 칸" : "E 짧게 한 번 더";
                 if (player.Equipment.Power < missing)
                     hint = "먼저 P1에서 E 3초 · 전력 보급";
-                return new InteractionInfo(supply.ActionName, hint: hint);
+                string action = $"승강기 충전 {facility.Amount}/{facility.Capacity}";
+                return new InteractionInfo(action, hint: hint);
             }
 
-            const string refill = "P1 비상 보급 단자에서 E 3초";
+            const string refill = "전력 부족 · P1에서 E 3초";
             if (recovery.CanInteract)
                 return new InteractionInfo(recovery.ActionName, RecoverySeconds, hint: refill);
 
-            return new InteractionInfo(supply.ActionName, blockedReason: supply.BlockedReason, hint: refill);
+            return new InteractionInfo(supply.ActionName, blockedReason: supply.BlockedReason, hint: "P1에서 E 3초 · 비상 보급");
         }
 
         // 짧게 눌렀다 놓은 시점에 주입 조건을 다시 확인하고 이동 여부를 반환한다

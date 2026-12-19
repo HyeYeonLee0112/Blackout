@@ -53,7 +53,7 @@ MonoBehaviour:
     delay: 0.35
     duration: 4.5
     line:
-      text: "\uc2b9\uac15\uae30\ub97c \uc4f0\ub824\uba74 1\uce35 \ub09c\uac04\uc744 \ub530\ub77c <highlight>\uc804\ub825 \uc81c\uc5b4\uc2e4</highlight>\ub85c \uac00."
+      text: "\uc804\ub825\uc774 \ubaa8\uc790\ub77c. 1\uce35 \ub09c\uac04\uc744 \ub530\ub77c \uc81c\uc5b4\uc2e4\uc758 <highlight>P1</highlight>\uc5d0\uc11c \ubcf4\uae09\ubc1b\uc544."
       controlHints: []
   - area: 3
     goal: 21
@@ -67,7 +67,7 @@ MonoBehaviour:
     delay: 0.35
     duration: 4.5
     line:
-      text: "\uc774\uc81c <highlight>L1 \ub2e8\uc790</highlight>\uc5d0 \ubd80\uc871\ud55c \ub9cc\ud07c \ucc44\uc6cc. \ub450 \uce78\uc774\uba74 \ub3fc."
+      text: "\uc804\ub825\uc740 \ucda9\ubd84\ud574. \uc606\uc758 <highlight>L1 \ub2e8\uc790</highlight>\ub098 \uc2b9\uac15\ud310\uc5d0\uc11c E\ub97c \ub20c\ub7ec \ucda9\uc804\ud574."
       controlHints: []
   - area: 3
     goal: 23
